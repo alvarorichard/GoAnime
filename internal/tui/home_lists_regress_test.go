@@ -52,6 +52,7 @@ func TestWithoutListsTheHintsAreTheOldOnes(t *testing.T) {
 		{Key: "↑↓", Desc: "move"},
 		{Key: "tab", Desc: "scope"},
 		{Key: "f1", Desc: "help", Essential: true},
+		{Key: "f2", Desc: "language", Essential: true},
 		{Key: "ctrl+c", Desc: "quit", Essential: true},
 	}, m.hints(), "box focused")
 
@@ -63,6 +64,7 @@ func TestWithoutListsTheHintsAreTheOldOnes(t *testing.T) {
 		{Key: "x", Desc: "remove", Essential: true},
 		{Key: "X", Desc: "clear list"},
 		{Key: "f1", Desc: "help", Essential: true},
+		{Key: "f2", Desc: "language", Essential: true},
 		{Key: "ctrl+c", Desc: "quit", Essential: true},
 	}, m.hints(), "row highlighted")
 

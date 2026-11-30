@@ -177,6 +177,8 @@ func regKey(name string) tea.KeyPressMsg {
 	switch name {
 	case "f1":
 		return tea.KeyPressMsg{Code: tea.KeyF1}
+	case "f2":
+		return tea.KeyPressMsg{Code: tea.KeyF2}
 	case "enter":
 		return tea.KeyPressMsg{Code: tea.KeyEnter}
 	case "tab":

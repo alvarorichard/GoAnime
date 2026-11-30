@@ -66,9 +66,9 @@ func queryLengthHint(value string) string {
 	case 0:
 		return ""
 	case minHomeQuery:
-		return fmt.Sprintf("Type at least %d characters", minHomeQuery)
+		return fmt.Sprintf(uiText("Type at least %d characters", "Digite pelo menos %d caracteres"), minHomeQuery)
 	default:
-		return "Type " + countOf(needed, "more character", "more characters")
+		return uiText("Type ", "Digite ") + countOf(needed, uiText("more character", "caractere a mais"), uiText("more characters", "caracteres a mais"))
 	}
 }
 
@@ -126,7 +126,7 @@ func (e HomeContinueEntry) DisplayTitle() string {
 	if t := singleLine(e.EpisodeTitle); t != "" {
 		return t
 	}
-	return "Unknown title"
+	return uiText("Unknown title", "Título desconhecido")
 }
 
 // HomeFavorite is one row of the FAVORITES list.
@@ -253,7 +253,7 @@ type homeRowItem struct {
 	status PickStatus
 	title  string
 	note   string // at the right: "Ep 5 · 06:12" or "5 results"
-	key    string // at the far right: "yesterday"
+	key    string // at the far right: uiText("yesterday", "ontem")
 }
 
 // relativeDay words how long ago t was: yesterday, N days ago, last week.
@@ -261,13 +261,13 @@ func relativeDay(t, now time.Time) string {
 	days := int(now.Sub(t).Hours() / 24)
 	switch {
 	case days <= 0:
-		return "today"
+		return uiText("today", "hoje")
 	case days == 1:
-		return "yesterday"
+		return uiText("yesterday", "ontem")
 	case days <= 6:
 		return fmt.Sprintf("%d days ago", days)
 	case days <= 13:
-		return "last week"
+		return uiText("last week", "semana passada")
 	case days <= 59:
 		return fmt.Sprintf("%d weeks ago", days/7)
 	default:
@@ -338,10 +338,12 @@ type searchHomeModel struct {
 	setSource   SetSourceFunc
 	sources     *sourcesPanel
 
-	result   SearchHomeResult
-	restore  HomeRestore // where the screen was when result was decided
-	err      error
-	showHelp bool
+	result       SearchHomeResult
+	restore      HomeRestore // where the screen was when result was decided
+	err          error
+	showHelp     bool
+	language     interfaceLanguage
+	saveLanguage func(interfaceLanguage) error
 }
 
 func newSearchHomeModel(opts SearchHomeOptions) *searchHomeModel { //nolint:gocritic // SearchHomeOptions is a configuration bag handed over once when a screen opens
@@ -352,7 +354,7 @@ func newSearchHomeModel(opts SearchHomeOptions) *searchHomeModel { //nolint:gocr
 
 	input := textinput.New()
 	input.Prompt = drawGlyph("❯ ", "> ")
-	input.Placeholder = queryLengthHint("") + " of a title, or " + drawGlyph("↓", "down") + " to browse"
+	input.Placeholder = searchInputPlaceholder()
 	styles := textinput.DefaultStyles(themeIsDark())
 	styles.Focused.Text = theme.Text
 	styles.Focused.Placeholder = theme.Muted
@@ -403,6 +405,7 @@ func newSearchHomeModel(opts SearchHomeOptions) *searchHomeModel { //nolint:gocr
 		suggest:        opts.Suggest,
 		loadSources:    opts.Sources,
 		setSource:      opts.SetSource,
+		saveLanguage:   saveInterfaceLanguage,
 		debounce:       suggestDebounce,
 		sugCursor:      -1,
 	}
@@ -413,7 +416,7 @@ func newSearchHomeModel(opts SearchHomeOptions) *searchHomeModel { //nolint:gocr
 	m.standing = m.notice
 	m.searchPlaceholder = input.Placeholder
 	if m.onFavorites() {
-		m.input.Placeholder = favoritesPlaceholder
+		m.input.Placeholder = uiText(favoritesPlaceholder, "Filtre seus favoritos. Enter abre o primeiro.")
 	}
 	m.listsOnScope()
 	m.rebuildRows()
@@ -531,7 +534,7 @@ func (m *searchHomeModel) scopeChanged() tea.Cmd {
 	m.focusInput = true
 	m.input.Focus()
 	if m.onFavorites() {
-		m.input.Placeholder = favoritesPlaceholder
+		m.input.Placeholder = uiText(favoritesPlaceholder, "Filtre seus favoritos. Enter abre o primeiro.")
 	} else {
 		m.input.Placeholder = m.searchPlaceholder
 	}
@@ -557,6 +560,15 @@ func (m *searchHomeModel) Init() tea.Cmd {
 // Update handles resize, typing, scope tabs, navigation and actions, then
 // refreshes the inline ghost text to match the resulting state.
 func (m *searchHomeModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+	if key, ok := msg.(tea.KeyPressMsg); ok && m.handleLanguageKey(key.String()) {
+		if m.err != nil {
+			return m, tea.Quit
+		}
+		return m, nil
+	}
+	if _, paste := msg.(tea.PasteMsg); paste && m.language != languageUnset {
+		return m, nil
+	}
 	model, cmd := m.update(msg)
 	m.syncGhost()
 	return model, cmd
@@ -989,7 +1001,7 @@ func (m *searchHomeModel) forgetContinue(index int) {
 		return
 	}
 	if err := m.deleteEntry(m.continueAll[index].Key); err != nil {
-		m.failed("remove the episode", err)
+		m.failed(uiText("remove the episode", "remover o episódio"), err)
 		return
 	}
 	m.continueAll = append(m.continueAll[:index], m.continueAll[index+1:]...)
@@ -1003,7 +1015,7 @@ func (m *searchHomeModel) forgetRecent(index int) {
 		return
 	}
 	if err := m.deleteRecent(m.recentAll[index].Query); err != nil {
-		m.failed("remove the search", err)
+		m.failed(uiText("remove the search", "remover a busca"), err)
 		return
 	}
 	m.recentAll = append(m.recentAll[:index], m.recentAll[index+1:]...)
@@ -1017,7 +1029,7 @@ func (m *searchHomeModel) forgetFavorite(index int) {
 		return
 	}
 	if err := m.deleteFavorite(m.favoriteAll[index].Key); err != nil {
-		m.failed("remove the favorite", err)
+		m.failed(uiText("remove the favorite", "remover o favorito"), err)
 		return
 	}
 	m.favoriteAll = append(m.favoriteAll[:index], m.favoriteAll[index+1:]...)
@@ -1061,19 +1073,19 @@ func (m *searchHomeModel) clearConfirmed() {
 	switch target {
 	case clearContinueRows:
 		if err := m.clearContinue(); err != nil {
-			m.failed("clear CONTINUE", err)
+			m.failed(uiText("clear CONTINUE", "limpar CONTINUAR"), err)
 			return
 		}
 		m.continueAll = nil
 	case clearRecentRows:
 		if err := m.clearRecent(); err != nil {
-			m.failed("clear RECENT", err)
+			m.failed(uiText("clear RECENT", "limpar RECENTES"), err)
 			return
 		}
 		m.recentAll = nil
 	case clearFavoriteRows:
 		if err := m.clearFavorites(); err != nil {
-			m.failed("clear FAVORITES", err)
+			m.failed(uiText("clear FAVORITES", "limpar FAVORITOS"), err)
 			return
 		}
 		m.favoriteAll = nil
@@ -1096,7 +1108,7 @@ func (m *searchHomeModel) rowsChanged() {
 
 // failed puts what went wrong on the screen until the next key.
 func (m *searchHomeModel) failed(what string, err error) {
-	m.notice = fmt.Sprintf("Could not %s: %v", what, err)
+	m.notice = fmt.Sprintf(uiText("Could not %s: %v", "Não foi possível %s: %v"), what, err)
 }
 
 // questionView is the line under the scope tabs while the screen asks
@@ -1104,11 +1116,11 @@ func (m *searchHomeModel) failed(what string, err error) {
 func (m *searchHomeModel) questionView(width int) string {
 	switch m.clearing {
 	case clearContinueRows:
-		return renderNotice(&m.theme, fmt.Sprintf("Clear all %s from CONTINUE? y to clear, n to keep.", countOf(len(m.continueAll), "episode", "episodes")), width)
+		return renderNotice(&m.theme, fmt.Sprintf(uiText("Clear all %s from CONTINUE? y to clear, n to keep.", "Remover %s de CONTINUAR? y para limpar, n para manter."), countOf(len(m.continueAll), uiText("episode", "episódio"), uiText("episodes", "episódios"))), width)
 	case clearRecentRows:
-		return renderNotice(&m.theme, fmt.Sprintf("Clear all %s from RECENT? y to clear, n to keep.", countOf(len(m.recentAll), "search", "searches")), width)
+		return renderNotice(&m.theme, fmt.Sprintf(uiText("Clear all %s from RECENT? y to clear, n to keep.", "Remover %s de RECENTES? y para limpar, n para manter."), countOf(len(m.recentAll), uiText("search", "busca"), uiText("searches", "buscas"))), width)
 	case clearFavoriteRows:
-		return renderNotice(&m.theme, fmt.Sprintf("Clear all %s from FAVORITES? y to clear, n to keep.", countOf(len(m.favoriteAll), "favorite", "favorites")), width)
+		return renderNotice(&m.theme, fmt.Sprintf(uiText("Clear all %s from FAVORITES? y to clear, n to keep.", "Remover %s de FAVORITOS? y para limpar, n para manter."), countOf(len(m.favoriteAll), uiText("favorite", "favorito"), uiText("favorites", "favoritos"))), width)
 	case clearListWorks, clearDeleteList:
 		return renderNotice(&m.theme, m.listsQuestion(), width)
 	}
@@ -1150,22 +1162,22 @@ func (m *searchHomeModel) enterHint() string {
 		}
 		if m.listsLevelOne() {
 			if row, ok := m.currentRow(); ok && row.kind == homeRowNewList {
-				return "create"
+				return uiText("create", "criar")
 			}
 			// From the filter Enter can open a list, but cannot select "+ Create".
 			if m.focusInput && len(m.rows) == 1 && m.rows[0].kind == homeRowNewList {
 				return ""
 			}
-			return "open"
+			return uiText("open", "abrir")
 		}
 		if m.listsLevelTwo() {
-			return "open"
+			return uiText("open", "abrir")
 		}
-		return "open favorite"
+		return uiText("open favorite", "abrir favorito")
 	}
 	if m.focusInput {
 		if _, ok := m.confirm(); ok {
-			return "search"
+			return uiText("search", "buscar")
 		}
 		return ""
 	}
@@ -1174,9 +1186,9 @@ func (m *searchHomeModel) enterHint() string {
 		case homeRowContinue:
 			return m.continueAll[row.index].enterHint()
 		case homeRowRecent:
-			return "search again"
+			return uiText("search again", "buscar de novo")
 		case homeRowFavorite:
-			return "open favorite"
+			return uiText("open favorite", "abrir favorito")
 		}
 	}
 	return ""
@@ -1184,27 +1196,27 @@ func (m *searchHomeModel) enterHint() string {
 
 func (e *HomeContinueEntry) enterHint() string {
 	if !e.Finished() {
-		return "resume"
+		return uiText("resume", "retomar")
 	}
 	if strings.EqualFold(strings.TrimSpace(e.MediaType), "movie") {
-		return "replay movie"
+		return uiText("replay movie", "rever filme")
 	}
-	return "next episode"
+	return uiText("next episode", "próximo episódio")
 }
 
 // dialogHints describes the controls of the active dialog.
 func (m *searchHomeModel) dialogHints() (string, []Hint) {
 	if m.sources != nil {
-		return "Sources", m.sources.hints()
+		return uiText("Sources", "Fontes"), m.sources.hints()
 	}
 	if hints := m.listsModalHints(); hints != nil {
-		return "Favorites", hints
+		return uiText("Favorites", "Favoritos"), hints
 	}
 	if m.clearing != clearNothing {
-		return "Clear list", []Hint{
-			{Key: "y", Desc: "clear all", Essential: true},
-			{Key: "n", Desc: "keep", Essential: true},
-			{Key: "ctrl+c", Desc: "quit"},
+		return uiText("Clear list", "Limpar lista"), []Hint{
+			{Key: "y", Desc: uiText("clear all", "limpar tudo"), Essential: true},
+			{Key: "n", Desc: uiText("keep", "manter"), Essential: true},
+			{Key: "ctrl+c", Desc: uiText("quit", "sair")},
 		}
 	}
 	return "", nil
@@ -1212,6 +1224,9 @@ func (m *searchHomeModel) dialogHints() (string, []Hint) {
 
 // hints lists the footer keys (tela 1).
 func (m *searchHomeModel) hints() []Hint {
+	if m.language != languageUnset {
+		return languageMenuHints()
+	}
 	if m.showHelp {
 		return closeHelpHints()
 	}
@@ -1220,27 +1235,28 @@ func (m *searchHomeModel) hints() []Hint {
 	}
 	move := "↑↓"
 	if Plain() {
-		move = "up/dn"
+		move = uiText("up/dn", "cima/baixo")
 	}
 	hints := []Hint{
 		{Key: "enter", Desc: m.enterHint(), Essential: true},
-		{Key: move, Desc: "move"},
-		{Key: "tab", Desc: "scope"},
+		{Key: move, Desc: uiText("move", "mover")},
+		{Key: "tab", Desc: uiText("scope", "escopo")},
 		helpHint(),
-		{Key: "ctrl+c", Desc: "quit", Essential: true},
+		{Key: languageKey, Desc: uiText("language", "idioma"), Essential: true},
+		{Key: "ctrl+c", Desc: uiText("quit", "sair"), Essential: true},
 	}
 	if !m.focusInput {
-		hints = append(hints[:3], append([]Hint{{Key: "x", Desc: "remove", Essential: true}, {Key: "X", Desc: "clear list"}}, hints[3:]...)...)
+		hints = append(hints[:3], append([]Hint{{Key: "x", Desc: uiText("remove", "remover"), Essential: true}, {Key: "X", Desc: uiText("clear list", "limpar lista")}}, hints[3:]...)...)
 	}
 	if m.loadSources != nil {
-		hints = append(hints[:3], append([]Hint{{Key: "ctrl+s", Desc: "sources", Essential: true}}, hints[3:]...)...)
+		hints = append(hints[:3], append([]Hint{{Key: "ctrl+s", Desc: uiText("sources", "fontes"), Essential: true}}, hints[3:]...)...)
 	}
 	if _, ok := m.completionPick(); ok {
 		right := "→"
 		if Plain() {
-			right = "right"
+			right = uiText("right", "direita")
 		}
-		hints = append(hints[:2], append([]Hint{{Key: right, Desc: "complete"}}, hints[2:]...)...)
+		hints = append(hints[:2], append([]Hint{{Key: right, Desc: uiText("complete", "completar")}}, hints[2:]...)...)
 	}
 	hints = m.listsFooter(hints)
 	if hints[0].Desc == "" {
@@ -1265,6 +1281,8 @@ func (m *searchHomeModel) screenContent() string {
 	width, height := m.shell.ContentSize()
 	var body string
 	switch {
+	case m.language != languageUnset:
+		body = m.languageMenuView()
 	case m.showHelp:
 		body = m.helpView(width, height)
 	case m.sources != nil:
@@ -1280,15 +1298,16 @@ func (m *searchHomeModel) helpView(width, height int) string {
 		return dialogHelp(&m.theme, title, hints)
 	}
 	rows := []HelpRow{
-		{Key: "enter", Desc: "search, resume"},
-		{Key: "tab", Desc: "change scope; FAVORITES lists your favorites"},
-		{Key: "ctrl+s", Desc: "choose sources"},
-		{Key: "r", Desc: "from the start"},
-		{Key: "e", Desc: "episodes"},
-		{Key: "x", Desc: "remove"},
-		{Key: "X", Desc: "clear the list"},
+		{Key: languageKey, Desc: uiText("interface language", "idioma da interface")},
+		{Key: "enter", Desc: uiText("search, resume", "buscar ou retomar")},
+		{Key: "tab", Desc: uiText("change scope; FAVORITES lists your favorites", "mudar escopo ou abrir FAVORITOS")},
+		{Key: "ctrl+s", Desc: uiText("choose sources", "escolher fontes")},
+		{Key: "r", Desc: uiText("from the start", "do início")},
+		{Key: "e", Desc: uiText("episodes", "episódios")},
+		{Key: "x", Desc: uiText("remove", "remover")},
+		{Key: "X", Desc: uiText("clear the list", "limpar a lista")},
 	}
-	return RenderHelp(&m.theme, "Search", append(rows, m.listsHelpRows()...), nil, width, height)
+	return RenderHelp(&m.theme, uiText("Search", "Busca"), append(rows, m.listsHelpRows()...), nil, width, height)
 }
 
 // homeView lays out the box, tabs and lists, with the panel beside the
@@ -1308,7 +1327,7 @@ func (m *searchHomeModel) homeView(width, height int) string {
 	}
 	lists, panel := m.listsView(width, height)
 	if lists != "" {
-		lists = m.sectionHeader("CONTINUE", "続き") + "\n" + lists
+		lists = m.sectionHeader(uiText("CONTINUE", "CONTINUAR"), "続き") + "\n" + lists
 		if panel != "" {
 			if Plain() {
 				// Tela 9: details as text below the lists.
@@ -1320,9 +1339,9 @@ func (m *searchHomeModel) homeView(width, height int) string {
 		}
 		sections = append(sections, "", lists)
 	}
-	sections = append(sections, "", m.sectionHeader("FAVORITES", ""), m.favoritesView(width))
+	sections = append(sections, "", m.sectionHeader(scopeLabel("FAVORITES"), ""), m.favoritesView(width))
 	if recent := m.recentView(width); recent != "" {
-		sections = append(sections, "", m.sectionHeader("RECENT", "最近"), recent)
+		sections = append(sections, "", m.sectionHeader(uiText("RECENT", "RECENTES"), "最近"), recent)
 	}
 	return strings.Join(sections, "\n")
 }
@@ -1356,9 +1375,9 @@ func (m *searchHomeModel) searchBox(width int) string {
 // scopeTabs draws the "in ALL PT-BR ENGLISH MOVIES/TV tab change" row.
 func (m *searchHomeModel) scopeTabs() string {
 	var sb strings.Builder
-	sb.WriteString(m.theme.Muted.Render("in "))
+	sb.WriteString(m.theme.Muted.Render(uiText("in ", "em ")))
 	for i, scope := range m.scopes {
-		name := scope.Name
+		name := scopeLabel(scope.Name)
 		if i == m.scopeIdx {
 			if Plain() {
 				// No colour to tell the tab by: brackets do it in text.
@@ -1374,7 +1393,7 @@ func (m *searchHomeModel) scopeTabs() string {
 	}
 	sb.WriteString("     ")
 	sb.WriteString(m.theme.Keycap.Render("tab"))
-	sb.WriteString(m.theme.Footer.Render(" change"))
+	sb.WriteString(m.theme.Footer.Render(uiText(" change", " mudar")))
 	return sb.String()
 }
 
@@ -1401,7 +1420,7 @@ func (m *searchHomeModel) listsView(width, height int) (lists, panel string) {
 		note := fmt.Sprintf("Ep %d · %s", e.EpisodeNum, FormatClock(float64(e.Position)))
 		if e.Finished() {
 			status = PickWatched
-			note = fmt.Sprintf("Ep %d · done", e.EpisodeNum)
+			note = fmt.Sprintf(uiText("Ep %d · done", "Ep %d · visto"), e.EpisodeNum)
 		}
 		items = append(items, homeRowItem{status: status, title: e.DisplayTitle(), note: note, key: relativeDay(e.UpdatedAt, now)})
 	}
@@ -1460,7 +1479,7 @@ func renderHomeRows(theme *Theme, items []homeRowItem, selected, width int) stri
 func renderHomeRow(theme *Theme, selected bool, item homeRowItem, width int) string {
 	title := singleLine(item.title)
 	if title == "" {
-		title = "Untitled"
+		title = uiText("Untitled", "Sem título")
 	}
 	note := singleLine(item.note)
 	key := singleLine(item.key)
@@ -1552,7 +1571,7 @@ func (m *searchHomeModel) sectionCursor(kind homeRowKind) int {
 // its progress, source and audio, and the row's keys.
 func (m *searchHomeModel) continuePanel(e *HomeContinueEntry) *panelContent {
 	title := e.DisplayTitle()
-	sub := fmt.Sprintf("Episode %d", e.EpisodeNum)
+	sub := fmt.Sprintf(uiText("Episode %d", "Episódio %d"), e.EpisodeNum)
 	if ep := singleLine(e.EpisodeTitle); ep != "" {
 		sub += " · " + ep
 	}
@@ -1571,7 +1590,7 @@ func (m *searchHomeModel) continuePanel(e *HomeContinueEntry) *panelContent {
 		lines = append(lines, meta)
 	}
 	return &panelContent{
-		label: "Continue",
+		label: uiText("Continue", "Continuar"),
 		gloss: "続き",
 		title: title,
 		lines: lines,
@@ -1581,9 +1600,9 @@ func (m *searchHomeModel) continuePanel(e *HomeContinueEntry) *panelContent {
 		},
 		keys: []Hint{
 			{Key: "enter", Desc: e.enterHint()},
-			{Key: "r", Desc: "from start"},
-			{Key: "e", Desc: "episodes"},
-			{Key: "x", Desc: "remove"},
+			{Key: "r", Desc: uiText("from start", "do início")},
+			{Key: "e", Desc: uiText("episodes", "episódios")},
+			{Key: "x", Desc: uiText("remove", "remover")},
 		},
 	}
 }
@@ -1670,11 +1689,11 @@ func (m *searchHomeModel) windowLines(head string, items []homeRowItem, win rowW
 	}
 	lines := []string{head}
 	if win.start > 0 && win.arrows {
-		lines = append(lines, m.theme.Muted.Render(fmt.Sprintf("  ↑ %d more above", win.start)))
+		lines = append(lines, m.theme.Muted.Render(fmt.Sprintf(uiText("  ↑ %d more above", "  ↑ %d acima"), win.start)))
 	}
 	lines = append(lines, renderHomeRows(&m.theme, items, cursor, width))
 	if win.end < len(m.rows) && win.arrows {
-		lines = append(lines, m.theme.Muted.Render(fmt.Sprintf("  ↓ %d more below", len(m.rows)-win.end)))
+		lines = append(lines, m.theme.Muted.Render(fmt.Sprintf(uiText("  ↓ %d more below", "  ↓ %d abaixo"), len(m.rows)-win.end)))
 	}
 	return strings.Join(lines, "\n")
 }
@@ -1684,7 +1703,7 @@ func (m *searchHomeModel) windowLines(head string, items []homeRowItem, win rowW
 func (m *searchHomeModel) favoritesView(width int) string {
 	if len(m.favoriteAll) == 0 {
 		// Always on the menu, so it can be found before the first favorite.
-		return m.theme.Muted.Render("  Nothing here yet · press ctrl+f on a result to add it")
+		return m.theme.Muted.Render(uiText("  Nothing here yet · press ctrl+f on a result to add it", "  Sem favoritos. Pressione ctrl+f em um resultado para salvá-lo."))
 	}
 	shown := m.favoriteAll[:min(len(m.favoriteAll), homeFavoritesShown)]
 	items := make([]homeRowItem, 0, len(shown))
@@ -1700,7 +1719,7 @@ func (m *searchHomeModel) favoritesView(width int) string {
 	}
 	rows := renderHomeRows(&m.theme, items, m.sectionCursor(homeRowFavorite), width)
 	if more := len(m.favoriteAll) - len(shown); more > 0 {
-		rows += "\n" + m.theme.Muted.Render(fmt.Sprintf("  +%d more · press tab until FAVORITES to see them all", more))
+		rows += "\n" + m.theme.Muted.Render(fmt.Sprintf(uiText("  +%d more · press tab until FAVORITES to see them all", "  +%d · use tab para abrir FAVORITOS"), more))
 	}
 	return rows
 }
@@ -1709,9 +1728,9 @@ func (m *searchHomeModel) favoritesView(width int) string {
 func (m *searchHomeModel) recentView(width int) string {
 	items := make([]homeRowItem, 0, len(m.recentAll))
 	for _, r := range m.recentAll {
-		count := fmt.Sprintf("%d results", r.Count)
+		count := fmt.Sprintf(uiText("%d results", "%d resultados"), r.Count)
 		if r.Count == 1 {
-			count = "1 result"
+			count = uiText("1 result", "1 resultado")
 		}
 		items = append(items, homeRowItem{title: singleLine(r.Query), note: count})
 	}

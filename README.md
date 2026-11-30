@@ -398,6 +398,7 @@ common needs:
 | `GOANIME_ENABLED_SOURCES`     | Comma-separated sources to enable, such as `goyabu`                      |
 | `GOANIME_DISABLED_SOURCES`    | Comma-separated sources to skip                                          |
 | `GOANIME_THEME`               | `dark`, `light` or `auto` (default): `auto` asks the terminal once for its background |
+| `GOANIME_LANG`                | `pt-BR` enables Portuguese for search, home lists, source settings and common shortcut labels. The default is English. |
 | `GOANIME_TERMINAL`            | `conhost` keeps Windows GoAnime in the classic console instead of reopening it in Windows Terminal |
 | `GOANIME_PLAIN`               | Set to `1` for the plain interface: no colors, no Japanese glosses, ASCII only (same as `--plain`, `NO_COLOR` or `TERM=dumb`) |
 | `GOANIME_JAPANESE`            | `1` always shows the Japanese glosses, `0` always hides them; unset, GoAnime shows them where the terminal has a font for them |
@@ -414,6 +415,8 @@ common needs:
 | `GOANIME_POMFY_URL`           | Address of Pomfy (`https://pomfy.my`)                                    |
 | `TMDB_API_KEY`                | A [TMDB](https://www.themoviedb.org/settings/api) key for movie, TV and season details |
 | `OMDB_API_KEY`                | An [OMDb](https://www.omdbapi.com/apikey.aspx) key to use instead of the shared demo key |
+
+Press `F2` on the search home screen to choose the interface language. Use the arrow keys and press `Enter` to apply and save your choice. A supported `GOANIME_LANG` value takes priority when GoAnime starts.
 
 The address variables point a source at a new domain when its site moves,
 without waiting for a new release.

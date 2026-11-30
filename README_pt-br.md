@@ -350,6 +350,7 @@ ambiente cobrem casos menos comuns:
 | `GOANIME_ENABLED_SOURCES`     | Fontes a ativar, separadas por vírgula, como `goyabu`                    |
 | `GOANIME_DISABLED_SOURCES`    | Fontes a ignorar, separadas por vírgula                                  |
 | `GOANIME_THEME`               | `dark`, `light` ou `auto` (padrão): `auto` pergunta o fundo ao terminal uma vez |
+| `GOANIME_LANG`                | `pt-BR` ativa português na busca, nas listas da tela inicial, na configuração de fontes e nos atalhos comuns. O padrão é inglês. |
 | `GOANIME_TERMINAL`            | `conhost` mantém o GoAnime no console clássico do Windows em vez de reabri-lo no Windows Terminal |
 | `GOANIME_PLAIN`               | `1` para o modo simples: sem cores, sem glosas em japonês, só ASCII (igual a `--plain`, `NO_COLOR` ou `TERM=dumb`) |
 | `GOANIME_JAPANESE`            | `1` sempre mostra as glosas em japonês, `0` sempre esconde; sem ela, o GoAnime mostra onde o terminal tem fonte para elas |
@@ -366,6 +367,8 @@ ambiente cobrem casos menos comuns:
 | `GOANIME_POMFY_URL`           | Endereço do Pomfy (`https://pomfy.my`)                                   |
 | `TMDB_API_KEY`                | Uma chave do [TMDB](https://www.themoviedb.org/settings/api) para detalhes de filmes, séries e temporadas |
 | `OMDB_API_KEY`                | Uma chave do [OMDb](https://www.omdbapi.com/apikey.aspx) para usar no lugar da chave de demonstração compartilhada |
+
+Na tela inicial, pressione `F2` para escolher o idioma da interface. Use as setas e pressione `Enter` para aplicar e salvar. Se `GOANIME_LANG` estiver definido com um idioma compatível, ele tem prioridade na inicialização.
 
 As variáveis de endereço apontam uma fonte para um novo domínio quando o site
 muda, sem esperar uma nova versão.

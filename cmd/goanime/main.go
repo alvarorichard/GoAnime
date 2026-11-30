@@ -229,6 +229,7 @@ func main() {
 	// help/version already returned above, so a terminal-less or scripted
 	// run pays nothing.
 	tui.EnsureJapaneseDetected()
+	tui.LoadInterfaceLanguage()
 
 	// Handle normal playback mode: an empty name opens the SEARCH home
 	// screen (tela 1) instead of searching blank.

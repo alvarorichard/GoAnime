@@ -25,18 +25,18 @@ func handleHelpKey(key string, open *bool) bool {
 }
 
 func helpHint() Hint {
-	return Hint{Key: helpKey, Desc: "help", Essential: true}
+	return Hint{Key: helpKey, Desc: uiText("help", "ajuda"), Essential: true}
 }
 
 func closeHelpHints() []Hint {
 	return []Hint{
-		{Key: helpKey, Desc: "close", Essential: true},
-		{Key: "esc", Desc: "close", Essential: true},
+		{Key: helpKey, Desc: uiText("close", "fechar"), Essential: true},
+		{Key: "esc", Desc: uiText("close", "fechar"), Essential: true},
 	}
 }
 
 func dialogHelp(theme *Theme, title string, hints []Hint) string {
-	lines := []string{theme.Primary.Render("KEYS - " + strings.ToUpper(singleLine(title)))}
+	lines := []string{theme.Primary.Render(uiText("KEYS - ", "ATALHOS - ") + strings.ToUpper(singleLine(title)))}
 	for _, h := range hints {
 		lines = append(lines, theme.Keycap.Render(h.Key)+" "+theme.Text.Render(h.Desc))
 	}
@@ -54,23 +54,23 @@ type HelpRow struct {
 func everyScreenHelp() []HelpRow {
 	move := "↑↓ j k"
 	if Plain() {
-		move = "up/dn j k"
+		move = uiText("up/dn j k", "cima/baixo j k")
 	}
 	return []HelpRow{
-		{Key: move, Desc: "move"},
-		{Key: "enter", Desc: "open, play, resume"},
-		{Key: "esc", Desc: "one step back"},
-		{Key: "ctrl+c", Desc: "quit GoAnime"},
-		{Key: helpKey, Desc: "this help"},
+		{Key: move, Desc: uiText("move", "mover")},
+		{Key: "enter", Desc: uiText("open, play, resume", "abrir, reproduzir, retomar")},
+		{Key: "esc", Desc: uiText("one step back", "voltar")},
+		{Key: "ctrl+c", Desc: uiText("quit GoAnime", "sair do GoAnime")},
+		{Key: helpKey, Desc: uiText("this help", "abrir ajuda")},
 	}
 }
 
 // ListsHelp is the LISTS section of the KEYS overlay.
 func listsHelp() []HelpRow {
 	return []HelpRow{
-		{Key: "type", Desc: "filter the list"},
-		{Key: "g G", Desc: "first, last"},
-		{Key: "pgup pgdn", Desc: "page"},
+		{Key: uiText("type", "digite"), Desc: uiText("filter the list", "filtrar a lista")},
+		{Key: "g G", Desc: uiText("first, last", "primeiro, último")},
+		{Key: "pgup pgdn", Desc: uiText("page", "mudar de página")},
 	}
 }
 
@@ -82,7 +82,7 @@ func listsHelp() []HelpRow {
 func RenderHelp(theme *Theme, screen string, this []HelpRow, extra map[string][]HelpRow, width, maxHeight int) string {
 	// Below 60 cells the two columns clip the screen-specific keys.
 	if width < 60 {
-		rows := append([]HelpRow{{Key: "esc", Desc: "close help"}}, this...)
+		rows := append([]HelpRow{{Key: "esc", Desc: uiText("close help", "fechar ajuda")}}, this...)
 		if len(this) == 0 {
 			rows = append(rows, listsHelp()...)
 		}
@@ -95,12 +95,12 @@ func RenderHelp(theme *Theme, screen string, this []HelpRow, extra map[string][]
 		}
 		return dialogHelp(theme, screen, hints)
 	}
-	left := []HelpRow{{Key: "EVERY SCREEN", Desc: ""}}
+	left := []HelpRow{{Key: uiText("EVERY SCREEN", "TODAS AS TELAS"), Desc: ""}}
 	left = append(left, everyScreenHelp()...)
-	left = append(left, HelpRow{}, HelpRow{Key: "LISTS", Desc: ""})
+	left = append(left, HelpRow{}, HelpRow{Key: uiText("LISTS", "LISTAS"), Desc: ""})
 	left = append(left, listsHelp()...)
 
-	rightTitle := "THIS SCREEN"
+	rightTitle := uiText("THIS SCREEN", "NESTA TELA")
 	if screen = singleLine(screen); screen != "" {
 		sep := " · "
 		if Plain() {
@@ -150,12 +150,12 @@ func RenderHelp(theme *Theme, screen string, this []HelpRow, extra map[string][]
 		}
 		rows = append(rows, rstrip(l+"    "+r))
 	}
-	rows = append(rows, "", theme.PanelMuted.Render("esc never quits. ctrl+c always does."))
+	rows = append(rows, "", theme.PanelMuted.Render(uiText("esc never quits. ctrl+c always does.", "Esc volta. Ctrl+C sai do GoAnime.")))
 
-	content := &panelContent{label: "Keys", gloss: "キー", lines: rows}
+	content := &panelContent{label: uiText("Keys", "Atalhos"), gloss: "キー", lines: rows}
 	if Plain() {
 		// Tela 9: help is plain text, no paper panel.
-		return "KEYS\n\n" + strings.Join(rows, "\n")
+		return uiText("KEYS", "ATALHOS") + "\n\n" + strings.Join(rows, "\n")
 	}
 	if panel := fitPanel(theme, content, width, maxHeight); panel != "" {
 		return panel

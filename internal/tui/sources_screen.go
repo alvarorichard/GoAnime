@@ -40,13 +40,13 @@ func SourcesSummary(rows []SourceRow) string {
 			off = append(off, r.Name)
 		}
 	}
-	noun := "sources"
+	noun := uiText("sources", "fontes")
 	if on == 1 {
-		noun = "source"
+		noun = uiText("source", "fonte")
 	}
-	line := fmt.Sprintf("%d %s on", on, noun)
+	line := fmt.Sprintf(uiText("%d %s on", "%d %s em uso"), on, noun)
 	if len(off) > 0 {
-		line += sep + strings.Join(off, ", ") + " off"
+		line += sep + strings.Join(off, ", ") + uiText(" off", " fora da busca")
 	}
 	return line
 }
@@ -101,22 +101,22 @@ func (p *sourcesPanel) toggle() {
 	}
 	row := p.rows[p.cursor]
 	if row.Locked {
-		p.status, p.statusBad = row.Name+" is "+row.Note+"; unset it to change it here.", true
+		p.status, p.statusBad = row.Name+uiText(" is ", " está ")+row.Note+uiText("; unset it to change it here.", ". Remova a configuração para mudar aqui."), true
 		return
 	}
 	if p.set == nil {
 		return
 	}
 	if err := p.set(row.ID, !row.On); err != nil {
-		p.status, p.statusBad = "Could not save: "+singleLine(err.Error()), true
+		p.status, p.statusBad = uiText("Could not save: ", "Não foi possível salvar: ")+singleLine(err.Error()), true
 		return
 	}
 	p.refresh()
-	state := "off"
+	state := uiText("off", "desativado")
 	if !row.On {
-		state = "on"
+		state = uiText("on", "ativado")
 	}
-	p.status, p.statusBad = row.Name+" "+state+" - saved", false
+	p.status, p.statusBad = row.Name+" "+state+uiText(" - saved", " - salvo"), false
 }
 
 // update handles one key and reports whether the screen should close.
@@ -142,12 +142,12 @@ func (p *sourcesPanel) update(msg tea.KeyPressMsg) (closed bool) {
 func (p *sourcesPanel) hints() []Hint {
 	move := "↑↓"
 	if Plain() {
-		move = "up/dn"
+		move = uiText("up/dn", "cima/baixo")
 	}
 	return []Hint{
-		{Key: "space", Desc: "on/off", Essential: true},
-		{Key: move, Desc: "move"},
-		{Key: "esc", Desc: "done", Essential: true},
+		{Key: "space", Desc: uiText("on/off", "ativar/desativar"), Essential: true},
+		{Key: move, Desc: uiText("move", "mover")},
+		{Key: "esc", Desc: uiText("done", "voltar"), Essential: true},
 	}
 }
 
@@ -155,8 +155,8 @@ func (p *sourcesPanel) hints() []Hint {
 func (p *sourcesPanel) view(width int) string {
 	theme := p.theme
 	lines := []string{
-		theme.Primary.Render("SOURCES"),
-		theme.Muted.Render(ansi.Truncate("Choose where GoAnime searches. Changes are saved as you make them.", width, "…")),
+		theme.Primary.Render(uiText("SOURCES", "FONTES")),
+		theme.Muted.Render(ansi.Truncate(uiText("Choose where GoAnime searches. Changes are saved as you make them.", "Escolha onde o GoAnime busca. As mudanças são salvas na hora."), width, "…")),
 		"",
 	}
 	nameWidth := 0
@@ -166,9 +166,9 @@ func (p *sourcesPanel) view(width int) string {
 	for i, r := range p.rows {
 		lines = append(lines, p.row(i, r, nameWidth, width))
 	}
-	lines = append(lines, "", theme.Muted.Render(fmt.Sprintf("%d of %d on", p.onCount(), len(p.rows))))
+	lines = append(lines, "", theme.Muted.Render(fmt.Sprintf(uiText("%d of %d on", "%d de %d em uso"), p.onCount(), len(p.rows))))
 	if len(p.rows) > 0 && p.onCount() == 0 {
-		lines = append(lines, theme.Primary.Render(ansi.Truncate("No source is on: searches will find nothing.", width, "…")))
+		lines = append(lines, theme.Primary.Render(ansi.Truncate(uiText("No source is on: searches will find nothing.", "Ative pelo menos uma fonte para buscar."), width, "…")))
 	}
 	if p.status != "" {
 		style := theme.Muted

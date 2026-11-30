@@ -337,7 +337,7 @@ func TestFooterOnAUserListOffersDeleteAndRename(t *testing.T) {
 			assert.True(t, h.Essential, h.Key)
 		}
 	}
-	assert.Equal(t, []string{"enter", "↑↓", "tab", "x", "r", "n", "f1", "ctrl+c"}, hlHintOrder(m))
+	assert.Equal(t, []string{"enter", "↑↓", "tab", "x", "r", "n", "f1", "f2", "ctrl+c"}, hlHintOrder(m))
 }
 
 func TestFooterOnTheAutomaticListOffersNeitherDeleteNorRename(t *testing.T) {

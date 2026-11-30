@@ -191,7 +191,11 @@ func breadcrumbSteps(breadcrumb string) []string {
 // in capitals with its Japanese name, anything else (a show's title) as is.
 func stepLabel(step string) (label, gloss string) {
 	if jp, ok := stepGlosses[strings.ToLower(step)]; ok {
-		return strings.ToUpper(step), jp
+		label := strings.ToUpper(step)
+		if label == "SEARCH" {
+			label = uiText(label, "BUSCA")
+		}
+		return label, jp
 	}
 	return step, ""
 }
