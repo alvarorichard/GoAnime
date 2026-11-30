@@ -57,6 +57,32 @@ const homeFavoritesShown = 8
 // minHomeQuery is the shortest query enter searches for.
 const minHomeQuery = 2
 
+func queryCharsNeeded(value string) int {
+	return max(0, minHomeQuery-utf8.RuneCountInString(strings.TrimSpace(value)))
+}
+
+func queryLengthHint(value string) string {
+	switch needed := queryCharsNeeded(value); needed {
+	case 0:
+		return ""
+	case minHomeQuery:
+		return fmt.Sprintf("Type at least %d characters", minHomeQuery)
+	default:
+		return "Type " + countOf(needed, "more character", "more characters")
+	}
+}
+
+// The empty input already shows the minimum in its placeholder.
+func queryHintLine(theme *Theme, value string, width int) string {
+	if value == "" {
+		return ""
+	}
+	if hint := queryLengthHint(value); hint != "" {
+		return "\n" + theme.Text.Render(ansi.Wrap(hint, width, ""))
+	}
+	return ""
+}
+
 // HomeAction is what the home screen decided.
 type HomeAction int
 
@@ -326,7 +352,7 @@ func newSearchHomeModel(opts SearchHomeOptions) *searchHomeModel { //nolint:gocr
 
 	input := textinput.New()
 	input.Prompt = drawGlyph("❯ ", "> ")
-	input.Placeholder = "title, or " + drawGlyph("↓", "down") + " to pick from the lists below"
+	input.Placeholder = queryLengthHint("") + " of a title, or " + drawGlyph("↓", "down") + " to browse"
 	styles := textinput.DefaultStyles(themeIsDark())
 	styles.Focused.Text = theme.Text
 	styles.Focused.Placeholder = theme.Muted
@@ -668,8 +694,13 @@ func (m *searchHomeModel) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m, tea.Batch(cmd, m.queryChanged())
 		}
 	}
+	// A paste can arrive as its own message after the initiating key press.
+	before := m.input.Value()
 	var cmd tea.Cmd
 	m.input, cmd = m.input.Update(msg)
+	if m.input.Value() != before {
+		return m, tea.Batch(cmd, m.queryChanged())
+	}
 	return m, cmd
 }
 
@@ -743,7 +774,7 @@ func (m *searchHomeModel) queryChanged() tea.Cmd {
 	m.asked = key
 	m.dropSuggestions()
 	query := strings.TrimSpace(m.input.Value())
-	if m.suggest == nil || len([]rune(query)) < minHomeQuery {
+	if m.suggest == nil || queryCharsNeeded(query) > 0 {
 		return nil
 	}
 	seq := m.seq
@@ -890,7 +921,7 @@ func (m *searchHomeModel) confirm() (SearchHomeResult, bool) {
 		if m.sugCursor >= 0 {
 			query = m.suggestions[m.sugCursor].Title
 		}
-		if len([]rune(query)) < minHomeQuery {
+		if queryCharsNeeded(query) > 0 {
 			return SearchHomeResult{}, false
 		}
 		return SearchHomeResult{Action: HomeSearch, Query: query, Scope: scope}, true
@@ -1132,6 +1163,12 @@ func (m *searchHomeModel) enterHint() string {
 		}
 		return "open favorite"
 	}
+	if m.focusInput {
+		if _, ok := m.confirm(); ok {
+			return "search"
+		}
+		return ""
+	}
 	if row, ok := m.currentRow(); ok {
 		switch row.kind {
 		case homeRowContinue:
@@ -1142,7 +1179,7 @@ func (m *searchHomeModel) enterHint() string {
 			return "open favorite"
 		}
 	}
-	return "search"
+	return ""
 }
 
 func (e *HomeContinueEntry) enterHint() string {
@@ -1207,7 +1244,6 @@ func (m *searchHomeModel) hints() []Hint {
 	}
 	hints = m.listsFooter(hints)
 	if hints[0].Desc == "" {
-		// There is no matching title or list for Enter to open.
 		return hints[1:]
 	}
 	return hints
@@ -1310,7 +1346,11 @@ func (m *searchHomeModel) searchBox(width int) string {
 	border := lipgloss.NormalBorder()
 	style := lipgloss.NewStyle().Border(border, true).Width(max(width-2, 8))
 	style = style.BorderForeground(m.theme.Primary.GetForeground())
-	return style.Render(content)
+	box := style.Render(content)
+	if m.focusInput && !m.onFavorites() {
+		box += queryHintLine(&m.theme, m.input.Value(), width)
+	}
+	return box
 }
 
 // scopeTabs draws the "in ALL PT-BR ENGLISH MOVIES/TV tab change" row.

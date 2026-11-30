@@ -555,3 +555,22 @@ func TestSearchHomeGhostText(t *testing.T) {
 		assert.Equal(t, 1, m.scopeIdx)
 	})
 }
+
+func TestPastingAcrossTheSearchMinimumUpdatesSuggestions(t *testing.T) {
+	rec := &recordingSuggest{items: sugRows("Naruto")}
+	m := suggestModel(t, rec, SearchHomeOptions{})
+	paste := func(text string) {
+		_, cmd := m.Update(tea.PasteMsg{Content: text})
+		settle(m, cmd)
+	}
+	paste("n")
+	assert.Empty(t, rec.called())
+	paste("a")
+	assert.Equal(t, []suggestCall{{"na", ""}}, rec.called())
+	require.Equal(t, []string{"Naruto"}, titlesOf(m.suggestions))
+	regPress(m, "down")
+	paste("ru")
+	assert.Equal(t, -1, m.sugCursor)
+	assert.True(t, regPress(m, "enter"))
+	assert.Equal(t, "naru", m.result.Query)
+}

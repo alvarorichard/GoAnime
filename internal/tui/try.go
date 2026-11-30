@@ -83,6 +83,7 @@ func newTryModelWithOptions(opts TryOptions) *tryModel {
 	shell.Context = singleLine(opts.SourcesLine)
 
 	input := textinput.New()
+	input.Placeholder = queryLengthHint("") + " of a title"
 	input.Prompt = drawGlyph("❯ ", "> ")
 	styles := textinput.DefaultStyles(themeIsDark())
 	styles.Focused.Text = theme.Text
@@ -253,7 +254,7 @@ func (m *tryModel) move(delta int) {
 func (m *tryModel) confirm() (TryDecision, bool) {
 	if m.focusBox {
 		query := strings.TrimSpace(m.input.Value())
-		if len([]rune(query)) < minHomeQuery {
+		if queryCharsNeeded(query) > 0 {
 			return TryDecision{}, false
 		}
 		return TryDecision{Query: query, Scope: m.scopeValue()}, true
@@ -288,7 +289,7 @@ func (m *tryModel) hints() []Hint {
 	} else if m.input.Value() != "" {
 		esc.Desc = "clear"
 	}
-	return []Hint{
+	hints := []Hint{
 		{Key: "enter", Desc: "search", Essential: true},
 		{Key: move, Desc: "suggestions"},
 		tab,
@@ -296,6 +297,10 @@ func (m *tryModel) hints() []Hint {
 		helpHint(),
 		{Key: "ctrl+c", Desc: "quit", Essential: true},
 	}
+	if _, ok := m.confirm(); !ok {
+		return hints[1:]
+	}
+	return hints
 }
 
 // scopeTabName is the scope tab's name.
@@ -369,6 +374,9 @@ func (m *tryModel) tryBox(width int) string {
 	style := lipgloss.NewStyle().Border(border, true).Width(max(width-2, 8))
 	style = style.BorderForeground(m.theme.Primary.GetForeground())
 	box := style.Render(content)
+	if m.focusBox {
+		box += queryHintLine(&m.theme, m.input.Value(), width)
+	}
 	if name := scopeTabName(m.scopeIdx); name != "ALL" {
 		box += "\n" + renderScopeTabs(&m.theme, m.scopeIdx)
 	}

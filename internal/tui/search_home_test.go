@@ -410,6 +410,7 @@ func TestSearchHomeWithRunner(t *testing.T) {
 
 func TestHomeEnterHintFollowsSelectionBackToSearch(t *testing.T) {
 	options := SearchHomeOptions{
+		Query: "Series",
 		Continue: []HomeContinueEntry{
 			{AnimeTitle: "Series", EpisodeNum: 4, Position: 50, Duration: 100},
 			{AnimeTitle: "Film", MediaType: "movie", Position: 95, Duration: 100},
@@ -424,4 +425,56 @@ func TestHomeEnterHintFollowsSelectionBackToSearch(t *testing.T) {
 		regPress(m, step.key)
 		assert.Equal(t, step.hint, hintsByKey(m)["enter"].Desc)
 	}
+}
+
+func TestQueryLengthFeedback(t *testing.T) {
+	for _, plain := range []bool{false, true} {
+		regPin(t, plain)
+		for _, m := range []interface {
+			tea.Model
+			hints() []Hint
+		}{newSearchHomeModel(SearchHomeOptions{}), newTryModelWithOptions(TryOptions{})} {
+			_, _ = m.Update(tea.WindowSizeMsg{Width: 42, Height: 20})
+			view := func() string { return ansi.Strip(m.View().Content) }
+			checkShort := func(want string) {
+				t.Helper()
+				assert.Contains(t, view(), want)
+				assert.NotContains(t, regHintLine(m.hints()), "enter:")
+				assert.False(t, regPress(m, "enter"))
+			}
+
+			checkShort("Type at least 2 characters")
+			_, _ = m.Update(tea.PasteMsg{Content: "  "})
+			checkShort("Type at least 2 characters")
+			regPress(m, "type:龍 ")
+			checkShort("Type 1 more character")
+			regPress(m, "backspace", "type:珠")
+			assert.Contains(t, regHintLine(m.hints()), "enter:search!")
+			assert.NotContains(t, view(), "more character")
+			regPress(m, "backspace")
+			checkShort("Type 1 more character")
+			_, _ = m.Update(tea.PasteMsg{Content: "珠"})
+			assert.True(t, regPress(m, "enter"))
+		}
+	}
+}
+
+func TestShortQueryHintFollowsFocus(t *testing.T) {
+	m := regHome{continues: true, favs: 5}.build()
+	regPress(m, "type:h", "down")
+	assert.NotContains(t, regRender(m), "more character")
+	assert.Equal(t, "resume", m.enterHint())
+	regPress(m, "up")
+	assert.Contains(t, regRender(m), "Type 1 more character")
+	tabTo(t, m, "FAVORITES")
+	assert.NotContains(t, regRender(m), "more character")
+	require.True(t, regPress(m, "enter"))
+	assert.Equal(t, "Heat", m.result.Query)
+
+	retry := newTryModelWithOptions(tryTestOptions())
+	regPress(retry, "esc", "type:x", "down")
+	assert.NotContains(t, ansi.Strip(retry.View().Content), "more character")
+	assert.Contains(t, regHintLine(retry.hints()), "enter:search!")
+	assert.True(t, regPress(retry, "enter"))
+	assert.Equal(t, "Namakura Gatana", retry.result.Query)
 }

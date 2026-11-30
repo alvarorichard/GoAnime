@@ -647,6 +647,8 @@ func TestTheTabHintsSayOpen(t *testing.T) {
 		}
 		return ""
 	}
+	assert.Empty(t, enter())
+	regPress(m, "type:fri")
 	assert.Equal(t, "search", enter())
 	tabTo(t, m, "FAVORITES")
 	assert.Equal(t, "open favorite", enter())

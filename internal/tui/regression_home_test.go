@@ -321,8 +321,8 @@ func TestRegressionHomeBoxPlaceholders(t *testing.T) {
 		plain bool
 		want  string
 	}{
-		{false, "title, or ↓ to pick from the lists below"},
-		{true, "title, or down to pick from the lists below"},
+		{false, "Type at least 2 characters of a title, or ↓ to browse"},
+		{true, "Type at least 2 characters of a title, or down to browse"},
 	} {
 		regPin(t, tt.plain)
 		m := regHome{}.build()
@@ -445,14 +445,14 @@ func TestRegressionHomeHints(t *testing.T) {
 	full := regHome{continues: true, recents: true, favs: 3}
 
 	// ALL tab, box focus.
-	assert.Equal(t, "enter:search! | ↑↓:move | tab:scope | f1:help! | ctrl+c:quit!", rich(full))
-	assert.Equal(t, "enter:search! | up/dn:move | tab:scope | f1:help! | ctrl+c:quit!", plain(full))
+	assert.Equal(t, "↑↓:move | tab:scope | f1:help! | ctrl+c:quit!", rich(full))
+	assert.Equal(t, "up/dn:move | tab:scope | f1:help! | ctrl+c:quit!", plain(full))
 	// Row focus: x and X come after tab.
 	assert.Equal(t, "enter:resume! | ↑↓:move | tab:scope | x:remove! | X:clear list | f1:help! | ctrl+c:quit!", rich(full, "down"))
 	assert.Equal(t, "enter:resume! | up/dn:move | tab:scope | x:remove! | X:clear list | f1:help! | ctrl+c:quit!", plain(full, "down"))
 	// With the sources screen, ctrl+s goes after tab.
 	withSources := regHome{continues: true, recents: true, favs: 3, sources: true}
-	assert.Equal(t, "enter:search! | ↑↓:move | tab:scope | ctrl+s:sources! | f1:help! | ctrl+c:quit!", rich(withSources))
+	assert.Equal(t, "↑↓:move | tab:scope | ctrl+s:sources! | f1:help! | ctrl+c:quit!", rich(withSources))
 	assert.Equal(t, "enter:resume! | ↑↓:move | tab:scope | ctrl+s:sources! | x:remove! | X:clear list | f1:help! | ctrl+c:quit!", rich(withSources, "down"))
 	// FAVORITES tab: enter opens.
 	assert.Equal(t, "enter:open favorite! | ↑↓:move | tab:scope | f1:help! | ctrl+c:quit!", rich(full, "tab", "tab", "tab", "tab"))
@@ -460,14 +460,14 @@ func TestRegressionHomeHints(t *testing.T) {
 	assert.Equal(t, "enter:open favorite! | ↑↓:move | tab:scope | x:remove! | X:clear list | f1:help! | ctrl+c:quit!", rich(full, "tab", "tab", "tab", "tab", "down"))
 	assert.Equal(t, "enter:open favorite! | ↑↓:move | tab:scope | ctrl+s:sources! | x:remove! | X:clear list | f1:help! | ctrl+c:quit!", rich(withSources, "tab", "tab", "tab", "tab", "down"))
 	// The tab after FAVORITES is ALL again.
-	assert.Equal(t, "enter:search! | ↑↓:move | tab:scope | f1:help! | ctrl+c:quit!", rich(full, "tab", "tab", "tab", "tab", "tab"))
+	assert.Equal(t, "↑↓:move | tab:scope | f1:help! | ctrl+c:quit!", rich(full, "tab", "tab", "tab", "tab", "tab"))
 	// The other search tabs search too.
 	for n := 1; n <= 3; n++ {
 		keys := make([]string, n)
 		for i := range keys {
 			keys[i] = "tab"
 		}
-		assert.Equal(t, "enter:search! | ↑↓:move | tab:scope | f1:help! | ctrl+c:quit!", rich(full, keys...))
+		assert.Equal(t, "↑↓:move | tab:scope | f1:help! | ctrl+c:quit!", rich(full, keys...))
 	}
 	// An empty FAVORITES tab has no rows to focus: the box keeps the focus.
 	assert.Equal(t, "↑↓:move | tab:scope | f1:help! | ctrl+c:quit!", rich(regHome{scope: 4}, "down"))
