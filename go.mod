@@ -13,7 +13,7 @@ require (
 	github.com/alvarorichard/enetx-g v1.1.1
 	github.com/alvarorichard/enetx-surf v1.0.256
 	github.com/charmbracelet/colorprofile v0.4.3
-	github.com/charmbracelet/x/ansi v0.11.10
+	github.com/charmbracelet/x/ansi v0.12.0
 	github.com/charmbracelet/x/term v0.2.2
 	github.com/disintegration/gift v1.2.1
 	github.com/ktr0731/go-fuzzyfinder v0.9.0
