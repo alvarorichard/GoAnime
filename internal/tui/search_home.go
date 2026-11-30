@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"os"
 	"slices"
 	"strings"
 	"time"
@@ -264,6 +265,9 @@ type searchHomeModel struct {
 	theme Theme
 	shell Shell
 	input textinput.Model
+
+	claimWelcome func() bool
+	welcomeFrame int
 	// searchPlaceholder is the box's hint on the search tabs.
 	searchPlaceholder string
 	scopes            []struct{ Name, Value string }
@@ -537,6 +541,15 @@ func (m *searchHomeModel) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.WindowSizeMsg:
 		m.shell.Resize(msg.Width, msg.Height)
 		m.sizeInput()
+		cmd := m.resizeWelcome(msg.Width, msg.Height)
+		return m, cmd
+
+	case welcomeTickMsg:
+		if m.welcomeFrame > 0 && m.welcomeFrame < welcomeFrames {
+			m.welcomeFrame++
+			return m, welcomeTick()
+		}
+		m.welcomeFrame = 0
 		return m, nil
 
 	case suggestDueMsg:
@@ -548,6 +561,13 @@ func (m *searchHomeModel) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, nil
 
 	case tea.KeyPressMsg:
+		m.claimWelcome = nil
+		if m.welcomeFrame > 0 {
+			m.welcomeFrame = 0
+			if msg.String() == "esc" {
+				return m, nil
+			}
+		}
 		m.notice = ""
 		if m.sources != nil {
 			return m.updateSources(msg)
@@ -1158,6 +1178,16 @@ func (m *searchHomeModel) hints() []Hint {
 // View renders the search box, the scope tabs, the continue and recent
 // lists, and the details panel of the highlighted continue row.
 func (m *searchHomeModel) View() tea.View {
+	view := tea.NewView(m.screenContent())
+	view.AltScreen = true
+	view.WindowTitle = "GoAnime"
+	return view
+}
+
+func (m *searchHomeModel) screenContent() string {
+	if m.welcomeFrame > 0 {
+		return m.welcomeView(m.shell.Width, m.shell.Height)
+	}
 	width, height := m.shell.ContentSize()
 	var body string
 	switch {
@@ -1168,10 +1198,7 @@ func (m *searchHomeModel) View() tea.View {
 	default:
 		body = m.homeView(width, height)
 	}
-	view := tea.NewView(m.shell.Render(body, m.hints()))
-	view.AltScreen = true
-	view.WindowTitle = "GoAnime"
-	return view
+	return m.shell.Render(body, m.hints())
 }
 
 func (m *searchHomeModel) helpView(width, height int) string {
@@ -1621,6 +1648,11 @@ func SearchHome(opts SearchHomeOptions) (SearchHomeResult, error) { //nolint:goc
 		return SearchHomeResult{}, fmt.Errorf("no terminal: stdin is not a TTY")
 	}
 	return searchHomeWithRunner(opts, func(model tea.Model) (tea.Model, error) {
+		if welcomeSupported(isStdoutTerminal() && SupportsANSI(os.Stdout), Plain(), GlyphCovered) {
+			if dir, err := os.UserConfigDir(); err == nil {
+				model.(*searchHomeModel).claimWelcome = func() bool { return claimWelcome(dir) }
+			}
+		}
 		var final tea.Model
 		err := RunClean(func() error {
 			var runErr error
