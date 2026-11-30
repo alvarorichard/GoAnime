@@ -111,17 +111,8 @@ func (m *searchingModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, tea.Tick(searchTickInterval, func(time.Time) tea.Msg { return searchTickMsg{} })
 
 	case tea.KeyPressMsg:
-		if m.showHelp {
-			switch msg.String() {
-			case "?", "esc":
-				m.showHelp = false
-				return m, nil
-			case "ctrl+c":
-				m.err = ErrSelectionCancelled
-				return m, tea.Quit
-			default:
-				return m, nil
-			}
+		if handleHelpKey(msg.String(), &m.showHelp) {
+			return m, nil
 		}
 		switch msg.String() {
 		case "?":
@@ -331,10 +322,7 @@ func (m *searchingModel) statusLine() string {
 // hints lists the footer keys (tela 2).
 func (m *searchingModel) hints() []Hint {
 	if m.showHelp {
-		return []Hint{
-			{Key: "?", Desc: "close", Essential: true},
-			{Key: "esc", Desc: "close", Essential: true},
-		}
+		return closeHelpHints()
 	}
 	move := "↑↓"
 	if Plain() {
@@ -345,6 +333,7 @@ func (m *searchingModel) hints() []Hint {
 		{Key: move, Desc: "move"},
 		{Key: "esc", Desc: "edit search", Essential: true},
 		{Key: "ctrl+c", Desc: "quit"},
+		helpHint(),
 	}
 }
 
@@ -353,13 +342,11 @@ func (m *searchingModel) View() tea.View {
 	width, height := m.shell.ContentSize()
 	var body string
 	if m.showHelp {
-		if help := RenderHelp(&m.theme, "Searching", []HelpRow{
+		body = RenderHelp(&m.theme, "Searching", []HelpRow{
 			{Key: "enter", Desc: "open now"},
 			{Key: "esc", Desc: "edit the search"},
 			{Key: "ctrl+c", Desc: "quit"},
-		}, nil, width, height); help != "" {
-			body = help
-		}
+		}, nil, width, height)
 	} else {
 		body = m.searchView(width, height)
 	}

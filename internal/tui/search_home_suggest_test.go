@@ -431,11 +431,11 @@ func TestSearchHomeSuggestHintsAndPlain(t *testing.T) {
 	}
 	assert.NotContains(t, keysOf(), "→")
 	typeText(m, "nar")
-	assert.Equal(t, []string{"enter", "↑↓", "→", "tab", "?", "ctrl+c"}, keysOf())
+	assert.Equal(t, []string{"enter", "↑↓", "→", "tab", "f1", "ctrl+c"}, keysOf())
 
 	SetPlain(true)
 	t.Cleanup(func() { SetPlain(false) })
-	assert.Equal(t, []string{"enter", "up/dn", "right", "tab", "?", "ctrl+c"}, keysOf())
+	assert.Equal(t, []string{"enter", "up/dn", "right", "tab", "f1", "ctrl+c"}, keysOf())
 	view := ansi.Strip(m.View().Content)
 	assert.Contains(t, view, "Naruto")
 	assert.Contains(t, view, "right")

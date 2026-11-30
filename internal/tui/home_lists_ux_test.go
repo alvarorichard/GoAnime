@@ -115,7 +115,7 @@ func TestTheNewListHintIsNotEssentialAndSitsBeforeHelp(t *testing.T) {
 	hlRowIs(t, m, "Short")
 	order := hlHintOrder(m)
 	assert.Less(t, indexOfString(order, "r"), indexOfString(order, "n"))
-	assert.Less(t, indexOfString(order, "n"), indexOfString(order, "?"))
+	assert.Less(t, indexOfString(order, "n"), indexOfString(order, "f1"))
 	assert.False(t, hintsByKey(m)["n"].Essential)
 }
 

@@ -46,6 +46,15 @@ func claimWelcome(configDir string) bool {
 	return file.Close() == nil
 }
 
+func (m *searchHomeModel) advanceWelcome() tea.Cmd {
+	if m.welcomeFrame > 0 && m.welcomeFrame < welcomeFrames {
+		m.welcomeFrame++
+		return welcomeTick()
+	}
+	m.welcomeFrame = 0
+	return nil
+}
+
 func (m *searchHomeModel) resizeWelcome(width, height int) tea.Cmd {
 	if width < welcomeDragonWidth || height < welcomeDragonHeight+4 {
 		m.welcomeFrame = 0

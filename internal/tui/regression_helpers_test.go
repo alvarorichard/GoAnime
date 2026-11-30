@@ -175,6 +175,8 @@ func regGolden(t *testing.T, name, section, got string) {
 // regKey turns a name into the key press. "type:abc" is not a key: see regPress.
 func regKey(name string) tea.KeyPressMsg {
 	switch name {
+	case "f1":
+		return tea.KeyPressMsg{Code: tea.KeyF1}
 	case "enter":
 		return tea.KeyPressMsg{Code: tea.KeyEnter}
 	case "tab":

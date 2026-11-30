@@ -445,45 +445,45 @@ func TestRegressionHomeHints(t *testing.T) {
 	full := regHome{continues: true, recents: true, favs: 3}
 
 	// ALL tab, box focus.
-	assert.Equal(t, "enter:search! | ↑↓:move | tab:scope | ?:help | ctrl+c:quit!", rich(full))
-	assert.Equal(t, "enter:search! | up/dn:move | tab:scope | ?:help | ctrl+c:quit!", plain(full))
+	assert.Equal(t, "enter:search! | ↑↓:move | tab:scope | f1:help! | ctrl+c:quit!", rich(full))
+	assert.Equal(t, "enter:search! | up/dn:move | tab:scope | f1:help! | ctrl+c:quit!", plain(full))
 	// Row focus: x and X come after tab.
-	assert.Equal(t, "enter:resume! | ↑↓:move | tab:scope | x:remove! | X:clear list | ?:help | ctrl+c:quit!", rich(full, "down"))
-	assert.Equal(t, "enter:resume! | up/dn:move | tab:scope | x:remove! | X:clear list | ?:help | ctrl+c:quit!", plain(full, "down"))
+	assert.Equal(t, "enter:resume! | ↑↓:move | tab:scope | x:remove! | X:clear list | f1:help! | ctrl+c:quit!", rich(full, "down"))
+	assert.Equal(t, "enter:resume! | up/dn:move | tab:scope | x:remove! | X:clear list | f1:help! | ctrl+c:quit!", plain(full, "down"))
 	// With the sources screen, ctrl+s goes after tab.
 	withSources := regHome{continues: true, recents: true, favs: 3, sources: true}
-	assert.Equal(t, "enter:search! | ↑↓:move | tab:scope | ctrl+s:sources! | ?:help | ctrl+c:quit!", rich(withSources))
-	assert.Equal(t, "enter:resume! | ↑↓:move | tab:scope | ctrl+s:sources! | x:remove! | X:clear list | ?:help | ctrl+c:quit!", rich(withSources, "down"))
+	assert.Equal(t, "enter:search! | ↑↓:move | tab:scope | ctrl+s:sources! | f1:help! | ctrl+c:quit!", rich(withSources))
+	assert.Equal(t, "enter:resume! | ↑↓:move | tab:scope | ctrl+s:sources! | x:remove! | X:clear list | f1:help! | ctrl+c:quit!", rich(withSources, "down"))
 	// FAVORITES tab: enter opens.
-	assert.Equal(t, "enter:open favorite! | ↑↓:move | tab:scope | ?:help | ctrl+c:quit!", rich(full, "tab", "tab", "tab", "tab"))
-	assert.Equal(t, "enter:open favorite! | up/dn:move | tab:scope | ?:help | ctrl+c:quit!", plain(full, "tab", "tab", "tab", "tab"))
-	assert.Equal(t, "enter:open favorite! | ↑↓:move | tab:scope | x:remove! | X:clear list | ?:help | ctrl+c:quit!", rich(full, "tab", "tab", "tab", "tab", "down"))
-	assert.Equal(t, "enter:open favorite! | ↑↓:move | tab:scope | ctrl+s:sources! | x:remove! | X:clear list | ?:help | ctrl+c:quit!", rich(withSources, "tab", "tab", "tab", "tab", "down"))
+	assert.Equal(t, "enter:open favorite! | ↑↓:move | tab:scope | f1:help! | ctrl+c:quit!", rich(full, "tab", "tab", "tab", "tab"))
+	assert.Equal(t, "enter:open favorite! | up/dn:move | tab:scope | f1:help! | ctrl+c:quit!", plain(full, "tab", "tab", "tab", "tab"))
+	assert.Equal(t, "enter:open favorite! | ↑↓:move | tab:scope | x:remove! | X:clear list | f1:help! | ctrl+c:quit!", rich(full, "tab", "tab", "tab", "tab", "down"))
+	assert.Equal(t, "enter:open favorite! | ↑↓:move | tab:scope | ctrl+s:sources! | x:remove! | X:clear list | f1:help! | ctrl+c:quit!", rich(withSources, "tab", "tab", "tab", "tab", "down"))
 	// The tab after FAVORITES is ALL again.
-	assert.Equal(t, "enter:search! | ↑↓:move | tab:scope | ?:help | ctrl+c:quit!", rich(full, "tab", "tab", "tab", "tab", "tab"))
+	assert.Equal(t, "enter:search! | ↑↓:move | tab:scope | f1:help! | ctrl+c:quit!", rich(full, "tab", "tab", "tab", "tab", "tab"))
 	// The other search tabs search too.
 	for n := 1; n <= 3; n++ {
 		keys := make([]string, n)
 		for i := range keys {
 			keys[i] = "tab"
 		}
-		assert.Equal(t, "enter:search! | ↑↓:move | tab:scope | ?:help | ctrl+c:quit!", rich(full, keys...))
+		assert.Equal(t, "enter:search! | ↑↓:move | tab:scope | f1:help! | ctrl+c:quit!", rich(full, keys...))
 	}
 	// An empty FAVORITES tab has no rows to focus: the box keeps the focus.
-	assert.Equal(t, "↑↓:move | tab:scope | ?:help | ctrl+c:quit!", rich(regHome{scope: 4}, "down"))
+	assert.Equal(t, "↑↓:move | tab:scope | f1:help! | ctrl+c:quit!", rich(regHome{scope: 4}, "down"))
 	// The clear question.
-	const question = "y:clear all! | n:keep! | ctrl+c:quit"
+	const question = "y:clear all! | n:keep! | ctrl+c:quit | f1:help!"
 	assert.Equal(t, question, rich(full, "down", "X"))
 	assert.Equal(t, question, plain(full, "down", "X"))
 	assert.Equal(t, question, rich(regHome{favs: 3, scope: 4}, "down", "X"))
 	// The help overlay.
-	const help = "?:close! | esc:close!"
+	const help = "f1:close! | esc:close!"
 	assert.Equal(t, help, rich(full, "down", "?"))
 	assert.Equal(t, help, plain(full, "down", "?"))
 	assert.Equal(t, help, rich(regHome{favs: 3, scope: 4}, "down", "?"))
 	// The overlay is closed by ? and by esc, and the footer returns.
-	assert.Equal(t, "enter:resume! | ↑↓:move | tab:scope | x:remove! | X:clear list | ?:help | ctrl+c:quit!", rich(full, "down", "?", "?"))
-	assert.Equal(t, "enter:resume! | ↑↓:move | tab:scope | x:remove! | X:clear list | ?:help | ctrl+c:quit!", rich(full, "down", "?", "esc"))
+	assert.Equal(t, "enter:resume! | ↑↓:move | tab:scope | x:remove! | X:clear list | f1:help! | ctrl+c:quit!", rich(full, "down", "?", "?"))
+	assert.Equal(t, "enter:resume! | ↑↓:move | tab:scope | x:remove! | X:clear list | f1:help! | ctrl+c:quit!", rich(full, "down", "?", "esc"))
 }
 
 func TestRegressionHomeHintsWithACompletion(t *testing.T) {
@@ -491,8 +491,8 @@ func TestRegressionHomeHintsWithACompletion(t *testing.T) {
 		plain bool
 		want  string
 	}{
-		{false, "enter:search! | ↑↓:move | →:complete | tab:scope | ?:help | ctrl+c:quit!"},
-		{true, "enter:search! | up/dn:move | right:complete | tab:scope | ?:help | ctrl+c:quit!"},
+		{false, "enter:search! | ↑↓:move | →:complete | tab:scope | f1:help! | ctrl+c:quit!"},
+		{true, "enter:search! | up/dn:move | right:complete | tab:scope | f1:help! | ctrl+c:quit!"},
 	} {
 		regPin(t, tt.plain)
 		m := regHome{continues: true, favs: 2}.build()
@@ -580,7 +580,7 @@ func TestRegressionHomeSourcesScreenIsHandedOverIntact(t *testing.T) {
 	_, _ = m.Update(tea.WindowSizeMsg{Width: 100, Height: 30})
 	regPress(m, "ctrl+s")
 	require.NotNil(t, m.sources)
-	assert.Equal(t, regHintLine(m.sources.hints()), regHintLine(m.hints()))
+	assert.Equal(t, regHintLine(m.sources.hints())+" | f1:help!", regHintLine(m.hints()))
 	assert.Equal(t, "6 sources on · Goyabu off", m.shell.Context)
 	regPress(m, "esc")
 	assert.Nil(t, m.sources)

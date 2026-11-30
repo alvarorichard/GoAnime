@@ -211,6 +211,9 @@ reabre um episódio de onde você parou (`enter` retoma, `r` recomeça, `e` list
 os episódios, `x` remove) e Recentes repete uma busca passada com a contagem
 de resultados. `tab` alterna o escopo entre ALL, PT-BR, ENGLISH e MOVIES/TV.
 No resultado, escolha a versão com `←` `→` e, se for uma série, um episódio.
+Pressione `F1` para ver os atalhos, inclusive enquanto digita uma busca ou filtra uma lista.
+Use `Esc` ou `F1` para voltar ao mesmo campo.
+
 Também dá para passar o nome direto:
 
 ```bash

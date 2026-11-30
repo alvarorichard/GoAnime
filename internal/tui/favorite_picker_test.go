@@ -242,7 +242,7 @@ func TestWithoutListsTheExistingScreenIsExactlyWhatItWas(t *testing.T) {
 		{Key: "ctrl+f", Desc: "favorite"},
 		{Key: "↑↓", Desc: "move"},
 		{Key: "esc", Desc: "edit search", Essential: true},
-		{Key: "?", Desc: "help"},
+		{Key: "f1", Desc: "help", Essential: true},
 		{Key: "q", Desc: "quit"},
 	}, m.hints())
 	assert.Equal(t, "ctrl+f adds it to FAVORITES", m.detailsContent().tip)
@@ -616,7 +616,7 @@ func TestPickerFooterNamesEnterMoveAndClose(t *testing.T) {
 	for _, h := range hints {
 		keys = append(keys, h.Key)
 	}
-	assert.Equal(t, []string{"enter", "↑↓", "esc"}, keys)
+	assert.Equal(t, []string{"enter", "↑↓", "esc", "f1"}, keys)
 	assert.True(t, hints[0].Essential)
 	assert.True(t, hints[2].Essential)
 	assert.Equal(t, "when you are done", hints[2].Desc)
@@ -648,6 +648,7 @@ func TestCreateRowOpensTheNameEntry(t *testing.T) {
 	assert.Equal(t, []Hint{
 		{Key: "enter", Desc: "create", Essential: true},
 		{Key: "esc", Desc: "back", Essential: true},
+		helpHint(),
 	}, m.hints())
 }
 
@@ -859,7 +860,7 @@ func TestListsThatCannotBeReadSayWhyAndCanBeClosed(t *testing.T) {
 	assert.Contains(t, view, "Could not read your lists. The file is unreadable.")
 	assert.NotContains(t, view, "+ Create a new list")
 	assert.Zero(t, fake.memberCalls, "no list, no membership")
-	assert.Equal(t, []Hint{{Key: "esc", Desc: "close", Essential: true}}, m.hints())
+	assert.Equal(t, []Hint{{Key: "esc", Desc: "close", Essential: true}, helpHint()}, m.hints())
 
 	for _, key := range []tea.KeyPressMsg{keyDown, pkEnter, pkEnd, pkUp, pkPgDn} {
 		_, _ = m.Update(key)
@@ -1006,7 +1007,7 @@ func TestWithListsTheFooterOffersCtrlLRightAfterCtrlF(t *testing.T) {
 	for _, h := range hints {
 		keys = append(keys, h.Key)
 	}
-	assert.Equal(t, []string{"enter", "←→", "ctrl+f", "ctrl+l", "↑↓", "esc", "?", "q"}, keys)
+	assert.Equal(t, []string{"enter", "←→", "ctrl+f", "ctrl+l", "↑↓", "esc", "f1", "q"}, keys)
 	assert.Equal(t, Hint{Key: "ctrl+l", Desc: "lists"}, hints[3])
 	assert.False(t, hints[3].Essential)
 }

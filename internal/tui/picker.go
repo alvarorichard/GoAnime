@@ -98,8 +98,6 @@ type PickOptions struct {
 	FilterPlaceholder string
 	// BackDesc is what esc does, for the footer ("back", "results", ...).
 	BackDesc string
-	// HelpHint adds "? help" to the footer.
-	HelpHint bool
 	// Notice is shown above the list, saying why the user is back on this
 	// screen ("the video was removed", ...). Anything printed to the terminal
 	// before a screen opens is hidden behind it, so this is how a step that
@@ -323,18 +321,14 @@ func (m *pickerModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		poll := m.pollProgress()
 		return m, poll
 
-	case tea.KeyPressMsg:
+	case tea.PasteMsg:
 		if m.showHelp {
-			switch msg.String() {
-			case "?", "esc":
-				m.showHelp = false
-				return m, nil
-			case "ctrl+c":
-				m.err = ErrPickCancelled
-				return m, tea.Quit
-			default:
-				return m, nil
-			}
+			return m, nil
+		}
+
+	case tea.KeyPressMsg:
+		if handleHelpKey(msg.String(), &m.showHelp) {
+			return m, nil
 		}
 		filtering := m.entries.FilterState() == list.Filtering
 		switch msg.String() {
@@ -453,10 +447,7 @@ func (m *pickerModel) panelContent() *panelContent {
 // the action hints, like the design's episode footer.
 func (m *pickerModel) hints() []Hint {
 	if m.showHelp {
-		return []Hint{
-			{Key: "?", Desc: "close", Essential: true},
-			{Key: "esc", Desc: "close", Essential: true},
-		}
+		return closeHelpHints()
 	}
 	action := singleLine(m.options.Action)
 	if action == "" {
@@ -466,16 +457,14 @@ func (m *pickerModel) hints() []Hint {
 	if back == "" {
 		back = "back"
 	}
+	move := drawGlyph("↑↓", "up/dn")
 	if m.entries.FilterState() != list.Unfiltered {
 		return []Hint{
-			{Key: "↑↓", Desc: "move"},
+			{Key: move, Desc: "move"},
 			{Key: "enter", Desc: action, Essential: true},
 			{Key: "esc", Desc: "clear filter", Essential: true},
+			helpHint(),
 		}
-	}
-	move := "↑↓"
-	if Plain() {
-		move = "up/dn"
 	}
 	if len(m.options.Actions) > 0 {
 		hints := []Hint{{Key: "enter", Desc: action, Essential: true}}
@@ -484,10 +473,7 @@ func (m *pickerModel) hints() []Hint {
 				hints = append(hints, Hint{Key: singleLine(a.Key), Desc: singleLine(a.Hint)})
 			}
 		}
-		hints = append(hints, Hint{Key: move, Desc: "move"})
-		if m.options.HelpHint {
-			hints = append(hints, Hint{Key: "?", Desc: "help"})
-		}
+		hints = append(hints, Hint{Key: move, Desc: "move"}, helpHint())
 		return append(hints, Hint{Key: "esc", Desc: back, Essential: true})
 	}
 	hints := []Hint{{Key: move, Desc: "move"}}
@@ -499,10 +485,7 @@ func (m *pickerModel) hints() []Hint {
 	if len(m.entries.Items()) > m.entries.Paginator.PerPage {
 		hints = append(hints, Hint{Key: "g/G", Desc: "first/last"})
 	}
-	hints = append(hints, Hint{Key: "enter", Desc: action, Essential: true})
-	if m.options.HelpHint {
-		hints = append(hints, Hint{Key: "?", Desc: "help"})
-	}
+	hints = append(hints, Hint{Key: "enter", Desc: action, Essential: true}, helpHint())
 	return append(hints, Hint{Key: "esc", Desc: back, Essential: true})
 }
 
@@ -538,9 +521,7 @@ func (m *pickerModel) View() tea.View {
 	}
 	body := m.entries.View()
 	if m.showHelp {
-		if help := RenderHelp(&m.theme, helpScreenName(m.options.Breadcrumb), nil, m.helpExtra(), width, height); help != "" {
-			body = help
-		}
+		body = RenderHelp(&m.theme, helpScreenName(m.options.Breadcrumb), nil, m.helpExtra(), width, height)
 	} else if m.panelWidth > 0 {
 		if Plain() {
 			// The clock text follows playback; re-render, same height.

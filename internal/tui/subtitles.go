@@ -156,17 +156,8 @@ func (m *subtitlesModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, nil
 
 	case tea.KeyPressMsg:
-		if m.showHelp {
-			switch msg.String() {
-			case "?", "esc":
-				m.showHelp = false
-				return m, nil
-			case "ctrl+c":
-				m.err = ErrPickCancelled
-				return m, tea.Quit
-			default:
-				return m, nil
-			}
+		if handleHelpKey(msg.String(), &m.showHelp) {
+			return m, nil
 		}
 		switch msg.String() {
 		case "ctrl+c":
@@ -288,10 +279,7 @@ func (m *subtitlesModel) trackCount() int {
 // hints lists the footer keys (tela 7).
 func (m *subtitlesModel) hints() []Hint {
 	if m.showHelp {
-		return []Hint{
-			{Key: "?", Desc: "close", Essential: true},
-			{Key: "esc", Desc: "close", Essential: true},
-		}
+		return closeHelpHints()
 	}
 	digits := "1"
 	if n := m.digitRange(); n != "" {
@@ -307,6 +295,7 @@ func (m *subtitlesModel) hints() []Hint {
 		{Key: "space", Desc: "toggle"},
 		{Key: move, Desc: "move"},
 		{Key: "esc", Desc: "back", Essential: true},
+		helpHint(),
 	}
 }
 
@@ -334,13 +323,11 @@ func (m *subtitlesModel) View() tea.View {
 	width, height := m.shell.ContentSize()
 	var body string
 	if m.showHelp {
-		if help := RenderHelp(&m.theme, "Subtitles", []HelpRow{
+		body = RenderHelp(&m.theme, "Subtitles", []HelpRow{
 			{Key: "enter", Desc: "play"},
 			{Key: "space", Desc: "toggle"},
 			{Key: "esc", Desc: "back"},
-		}, nil, width, height); help != "" {
-			body = help
-		}
+		}, nil, width, height)
 	} else {
 		body = m.subtitlesView(width, height)
 	}

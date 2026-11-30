@@ -6,6 +6,43 @@ import (
 	"charm.land/lipgloss/v2"
 )
 
+const helpKey = "f1"
+
+// F1 also works inside an editor. Outside the overlay, the screen decides
+// whether a question mark opens help or types into its current field.
+func handleHelpKey(key string, open *bool) bool {
+	if key == helpKey {
+		*open = !*open
+		return true
+	}
+	if !*open || key == "ctrl+c" {
+		return false
+	}
+	if key == "esc" || key == "?" {
+		*open = false
+	}
+	return true
+}
+
+func helpHint() Hint {
+	return Hint{Key: helpKey, Desc: "help", Essential: true}
+}
+
+func closeHelpHints() []Hint {
+	return []Hint{
+		{Key: helpKey, Desc: "close", Essential: true},
+		{Key: "esc", Desc: "close", Essential: true},
+	}
+}
+
+func dialogHelp(theme *Theme, title string, hints []Hint) string {
+	lines := []string{theme.Primary.Render("KEYS - " + strings.ToUpper(singleLine(title)))}
+	for _, h := range hints {
+		lines = append(lines, theme.Keycap.Render(h.Key)+" "+theme.Text.Render(h.Desc))
+	}
+	return strings.Join(lines, "\n")
+}
+
 // HelpRow is one key and what it does in the KEYS overlay.
 type HelpRow struct {
 	Key  string
@@ -24,7 +61,7 @@ func everyScreenHelp() []HelpRow {
 		{Key: "enter", Desc: "open, play, resume"},
 		{Key: "esc", Desc: "one step back"},
 		{Key: "ctrl+c", Desc: "quit GoAnime"},
-		{Key: "?", Desc: "this help"},
+		{Key: helpKey, Desc: "this help"},
 	}
 }
 
@@ -41,10 +78,22 @@ func listsHelp() []HelpRow {
 // left, this screen's keys and the extra sections on the right, and the
 // "esc never quits" promise at the bottom. screen names the current screen
 // ("RESULTS", "EPISODES"), this lists its keys, extra adds sections such as
-// EPISODES download keys. It returns "" when too narrow to be useful.
+// EPISODES download keys. Small terminals get a single column of keys.
 func RenderHelp(theme *Theme, screen string, this []HelpRow, extra map[string][]HelpRow, width, maxHeight int) string {
-	if width < minPanelWidth {
-		return ""
+	// Below 60 cells the two columns clip the screen-specific keys.
+	if width < 60 {
+		rows := append([]HelpRow{{Key: "esc", Desc: "close help"}}, this...)
+		if len(this) == 0 {
+			rows = append(rows, listsHelp()...)
+		}
+		for _, name := range sortedKeys(extra) {
+			rows = append(rows, extra[name]...)
+		}
+		var hints []Hint
+		for _, row := range rows {
+			hints = append(hints, Hint{Key: row.Key, Desc: row.Desc})
+		}
+		return dialogHelp(theme, screen, hints)
 	}
 	left := []HelpRow{{Key: "EVERY SCREEN", Desc: ""}}
 	left = append(left, everyScreenHelp()...)

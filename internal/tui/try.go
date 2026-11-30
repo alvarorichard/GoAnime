@@ -152,18 +152,14 @@ func (m *tryModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.sizeInput()
 		return m, nil
 
-	case tea.KeyPressMsg:
+	case tea.PasteMsg:
 		if m.showHelp {
-			switch msg.String() {
-			case "?", "esc":
-				m.showHelp = false
-				return m, nil
-			case "ctrl+c":
-				m.err = ErrSelectionCancelled
-				return m, tea.Quit
-			default:
-				return m, nil
-			}
+			return m, nil
+		}
+
+	case tea.KeyPressMsg:
+		if handleHelpKey(msg.String(), &m.showHelp) {
+			return m, nil
 		}
 		switch msg.String() {
 		case "ctrl+c":
@@ -275,10 +271,7 @@ func (m *tryModel) confirm() (TryDecision, bool) {
 // hints lists the footer keys (tela 4).
 func (m *tryModel) hints() []Hint {
 	if m.showHelp {
-		return []Hint{
-			{Key: "?", Desc: "close", Essential: true},
-			{Key: "esc", Desc: "close", Essential: true},
-		}
+		return closeHelpHints()
 	}
 	tab := Hint{Key: "tab", Desc: "sources"}
 	if name := scopeTabName(m.scopeIdx); name != "ALL" {
@@ -300,7 +293,7 @@ func (m *tryModel) hints() []Hint {
 		{Key: move, Desc: "suggestions"},
 		tab,
 		esc,
-		{Key: "?", Desc: "help"},
+		helpHint(),
 		{Key: "ctrl+c", Desc: "quit", Essential: true},
 	}
 }
@@ -318,13 +311,11 @@ func (m *tryModel) View() tea.View {
 	width, height := m.shell.ContentSize()
 	var body string
 	if m.showHelp {
-		if help := RenderHelp(&m.theme, "No results", []HelpRow{
+		body = RenderHelp(&m.theme, "No results", []HelpRow{
 			{Key: "enter", Desc: "search"},
 			{Key: "esc", Desc: "clear; on an empty box, back to search"},
 			{Key: "tab", Desc: "sources"},
-		}, nil, width, height); help != "" {
-			body = help
-		}
+		}, nil, width, height)
 	} else {
 		body = m.tryView(width)
 	}

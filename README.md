@@ -209,6 +209,9 @@ episodes, `x` removes it), Favorites lists the works you marked with
 `ctrl+f` and Recent repeats a past search with its result count. `tab`
 switches between ALL, PT-BR, ENGLISH, MOVIES/TV and FAVORITES.
 From a result, choose a version with `←` `→` and, for a series, an episode.
+Press `F1` for keyboard shortcuts, even while typing a search or filtering a list.
+Press `Esc` or `F1` to return to the same field.
+
 You can also pass the name directly:
 
 ```bash

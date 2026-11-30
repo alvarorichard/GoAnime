@@ -15,7 +15,6 @@ func actionTestOptions() PickOptions {
 		Breadcrumb:        "Search > Show > Episodes",
 		Action:            "resume",
 		BackDesc:          "results",
-		HelpHint:          true,
 		FilterPlaceholder: "type a number to jump, / to search titles",
 		Actions: []PickAction{
 			{Key: "r", Label: "from the start", Hint: "from start"},
@@ -75,7 +74,7 @@ func TestPickerHintsWithActions(t *testing.T) {
 		got = append(got, h.Key+" "+h.Desc)
 	}
 	assert.Equal(t, []string{
-		"enter resume", "r from start", "d download", "↑↓ move", "? help", "esc results",
+		"enter resume", "r from start", "d download", "↑↓ move", "f1 help", "esc results",
 	}, got, "tela 5 footer order")
 }
 

@@ -569,21 +569,17 @@ func (m *animeResultsModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.fitPicker()
 		return m, nil
 
+	case tea.PasteMsg:
+		if m.showHelp {
+			return m, nil
+		}
+
 	case tea.KeyPressMsg:
+		if handleHelpKey(msg.String(), &m.showHelp) {
+			return m, nil
+		}
 		if m.picker != nil {
 			return m.updatePicker(msg)
-		}
-		if m.showHelp {
-			switch msg.String() {
-			case "?", "esc":
-				m.showHelp = false
-				return m, nil
-			case "ctrl+c":
-				m.err = ErrSelectionCancelled
-				return m, tea.Quit
-			default:
-				return m, nil
-			}
 		}
 		filtering := m.results.FilterState() == list.Filtering
 		switch msg.String() {
@@ -763,10 +759,10 @@ func (m *animeResultsModel) View() tea.View {
 	height = max(height-m.noticeHeight(width), 1)
 	body := m.results.View()
 	switch {
+	case m.showHelp:
+		body = m.helpView(width, height)
 	case m.picker != nil:
 		body = m.picker.view(width, height)
-	case m.showHelp:
-		body = m.helpView(width, height, body)
 	case Plain():
 		// Tela 9: details as text below the list, never a paper panel.
 		if m.plainPanel != "" {
@@ -791,9 +787,10 @@ func (m *animeResultsModel) View() tea.View {
 	return view
 }
 
-// helpView renders the KEYS overlay, falling back to the list when the
-// terminal is too narrow for it.
-func (m *animeResultsModel) helpView(width, height int, body string) string {
+func (m *animeResultsModel) helpView(width, height int) string {
+	if m.picker != nil {
+		return dialogHelp(&m.theme, "Favorites", m.picker.hints())
+	}
 	versionKey := "←→"
 	if Plain() {
 		versionKey = "left/right"
@@ -806,10 +803,7 @@ func (m *animeResultsModel) helpView(width, height int, body string) string {
 		rows = append(rows, HelpRow{Key: "ctrl+l", Desc: "put it in a list"})
 	}
 	rows = append(rows, HelpRow{Key: "esc", Desc: "edit the search"}, HelpRow{Key: "q", Desc: "quit"})
-	if help := RenderHelp(&m.theme, "Results", rows, nil, width, height); help != "" {
-		return help
-	}
-	return body
+	return RenderHelp(&m.theme, "Results", rows, nil, width, height)
 }
 
 // detailsContent is the details panel for the selected work: its year and
@@ -880,14 +874,11 @@ func (m *animeResultsModel) detailsContent() *panelContent {
 }
 
 func (m *animeResultsModel) hints() []Hint {
-	if m.picker != nil {
-		return m.picker.hints()
-	}
 	if m.showHelp {
-		return []Hint{
-			{Key: "?", Desc: "close", Essential: true},
-			{Key: "esc", Desc: "close", Essential: true},
-		}
+		return closeHelpHints()
+	}
+	if m.picker != nil {
+		return append(m.picker.hints(), helpHint())
 	}
 	version := "←→"
 	if Plain() {
@@ -902,6 +893,7 @@ func (m *animeResultsModel) hints() []Hint {
 			{Key: move, Desc: "move"},
 			{Key: "enter", Desc: "open", Essential: true},
 			{Key: "esc", Desc: "clear filter", Essential: true},
+			helpHint(),
 		}
 	}
 	hints := []Hint{
@@ -910,7 +902,7 @@ func (m *animeResultsModel) hints() []Hint {
 		{Key: "ctrl+f", Desc: m.favoriteHint()},
 		{Key: move, Desc: "move"},
 		{Key: "esc", Desc: "edit search", Essential: true},
-		{Key: "?", Desc: "help"},
+		helpHint(),
 		{Key: "q", Desc: "quit"},
 	}
 	if m.lists != nil {

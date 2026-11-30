@@ -889,7 +889,7 @@ func (m *searchHomeModel) listsFooter(hints []Hint) []Hint {
 		// n types into the box while the box has the focus.
 		more = append(more, Hint{Key: "n", Desc: "new list"})
 	}
-	at := slices.IndexFunc(hints, func(h Hint) bool { return h.Key == "?" })
+	at := slices.IndexFunc(hints, func(h Hint) bool { return h.Key == helpKey })
 	if at < 0 {
 		at = len(hints)
 	}

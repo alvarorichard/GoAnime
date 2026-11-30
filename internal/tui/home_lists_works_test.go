@@ -132,7 +132,7 @@ func TestTheFooterOnAListNamesTheWayBack(t *testing.T) {
 	assert.NotContains(t, d, "x", "nothing to remove while the box has the focus")
 	h := hintsByKey(m)["esc"]
 	assert.True(t, h.Essential)
-	assert.Equal(t, []string{"enter", "esc", "↑↓", "tab", "?", "ctrl+c"}, hlHintOrder(m))
+	assert.Equal(t, []string{"enter", "esc", "↑↓", "tab", "f1", "ctrl+c"}, hlHintOrder(m))
 }
 
 func TestTheFooterOnAWorkOffersRemoveAndClear(t *testing.T) {
@@ -168,7 +168,7 @@ func TestTheClearQuestionKeepsTheStandardFooter(t *testing.T) {
 	hlOpen(t, m, "Weekend")
 	hlGoto(t, m, 0)
 	hlSend(m, press('X', "X"))
-	assert.Equal(t, []string{"y", "n", "ctrl+c"}, hlHintOrder(m))
+	assert.Equal(t, []string{"y", "n", "ctrl+c", "f1"}, hlHintOrder(m))
 	assert.Equal(t, "clear all", hlHintDescs(m)["y"])
 }
 

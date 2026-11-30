@@ -189,25 +189,25 @@ func TestRegressionResultsHints(t *testing.T) {
 		sc    regResScene
 		want  string
 	}{
-		{false, regResScene{}, "enter:open! | ←→:version | ctrl+f:favorite | ↑↓:move | esc:edit search! | ?:help | q:quit"},
-		{true, regResScene{}, "enter:open! | <->:version | ctrl+f:favorite | up/dn:move | esc:edit search! | ?:help | q:quit"},
-		{false, regResScene{have: []string{"frieren"}}, "enter:open! | ←→:version | ctrl+f:unfavorite | ↑↓:move | esc:edit search! | ?:help | q:quit"},
-		{true, regResScene{have: []string{"frieren"}}, "enter:open! | <->:version | ctrl+f:unfavorite | up/dn:move | esc:edit search! | ?:help | q:quit"},
-		{false, regResScene{have: []string{"frieren"}, keys: []string{"down"}}, "enter:open! | ←→:version | ctrl+f:favorite | ↑↓:move | esc:edit search! | ?:help | q:quit"},
-		{false, regResScene{keys: []string{"ctrl+f"}}, "enter:open! | ←→:version | ctrl+f:unfavorite | ↑↓:move | esc:edit search! | ?:help | q:quit"},
+		{false, regResScene{}, "enter:open! | ←→:version | ctrl+f:favorite | ↑↓:move | esc:edit search! | f1:help! | q:quit"},
+		{true, regResScene{}, "enter:open! | <->:version | ctrl+f:favorite | up/dn:move | esc:edit search! | f1:help! | q:quit"},
+		{false, regResScene{have: []string{"frieren"}}, "enter:open! | ←→:version | ctrl+f:unfavorite | ↑↓:move | esc:edit search! | f1:help! | q:quit"},
+		{true, regResScene{have: []string{"frieren"}}, "enter:open! | <->:version | ctrl+f:unfavorite | up/dn:move | esc:edit search! | f1:help! | q:quit"},
+		{false, regResScene{have: []string{"frieren"}, keys: []string{"down"}}, "enter:open! | ←→:version | ctrl+f:favorite | ↑↓:move | esc:edit search! | f1:help! | q:quit"},
+		{false, regResScene{keys: []string{"ctrl+f"}}, "enter:open! | ←→:version | ctrl+f:unfavorite | ↑↓:move | esc:edit search! | f1:help! | q:quit"},
 		// frozen: with no favorites available the footer still offers ctrl+f.
-		{false, regResScene{fav: "nil"}, "enter:open! | ←→:version | ctrl+f:favorite | ↑↓:move | esc:edit search! | ?:help | q:quit"},
-		{false, regResScene{keys: []string{"?"}}, "?:close! | esc:close!"},
-		{true, regResScene{keys: []string{"?"}}, "?:close! | esc:close!"},
-		{false, regResScene{keys: []string{"type:na"}}, "↑↓:move | enter:open! | esc:clear filter!"},
-		{true, regResScene{keys: []string{"type:na"}}, "up/dn:move | enter:open! | esc:clear filter!"},
+		{false, regResScene{fav: "nil"}, "enter:open! | ←→:version | ctrl+f:favorite | ↑↓:move | esc:edit search! | f1:help! | q:quit"},
+		{false, regResScene{keys: []string{"?"}}, "f1:close! | esc:close!"},
+		{true, regResScene{keys: []string{"?"}}, "f1:close! | esc:close!"},
+		{false, regResScene{keys: []string{"type:na"}}, "↑↓:move | enter:open! | esc:clear filter! | f1:help!"},
+		{true, regResScene{keys: []string{"type:na"}}, "up/dn:move | enter:open! | esc:clear filter! | f1:help!"},
 	} {
 		regPin(t, tt.plain)
 		assert.Equal(t, tt.want, scene(tt.sc), "%s %v", regMode(tt.plain), tt.sc)
 	}
 	regPin(t, false)
 	m, _ := regResScene{after: func(_ *testing.T, m *animeResultsModel) { m.results.SetFilterText("hea") }}.build(t, regSize{100, 30})
-	assert.Equal(t, "↑↓:move | enter:open! | esc:clear filter!", regHintLine(m.hints()))
+	assert.Equal(t, "↑↓:move | enter:open! | esc:clear filter! | f1:help!", regHintLine(m.hints()))
 }
 
 func TestRegressionResultsFooterDropsTheNonEssentialFirst(t *testing.T) {
@@ -216,12 +216,12 @@ func TestRegressionResultsFooterDropsTheNonEssentialFirst(t *testing.T) {
 		w    int
 		want string
 	}{
-		{140, "enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search    ?  help    q  quit"},
-		{101, "enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search    ?  help    q  quit"},
-		{100, "enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search    ?  help"},
-		{90, "enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search    ?  help"},
-		{80, "enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search"},
-		{60, "enter  open    ←→  version    esc  edit search"},
+		{140, "enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search    f1  help    q  quit"},
+		{101, "enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search    f1  help"},
+		{100, "enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search    f1  help"},
+		{90, "enter  open    ←→  version    ctrl+f  favorite    esc  edit search    f1  help"},
+		{80, "enter  open    ←→  version    ctrl+f  favorite    esc  edit search    f1  help"},
+		{60, "enter  open    ←→  version    esc  edit search    f1  help"},
 		{40, "enter  open    esc  edit search"},
 		{20, "enter  open"},
 	} {
@@ -582,9 +582,9 @@ func TestRegressionResultsHelpText(t *testing.T) {
 		}
 		assert.Contains(t, text, versionKey)
 		assert.Contains(t, text, "esc never quits. ctrl+c always does.")
-		// Too narrow for the overlay: the list stays.
+		// The compact overlay puts the close key on its own line.
 		m, _ = regResScene{keys: []string{"?"}}.build(t, regSize{20, 30})
-		assert.NotContains(t, regRenderRes(m), "THIS SCREEN")
+		assert.Contains(t, regRenderRes(m), "close help")
 	}
 }
 

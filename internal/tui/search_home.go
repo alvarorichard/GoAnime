@@ -545,12 +545,8 @@ func (m *searchHomeModel) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, cmd
 
 	case welcomeTickMsg:
-		if m.welcomeFrame > 0 && m.welcomeFrame < welcomeFrames {
-			m.welcomeFrame++
-			return m, welcomeTick()
-		}
-		m.welcomeFrame = 0
-		return m, nil
+		cmd := m.advanceWelcome()
+		return m, cmd
 
 	case suggestDueMsg:
 		cmd := m.startLookup(msg.seq)
@@ -560,6 +556,11 @@ func (m *searchHomeModel) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.applySuggestions(msg)
 		return m, nil
 
+	case tea.PasteMsg:
+		if m.showHelp {
+			return m, nil
+		}
+
 	case tea.KeyPressMsg:
 		m.claimWelcome = nil
 		if m.welcomeFrame > 0 {
@@ -568,15 +569,15 @@ func (m *searchHomeModel) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				return m, nil
 			}
 		}
+		if handleHelpKey(msg.String(), &m.showHelp) {
+			return m, nil
+		}
 		m.notice = ""
 		if m.sources != nil {
 			return m.updateSources(msg)
 		}
 		if m.clearing != clearNothing {
 			return m.updateClearQuestion(msg)
-		}
-		if m.showHelp {
-			return m.updateHelp(msg)
 		}
 		if model, cmd, ok := m.listsKey(msg); ok {
 			return model, cmd
@@ -670,19 +671,6 @@ func (m *searchHomeModel) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	m.input, cmd = m.input.Update(msg)
 	return m, cmd
-}
-
-// updateHelp answers a key while the help overlay is open: ? or esc closes
-// it, ctrl+c quits and every other key does nothing.
-func (m *searchHomeModel) updateHelp(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
-	switch msg.String() {
-	case "?", "esc":
-		m.showHelp = false
-	case "ctrl+c":
-		m.err = ErrSearchHomeCancelled
-		return m, tea.Quit
-	}
-	return m, nil
 }
 
 // openSources opens the sources screen when the host provided one.
@@ -1167,26 +1155,31 @@ func (e *HomeContinueEntry) enterHint() string {
 	return "next episode"
 }
 
-// hints lists the footer keys (tela 1).
-func (m *searchHomeModel) hints() []Hint {
+// dialogHints describes the controls of the active dialog.
+func (m *searchHomeModel) dialogHints() (string, []Hint) {
 	if m.sources != nil {
-		return m.sources.hints()
+		return "Sources", m.sources.hints()
 	}
-	if m.showHelp {
-		return []Hint{
-			{Key: "?", Desc: "close", Essential: true},
-			{Key: "esc", Desc: "close", Essential: true},
-		}
-	}
-	if modal := m.listsModalHints(); modal != nil {
-		return modal
+	if hints := m.listsModalHints(); hints != nil {
+		return "Favorites", hints
 	}
 	if m.clearing != clearNothing {
-		return []Hint{
+		return "Clear list", []Hint{
 			{Key: "y", Desc: "clear all", Essential: true},
 			{Key: "n", Desc: "keep", Essential: true},
 			{Key: "ctrl+c", Desc: "quit"},
 		}
+	}
+	return "", nil
+}
+
+// hints lists the footer keys (tela 1).
+func (m *searchHomeModel) hints() []Hint {
+	if m.showHelp {
+		return closeHelpHints()
+	}
+	if _, hints := m.dialogHints(); hints != nil {
+		return append(hints, helpHint())
 	}
 	move := "↑↓"
 	if Plain() {
@@ -1196,7 +1189,7 @@ func (m *searchHomeModel) hints() []Hint {
 		{Key: "enter", Desc: m.enterHint(), Essential: true},
 		{Key: move, Desc: "move"},
 		{Key: "tab", Desc: "scope"},
-		{Key: "?", Desc: "help"},
+		helpHint(),
 		{Key: "ctrl+c", Desc: "quit", Essential: true},
 	}
 	if !m.focusInput {
@@ -1236,10 +1229,10 @@ func (m *searchHomeModel) screenContent() string {
 	width, height := m.shell.ContentSize()
 	var body string
 	switch {
-	case m.sources != nil:
-		body = m.sources.view(width)
 	case m.showHelp:
 		body = m.helpView(width, height)
+	case m.sources != nil:
+		body = m.sources.view(width)
 	default:
 		body = m.homeView(width, height)
 	}
@@ -1247,6 +1240,9 @@ func (m *searchHomeModel) screenContent() string {
 }
 
 func (m *searchHomeModel) helpView(width, height int) string {
+	if title, hints := m.dialogHints(); hints != nil {
+		return dialogHelp(&m.theme, title, hints)
+	}
 	rows := []HelpRow{
 		{Key: "enter", Desc: "search, resume"},
 		{Key: "tab", Desc: "change scope; FAVORITES lists your favorites"},
@@ -1256,10 +1252,7 @@ func (m *searchHomeModel) helpView(width, height int) string {
 		{Key: "x", Desc: "remove"},
 		{Key: "X", Desc: "clear the list"},
 	}
-	if help := RenderHelp(&m.theme, "Search", append(rows, m.listsHelpRows()...), nil, width, height); help != "" {
-		return help
-	}
-	return ""
+	return RenderHelp(&m.theme, "Search", append(rows, m.listsHelpRows()...), nil, width, height)
 }
 
 // homeView lays out the box, tabs and lists, with the panel beside the

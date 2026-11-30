@@ -322,7 +322,6 @@ func episodePickOptions(episodes []models.Episode, watched map[int]episodeWatch)
 		ItemPlural:        fmt.Sprintf("episodes · %d watched", done),
 		Action:            "resume",
 		BackDesc:          "results",
-		HelpHint:          true,
 		FilterPlaceholder: "type a number to jump, / to search titles",
 		Context:           header,
 		Actions:           episodeActions(len(episodes)),
