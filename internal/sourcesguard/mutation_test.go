@@ -190,7 +190,7 @@ var sourcesMutants = []mutant{
 	},
 	{
 		name:  "the header says \"1 sources\"",
-		edits: []codeEdit{{screenFile, "\tif on == 1 {\n\t\tnoun = \"source\"\n\t}", ""}},
+		edits: []codeEdit{{screenFile, "\tif on == 1 {\n\t\tnoun = uiText(\"source\", \"fonte\")\n\t}", ""}},
 		kills: map[string][]string{tuiPkg: {"TestSourcesSummary"}},
 	},
 	{
@@ -200,7 +200,7 @@ var sourcesMutants = []mutant{
 	},
 	{
 		name:  "the instruction line overflows a narrow terminal",
-		edits: []codeEdit{{screenFile, "theme.Muted.Render(ansi.Truncate(\"Choose where GoAnime searches. Changes are saved as you make them.\", width, \"…\")),", "theme.Muted.Render(\"Choose where GoAnime searches. Changes are saved as you make them.\"),"}},
+		edits: []codeEdit{{screenFile, "theme.Muted.Render(ansi.Truncate(uiText(\"Choose where GoAnime searches. Changes are saved as you make them.\", \"Escolha onde o GoAnime busca. As mudanças são salvas na hora.\"), width, \"…\")),", "theme.Muted.Render(uiText(\"Choose where GoAnime searches. Changes are saved as you make them.\", \"Escolha onde o GoAnime busca. As mudanças são salvas na hora.\")),"}},
 		kills: map[string][]string{tuiPkg: {"TestSourcesPanelViewFitsNarrowTerminals", "TestSearchHomeSourcesSurviveResize"}},
 	},
 	{
