@@ -48,7 +48,7 @@ func TestWithoutListsTheTabIsTheOldFlatList(t *testing.T) {
 func TestWithoutListsTheHintsAreTheOldOnes(t *testing.T) {
 	m, _ := hlPlainHome(t, 100, 40)
 	assert.Equal(t, []Hint{
-		{Key: "enter", Desc: "open", Essential: true},
+		{Key: "enter", Desc: "open favorite", Essential: true},
 		{Key: "↑↓", Desc: "move"},
 		{Key: "tab", Desc: "scope"},
 		{Key: "?", Desc: "help"},
@@ -57,7 +57,7 @@ func TestWithoutListsTheHintsAreTheOldOnes(t *testing.T) {
 
 	downTo(t, m, 0)
 	assert.Equal(t, []Hint{
-		{Key: "enter", Desc: "open", Essential: true},
+		{Key: "enter", Desc: "open favorite", Essential: true},
 		{Key: "↑↓", Desc: "move"},
 		{Key: "tab", Desc: "scope"},
 		{Key: "x", Desc: "remove", Essential: true},

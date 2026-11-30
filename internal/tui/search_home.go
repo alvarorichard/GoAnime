@@ -1123,6 +1123,50 @@ func isHomeTypeKey(msg tea.KeyPressMsg) bool {
 	return r >= 32 && r != 127 && !unicode.IsControl(r)
 }
 
+// enterHint follows the focused control, including the two levels of FAVORITES.
+func (m *searchHomeModel) enterHint() string {
+	if m.onFavorites() {
+		if len(m.rows) == 0 {
+			return ""
+		}
+		if m.listsLevelOne() {
+			if row, ok := m.currentRow(); ok && row.kind == homeRowNewList {
+				return "create"
+			}
+			// From the filter Enter can open a list, but cannot select "+ Create".
+			if m.focusInput && len(m.rows) == 1 && m.rows[0].kind == homeRowNewList {
+				return ""
+			}
+			return "open"
+		}
+		if m.listsLevelTwo() {
+			return "open"
+		}
+		return "open favorite"
+	}
+	if row, ok := m.currentRow(); ok {
+		switch row.kind {
+		case homeRowContinue:
+			return m.continueAll[row.index].enterHint()
+		case homeRowRecent:
+			return "search again"
+		case homeRowFavorite:
+			return "open favorite"
+		}
+	}
+	return "search"
+}
+
+func (e *HomeContinueEntry) enterHint() string {
+	if !e.Finished() {
+		return "resume"
+	}
+	if strings.EqualFold(strings.TrimSpace(e.MediaType), "movie") {
+		return "replay movie"
+	}
+	return "next episode"
+}
+
 // hints lists the footer keys (tela 1).
 func (m *searchHomeModel) hints() []Hint {
 	if m.sources != nil {
@@ -1148,12 +1192,8 @@ func (m *searchHomeModel) hints() []Hint {
 	if Plain() {
 		move = "up/dn"
 	}
-	enter := "search"
-	if m.onFavorites() {
-		enter = "open"
-	}
 	hints := []Hint{
-		{Key: "enter", Desc: enter, Essential: true},
+		{Key: "enter", Desc: m.enterHint(), Essential: true},
 		{Key: move, Desc: "move"},
 		{Key: "tab", Desc: "scope"},
 		{Key: "?", Desc: "help"},
@@ -1172,7 +1212,12 @@ func (m *searchHomeModel) hints() []Hint {
 		}
 		hints = append(hints[:2], append([]Hint{{Key: right, Desc: "complete"}}, hints[2:]...)...)
 	}
-	return m.listsFooter(hints)
+	hints = m.listsFooter(hints)
+	if hints[0].Desc == "" {
+		// There is no matching title or list for Enter to open.
+		return hints[1:]
+	}
+	return hints
 }
 
 // View renders the search box, the scope tabs, the continue and recent
@@ -1502,7 +1547,7 @@ func (m *searchHomeModel) continuePanel(e *HomeContinueEntry) *panelContent {
 			duration: float64(e.Duration),
 		},
 		keys: []Hint{
-			{Key: "enter", Desc: "resume"},
+			{Key: "enter", Desc: e.enterHint()},
 			{Key: "r", Desc: "from start"},
 			{Key: "e", Desc: "episodes"},
 			{Key: "x", Desc: "remove"},

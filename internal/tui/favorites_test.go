@@ -649,7 +649,7 @@ func TestTheTabHintsSayOpen(t *testing.T) {
 	}
 	assert.Equal(t, "search", enter())
 	tabTo(t, m, "FAVORITES")
-	assert.Equal(t, "open", enter())
+	assert.Equal(t, "open favorite", enter())
 }
 
 func TestNoSuggestionsAreAskedOnTheTab(t *testing.T) {

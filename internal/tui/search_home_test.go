@@ -407,3 +407,21 @@ func TestSearchHomeWithRunner(t *testing.T) {
 		assert.ErrorIs(t, err, ErrSearchHomeCancelled)
 	})
 }
+
+func TestHomeEnterHintFollowsSelectionBackToSearch(t *testing.T) {
+	options := SearchHomeOptions{
+		Continue: []HomeContinueEntry{
+			{AnimeTitle: "Series", EpisodeNum: 4, Position: 50, Duration: 100},
+			{AnimeTitle: "Film", MediaType: "movie", Position: 95, Duration: 100},
+		},
+		Favorites: []HomeFavorite{{Title: "My favorite"}},
+	}
+	m := newSearchHomeModel(options)
+	for _, step := range []struct{ key, hint string }{
+		{"down", "resume"}, {"down", "replay movie"}, {"down", "open favorite"},
+		{"up", "replay movie"}, {"up", "resume"}, {"up", "search"},
+	} {
+		regPress(m, step.key)
+		assert.Equal(t, step.hint, hintsByKey(m)["enter"].Desc)
+	}
+}

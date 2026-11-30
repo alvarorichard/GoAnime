@@ -866,7 +866,7 @@ func (m *searchHomeModel) listsModalHints() []Hint {
 	return nil
 }
 
-// listsFooter words the footer for the lists: enter names what it will do, a
+// listsFooter adds the list-specific actions to the home footer: a
 // user's list offers delete and rename, and the works of a list say how to go
 // back.
 func (m *searchHomeModel) listsFooter(hints []Hint) []Hint {
@@ -881,9 +881,6 @@ func (m *searchHomeModel) listsFooter(hints []Hint) []Hint {
 		return slices.Insert(hints, 1, Hint{Key: "esc", Desc: back, Essential: true})
 	}
 	hints = slices.DeleteFunc(hints, func(h Hint) bool { return h.Key == "x" || h.Key == "X" })
-	if i := slices.IndexFunc(hints, func(h Hint) bool { return h.Key == "enter" }); i >= 0 {
-		hints[i].Desc = m.enterWord()
-	}
 	var more []Hint
 	if l, ok := m.highlightedList(); ok && !l.Auto {
 		more = append(more, Hint{Key: "x", Desc: "delete", Essential: true}, Hint{Key: "r", Desc: "rename", Essential: true})
@@ -897,15 +894,6 @@ func (m *searchHomeModel) listsFooter(hints []Hint) []Hint {
 		at = len(hints)
 	}
 	return slices.Insert(hints, at, more...)
-}
-
-// enterWord is what enter does on the first level: create on the "+ Create"
-// row, open otherwise (with the box focused it opens the first match).
-func (m *searchHomeModel) enterWord() string {
-	if !m.focusInput && m.cursor >= 0 && m.cursor < len(m.rows) && m.rows[m.cursor].kind == homeRowNewList {
-		return "create"
-	}
-	return "open"
 }
 
 // listsHelpRows are the lists' lines in the help overlay.

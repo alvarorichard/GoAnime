@@ -448,17 +448,17 @@ func TestRegressionHomeHints(t *testing.T) {
 	assert.Equal(t, "enter:search! | ↑↓:move | tab:scope | ?:help | ctrl+c:quit!", rich(full))
 	assert.Equal(t, "enter:search! | up/dn:move | tab:scope | ?:help | ctrl+c:quit!", plain(full))
 	// Row focus: x and X come after tab.
-	assert.Equal(t, "enter:search! | ↑↓:move | tab:scope | x:remove! | X:clear list | ?:help | ctrl+c:quit!", rich(full, "down"))
-	assert.Equal(t, "enter:search! | up/dn:move | tab:scope | x:remove! | X:clear list | ?:help | ctrl+c:quit!", plain(full, "down"))
+	assert.Equal(t, "enter:resume! | ↑↓:move | tab:scope | x:remove! | X:clear list | ?:help | ctrl+c:quit!", rich(full, "down"))
+	assert.Equal(t, "enter:resume! | up/dn:move | tab:scope | x:remove! | X:clear list | ?:help | ctrl+c:quit!", plain(full, "down"))
 	// With the sources screen, ctrl+s goes after tab.
 	withSources := regHome{continues: true, recents: true, favs: 3, sources: true}
 	assert.Equal(t, "enter:search! | ↑↓:move | tab:scope | ctrl+s:sources! | ?:help | ctrl+c:quit!", rich(withSources))
-	assert.Equal(t, "enter:search! | ↑↓:move | tab:scope | ctrl+s:sources! | x:remove! | X:clear list | ?:help | ctrl+c:quit!", rich(withSources, "down"))
+	assert.Equal(t, "enter:resume! | ↑↓:move | tab:scope | ctrl+s:sources! | x:remove! | X:clear list | ?:help | ctrl+c:quit!", rich(withSources, "down"))
 	// FAVORITES tab: enter opens.
-	assert.Equal(t, "enter:open! | ↑↓:move | tab:scope | ?:help | ctrl+c:quit!", rich(full, "tab", "tab", "tab", "tab"))
-	assert.Equal(t, "enter:open! | up/dn:move | tab:scope | ?:help | ctrl+c:quit!", plain(full, "tab", "tab", "tab", "tab"))
-	assert.Equal(t, "enter:open! | ↑↓:move | tab:scope | x:remove! | X:clear list | ?:help | ctrl+c:quit!", rich(full, "tab", "tab", "tab", "tab", "down"))
-	assert.Equal(t, "enter:open! | ↑↓:move | tab:scope | ctrl+s:sources! | x:remove! | X:clear list | ?:help | ctrl+c:quit!", rich(withSources, "tab", "tab", "tab", "tab", "down"))
+	assert.Equal(t, "enter:open favorite! | ↑↓:move | tab:scope | ?:help | ctrl+c:quit!", rich(full, "tab", "tab", "tab", "tab"))
+	assert.Equal(t, "enter:open favorite! | up/dn:move | tab:scope | ?:help | ctrl+c:quit!", plain(full, "tab", "tab", "tab", "tab"))
+	assert.Equal(t, "enter:open favorite! | ↑↓:move | tab:scope | x:remove! | X:clear list | ?:help | ctrl+c:quit!", rich(full, "tab", "tab", "tab", "tab", "down"))
+	assert.Equal(t, "enter:open favorite! | ↑↓:move | tab:scope | ctrl+s:sources! | x:remove! | X:clear list | ?:help | ctrl+c:quit!", rich(withSources, "tab", "tab", "tab", "tab", "down"))
 	// The tab after FAVORITES is ALL again.
 	assert.Equal(t, "enter:search! | ↑↓:move | tab:scope | ?:help | ctrl+c:quit!", rich(full, "tab", "tab", "tab", "tab", "tab"))
 	// The other search tabs search too.
@@ -470,7 +470,7 @@ func TestRegressionHomeHints(t *testing.T) {
 		assert.Equal(t, "enter:search! | ↑↓:move | tab:scope | ?:help | ctrl+c:quit!", rich(full, keys...))
 	}
 	// An empty FAVORITES tab has no rows to focus: the box keeps the focus.
-	assert.Equal(t, "enter:open! | ↑↓:move | tab:scope | ?:help | ctrl+c:quit!", rich(regHome{scope: 4}, "down"))
+	assert.Equal(t, "↑↓:move | tab:scope | ?:help | ctrl+c:quit!", rich(regHome{scope: 4}, "down"))
 	// The clear question.
 	const question = "y:clear all! | n:keep! | ctrl+c:quit"
 	assert.Equal(t, question, rich(full, "down", "X"))
@@ -482,8 +482,8 @@ func TestRegressionHomeHints(t *testing.T) {
 	assert.Equal(t, help, plain(full, "down", "?"))
 	assert.Equal(t, help, rich(regHome{favs: 3, scope: 4}, "down", "?"))
 	// The overlay is closed by ? and by esc, and the footer returns.
-	assert.Equal(t, "enter:search! | ↑↓:move | tab:scope | x:remove! | X:clear list | ?:help | ctrl+c:quit!", rich(full, "down", "?", "?"))
-	assert.Equal(t, "enter:search! | ↑↓:move | tab:scope | x:remove! | X:clear list | ?:help | ctrl+c:quit!", rich(full, "down", "?", "esc"))
+	assert.Equal(t, "enter:resume! | ↑↓:move | tab:scope | x:remove! | X:clear list | ?:help | ctrl+c:quit!", rich(full, "down", "?", "?"))
+	assert.Equal(t, "enter:resume! | ↑↓:move | tab:scope | x:remove! | X:clear list | ?:help | ctrl+c:quit!", rich(full, "down", "?", "esc"))
 }
 
 func TestRegressionHomeHintsWithACompletion(t *testing.T) {
