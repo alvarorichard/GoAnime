@@ -78,7 +78,7 @@ func (m *searchHomeModel) resizeWelcome(width, height int) tea.Cmd {
 }
 
 func welcomeSupported(ansiTerminal, plain bool, covered func(rune) bool) bool {
-	return ansiTerminal && !plain && covered('▀') && covered('▄')
+	return !parseBool(os.Getenv("GOANIME_SKIP_INTRO")) && ansiTerminal && !plain && covered('▀') && covered('▄')
 }
 
 // Levels 1–6 model the scales. Levels 7–9 are ember, flame and white-hot core.

@@ -353,6 +353,7 @@ ambiente cobrem casos menos comuns:
 | `GOANIME_LANG`                | `pt-BR` ativa português na interface interativa, da busca à seleção de episódios, reprodução e downloads. O padrão é inglês. |
 | `GOANIME_TERMINAL`            | `conhost` mantém o GoAnime no console clássico do Windows em vez de reabri-lo no Windows Terminal |
 | `GOANIME_PLAIN`               | `1` para o modo simples: sem cores, sem glosas em japonês, só ASCII (igual a `--plain`, `NO_COLOR` ou `TERM=dumb`) |
+| `GOANIME_SKIP_INTRO`          | Use `1` para abrir a busca direto e pular a animação do dragão da primeira execução. |
 | `GOANIME_JAPANESE`            | `1` sempre mostra as glosas em japonês, `0` sempre esconde; sem ela, o GoAnime mostra onde o terminal tem fonte para elas |
 | `GOANIME_HIANIME_AUDIO`       | Áudio do HiAnime: `sub` (padrão) ou `dub`                                |
 | `GOANIME_MIRURO_AUDIO`        | Áudio do Miruro: `sub` (padrão) ou `dub`                                 |

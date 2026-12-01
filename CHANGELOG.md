@@ -1,3 +1,18 @@
+# GoAnime Release Notes - Version 2.0.5
+
+## Terminal interface
+
+- The dragon animation plays on the first compatible interactive launch. Press `Esc` to skip it.
+- Set `GOANIME_SKIP_INTRO=1` to skip the first-launch dragon animation and open search directly with the usual colors and theme.
+- Press `F2` on the search screen to select and save English or Brazilian Portuguese. The language applies to search, favorites, episode selection, playback menus and download screens.
+
+- Press `F1` for contextual help, including while editing a search. The search screen shows the focused action and explains how many characters are needed to search.
+
+## Fixes
+
+- Skip the loading animation when terminal input or output is unavailable to avoid a Windows console hang.
+- Honor canceled Pluto TV segment requests even when the segment finishes at the same time. Other callers can still use the shared download.
+
 # GoAnime Release Notes - Version 2.0.4
 
 Release date: 2026-11-27
