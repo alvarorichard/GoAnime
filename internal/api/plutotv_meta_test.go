@@ -1049,7 +1049,7 @@ var plutoMutants = []plutoMutant{
 		"bg, cancel := context.WithTimeout(context.WithoutCancel(ctx), 2*time.Minute)", "bg, cancel := context.WithTimeout(ctx, 2*time.Minute)",
 		guard(ptPkg, "TestARequestThatGivesUpDoesNotPoisonTheFetch")),
 	pm("a request that gave up is kept waiting", ptServeFile, "segment",
-		"\tselect {\n\tcase <-res.done:\n\t\tif err := ctx.Err(); err != nil {\n\t\t\treturn nil, err\n\t\t}\n\t\treturn res.data, res.err\n\tcase <-ctx.Done():\n\t\treturn nil, ctx.Err()\n\t}", "\t<-res.done\n\treturn res.data, res.err",
+		"\tselect {\n\tcase <-res.done:\n\tcase <-ctx.Done():\n\t}\n\tif err := ctx.Err(); err != nil {\n\t\treturn nil, err\n\t}\n\treturn res.data, res.err", "\t<-res.done\n\treturn res.data, res.err",
 		guard(ptPkg, "TestARequestThatGivesUpDoesNotPoisonTheFetch")),
 	pm("the segment fetched ahead is the wrong one", ptServeFile, "segment",
 		"return e.plan.segment(bg, n+k, &e.keys)", "return e.plan.segment(bg, n, &e.keys)",
