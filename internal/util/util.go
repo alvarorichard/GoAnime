@@ -579,17 +579,17 @@ func handleDownloadModeWithSmart(args []string, isRange, isAll bool, source, qua
 		form := huh.NewForm(
 			huh.NewGroup(
 				huh.NewSelect[string]().
-					Title("Download mode for: "+animeName).
+					Title(tui.UIText("Download mode for: ", "Modo de download de: ")+animeName).
 					Options(
-						huh.NewOption("Download ALL episodes", "all"),
-						huh.NewOption("Download a single episode", "single"),
-						huh.NewOption("Download a range of episodes", "range"),
+						huh.NewOption(tui.UIText("Download ALL episodes", "Baixar todos os episódios"), "all"),
+						huh.NewOption(tui.UIText("Download a single episode", "Baixar um episódio"), "single"),
+						huh.NewOption(tui.UIText("Download a range of episodes", "Baixar um intervalo de episódios"), "range"),
 					).
 					Value(&downloadMode),
 			),
 		)
 
-		if err := tui.RunClean(form.WithTheme(tui.FormTheme()).Run); err != nil {
+		if err := tui.RunClean(form.WithTheme(tui.FormTheme()).WithKeyMap(tui.FormKeyMap()).Run); err != nil {
 			return "", fmt.Errorf("download mode selection cancelled: %w", err)
 		}
 
@@ -609,18 +609,18 @@ func handleDownloadModeWithSmart(args []string, isRange, isAll bool, source, qua
 			inputForm := huh.NewForm(
 				huh.NewGroup(
 					huh.NewInput().
-						Title("Episode number").
-						Description("Enter the episode number to download").
+						Title(tui.UIText("Episode number", "Número do episódio")).
+						Description(tui.UIText("Enter the episode number to download", "Digite o número do episódio para baixar")).
 						Value(&episodeStr).
 						Validate(func(v string) error {
 							if n, err := strconv.Atoi(v); err != nil || n < 1 {
-								return fmt.Errorf("enter a valid positive number")
+								return errors.New(tui.UIText("enter a valid positive number", "digite um número positivo válido"))
 							}
 							return nil
 						}),
 				),
 			)
-			if err := tui.RunClean(inputForm.WithTheme(tui.FormTheme()).Run); err != nil {
+			if err := tui.RunClean(inputForm.WithTheme(tui.FormTheme()).WithKeyMap(tui.FormKeyMap()).Run); err != nil {
 				return "", fmt.Errorf("episode input cancelled: %w", err)
 			}
 			episodeNum, _ := strconv.Atoi(episodeStr)
@@ -639,28 +639,28 @@ func handleDownloadModeWithSmart(args []string, isRange, isAll bool, source, qua
 			rangeForm := huh.NewForm(
 				huh.NewGroup(
 					huh.NewInput().
-						Title("Start episode").
-						Description("First episode number").
+						Title(tui.UIText("Start episode", "Episódio inicial")).
+						Description(tui.UIText("First episode number", "Número do primeiro episódio")).
 						Value(&startStr).
 						Validate(func(v string) error {
 							if n, err := strconv.Atoi(v); err != nil || n < 1 {
-								return fmt.Errorf("enter a valid positive number")
+								return errors.New(tui.UIText("enter a valid positive number", "digite um número positivo válido"))
 							}
 							return nil
 						}),
 					huh.NewInput().
-						Title("End episode").
-						Description("Last episode number").
+						Title(tui.UIText("End episode", "Episódio final")).
+						Description(tui.UIText("Last episode number", "Número do último episódio")).
 						Value(&endStr).
 						Validate(func(v string) error {
 							if n, err := strconv.Atoi(v); err != nil || n < 1 {
-								return fmt.Errorf("enter a valid positive number")
+								return errors.New(tui.UIText("enter a valid positive number", "digite um número positivo válido"))
 							}
 							return nil
 						}),
 				),
 			)
-			if err := tui.RunClean(rangeForm.WithTheme(tui.FormTheme()).Run); err != nil {
+			if err := tui.RunClean(rangeForm.WithTheme(tui.FormTheme()).WithKeyMap(tui.FormKeyMap()).Run); err != nil {
 				return "", fmt.Errorf("range input cancelled: %w", err)
 			}
 			startEp, _ := strconv.Atoi(startStr)

@@ -119,3 +119,82 @@ func scopeLabel(name string) string {
 		return name
 	}
 }
+
+// UIText selects localized copy produced by callers for an interactive screen.
+func UIText(english, portuguese string) string {
+	return uiText(english, portuguese)
+}
+
+// SourceReasonText renders the search providers' status vocabulary at the UI boundary.
+func SourceReasonText(reason string) string {
+	if currentLanguage() != languagePortuguese {
+		return reason
+	}
+	if prefix, extra, ok := strings.Cut(reason, "; "); ok && (prefix == "turned off by you" || prefix == "off by default") {
+		return SourceReasonText(prefix) + "; " + SourceReasonText(extra)
+	}
+	value := strings.TrimPrefix(reason, "is ")
+	if suffix, ok := strings.CutPrefix(value, "temporarily unavailable (HTTP "); ok {
+		return "temporariamente indisponível (HTTP " + suffix
+	}
+	switch value {
+	case "disabled", "turned off":
+		return "desativada"
+	case "off by default":
+		return "desativada por padrão"
+	case "cooling down":
+		return "aguardando para tentar novamente"
+	case "locked by GOANIME_DISABLED_SOURCES":
+		return "bloqueada por GOANIME_DISABLED_SOURCES"
+	case "kept on by GOANIME_ENABLED_SOURCES":
+		return "ativada por GOANIME_ENABLED_SOURCES"
+	case "turned off by you":
+		return "desativada por você"
+	case "needs cfsolve to pass Cloudflare (docs/CFSOLVE.md)":
+		return "requer cfsolve para verificar o acesso pelo Cloudflare (docs/CFSOLVE.md)"
+	case "temporarily unavailable":
+		return "temporariamente indisponível"
+	case "refusing this network — retrying keeps it blocked; wait ~15 min or switch network":
+		return "recusou esta rede. Aguarde cerca de 15 min ou troque de rede antes de tentar novamente"
+	case "blocked the request (captcha/challenge)":
+		return "bloqueou a solicitação com uma verificação de acesso"
+	case "answered, but GoAnime could not read it":
+		return "respondeu, mas o GoAnime não conseguiu ler a resposta"
+	case "failed":
+		return "falhou"
+	default:
+		return reason
+	}
+}
+
+// TrackLanguageLabel displays familiar track names in the interface language.
+// Custom track titles and language codes are passed through to the player.
+func TrackLanguageLabel(label string) string {
+	if currentLanguage() != languagePortuguese {
+		return label
+	}
+	switch strings.ToLower(label) {
+	case "english":
+		return "Inglês"
+	case "portuguese":
+		return "Português"
+	case "portuguese (brazil)", "brazilian portuguese":
+		return "Português (Brasil)"
+	case "japanese":
+		return "Japonês"
+	case "spanish":
+		return "Espanhol"
+	case "french":
+		return "Francês"
+	case "german":
+		return "Alemão"
+	case "italian":
+		return "Italiano"
+	case "korean":
+		return "Coreano"
+	case "chinese":
+		return "Chinês"
+	default:
+		return label
+	}
+}

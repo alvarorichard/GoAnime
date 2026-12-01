@@ -304,17 +304,17 @@ func (g *animeGroup) description() string {
 		parts = append(parts, g.year)
 	}
 	if g.media != "" {
-		parts = append(parts, g.media)
+		parts = append(parts, resultMediaLabel(g.media))
 	}
 	if len(g.versions) == 1 {
 		if source := displaySource(g.versions[0].anime.Source); source != "" {
 			parts = append(parts, source)
 		}
 	} else {
-		parts = append(parts, fmt.Sprintf("%d versions", len(g.versions)))
+		parts = append(parts, fmt.Sprintf(uiText("%d versions", "%d versões"), len(g.versions)))
 	}
 	if len(parts) == 0 {
-		return "Information unavailable"
+		return uiText("Information unavailable", "Informações indisponíveis")
 	}
 	return strings.Join(parts, " · ")
 }
@@ -340,6 +340,9 @@ func (i animeGroupItem) FilterValue() string {
 	}
 	if i.group.media != "" {
 		fields = append(fields, i.group.media)
+		if label := resultMediaLabel(i.group.media); label != i.group.media {
+			fields = append(fields, label)
+		}
 	}
 	for _, v := range i.group.versions {
 		if v.anime == nil {
@@ -353,6 +356,9 @@ func (i animeGroupItem) FilterValue() string {
 				fields = append(fields, value)
 			}
 		}
+		if label := resultLanguageLabel(v.langWord); label != v.langWord {
+			fields = append(fields, label)
+		}
 	}
 	return strings.Join(fields, " ")
 }
@@ -360,7 +366,13 @@ func (i animeGroupItem) FilterValue() string {
 // Title returns the group's display title.
 func (i animeGroupItem) Title() string {
 	if i.group == nil || i.group.title == "" {
-		return "Unknown title"
+		return uiText("Unknown title", "Título desconhecido")
+	}
+	if i.group.title == "Unknown title" && len(i.group.versions) > 0 {
+		raw := i.group.versions[0].anime
+		if raw != nil && !strings.Contains(raw.Name, i.group.title) {
+			return uiText("Unknown title", "Título desconhecido")
+		}
 	}
 	return i.group.title
 }
@@ -368,7 +380,7 @@ func (i animeGroupItem) Title() string {
 // Description returns the year, type and version count or source.
 func (i animeGroupItem) Description() string {
 	if i.group == nil {
-		return "Information unavailable"
+		return uiText("Information unavailable", "Informações indisponíveis")
 	}
 	return i.group.description()
 }
@@ -382,6 +394,21 @@ func (i animeGroupItem) row() row {
 		}
 	}
 	return row{number: i.number, title: i.Title(), desc: i.Description(), tags: tags}
+}
+
+// resultMediaLabel translates known categories without changing grouping or stored metadata.
+func resultMediaLabel(media string) string {
+	if media == "Movie" {
+		return uiText(media, "Filme")
+	}
+	return media
+}
+
+func resultLanguageLabel(language string) string {
+	if language == "English" {
+		return uiText(language, "Inglês")
+	}
+	return language
 }
 
 // mediaTypeLabel is how a media type reads on screen.
@@ -493,19 +520,19 @@ func newAnimeResultsModelWithQuery(animes []*models.Anime, query string) *animeR
 	results := list.New(items, delegate, width, max(height-m.noticeHeight(width), 1))
 	results.KeyMap = fancyListKeyMap()
 	results.DisableQuitKeybindings() // quit/back owned by the screen (ctrl+c / q / esc)
-	styleList(&results, &m.theme, "type to filter these results")
+	styleList(&results, &m.theme, uiText("type to filter these results", "Digite para filtrar os resultados"))
 	versions := 0
 	for _, g := range groups {
 		versions += len(g.versions)
 	}
 	results.SetStatusBarItemName(
-		"title · closest match first",
-		fmt.Sprintf("titles · %d versions · closest match first", versions),
+		uiText("title · closest match first", "título · mais relevante primeiro"),
+		fmt.Sprintf(uiText("titles · %d versions · closest match first", "títulos · %d versões · mais relevantes primeiro"), versions),
 	)
 	results.AdditionalShortHelpKeys = func() []key.Binding {
 		return []key.Binding{
-			key.NewBinding(key.WithKeys("enter"), key.WithHelp("enter", "open")),
-			key.NewBinding(key.WithKeys("esc"), key.WithHelp("esc", "back")),
+			key.NewBinding(key.WithKeys("enter"), key.WithHelp("enter", uiText("open", "abrir"))),
+			key.NewBinding(key.WithKeys("esc"), key.WithHelp("esc", uiText("back", "voltar"))),
 		}
 	}
 	m.results = results
@@ -655,9 +682,9 @@ func (m *animeResultsModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 // highlighted work.
 func (m *animeResultsModel) favoriteHint() string {
 	if item, ok := m.results.SelectedItem().(animeGroupItem); ok && m.isFavorite(item.group) {
-		return "unfavorite"
+		return uiText("unfavorite", "desfavoritar")
 	}
-	return "favorite"
+	return uiText("favorite", "favoritar")
 }
 
 // favoriteEntry is the FAVORITES record of a work: it is kept by title, so
@@ -691,9 +718,10 @@ func (m *animeResultsModel) toggleFavorite() {
 	}
 	entry := m.favoriteEntry(item)
 	on, err := m.favs.Toggle(entry)
+	failure := uiText("Could not update FAVORITES", "Não foi possível atualizar os favoritos")
 	if err != nil {
 		// The notice takes rows above the list, so the list is resized.
-		m.notice = "Could not update FAVORITES: " + singleLine(err.Error())
+		m.notice = failure + ": " + singleLine(err.Error())
 		m.resize()
 		return
 	}
@@ -702,7 +730,7 @@ func (m *animeResultsModel) toggleFavorite() {
 	} else {
 		delete(m.favKeys, entry.Key)
 	}
-	if strings.HasPrefix(m.notice, "Could not update FAVORITES") {
+	if strings.HasPrefix(m.notice, failure) {
 		m.notice = ""
 		m.resize()
 		return
@@ -757,7 +785,7 @@ func (m *animeResultsModel) startFilterWithKey(msg tea.KeyPressMsg) (tea.Model, 
 func (m *animeResultsModel) View() tea.View {
 	width, height := m.shell.ContentSize()
 	height = max(height-m.noticeHeight(width), 1)
-	body := m.results.View()
+	body := localizedListView(&m.results)
 	switch {
 	case m.showHelp:
 		body = m.helpView(width, height)
@@ -783,27 +811,27 @@ func (m *animeResultsModel) View() tea.View {
 
 	view := tea.NewView(m.shell.Render(body, m.hints()))
 	view.AltScreen = true
-	view.WindowTitle = "GoAnime - Results"
+	view.WindowTitle = uiText("GoAnime - Results", "GoAnime - Resultados")
 	return view
 }
 
 func (m *animeResultsModel) helpView(width, height int) string {
 	if m.picker != nil {
-		return dialogHelp(&m.theme, "Favorites", m.picker.hints())
+		return dialogHelp(&m.theme, uiText("Favorites", "Favoritos"), m.picker.hints())
 	}
 	versionKey := "←→"
 	if Plain() {
-		versionKey = "left/right"
+		versionKey = uiText("left/right", "esq./dir.")
 	}
 	rows := []HelpRow{
-		{Key: versionKey, Desc: "choose a version"},
-		{Key: "ctrl+f", Desc: "add to or remove from FAVORITES"},
+		{Key: versionKey, Desc: uiText("choose a version", "escolher versão")},
+		{Key: "ctrl+f", Desc: uiText("add to or remove from FAVORITES", "adicionar aos favoritos ou remover")},
 	}
 	if m.lists != nil {
-		rows = append(rows, HelpRow{Key: "ctrl+l", Desc: "put it in a list"})
+		rows = append(rows, HelpRow{Key: "ctrl+l", Desc: uiText("put it in a list", "adicionar a uma lista")})
 	}
-	rows = append(rows, HelpRow{Key: "esc", Desc: "edit the search"}, HelpRow{Key: "q", Desc: "quit"})
-	return RenderHelp(&m.theme, "Results", rows, nil, width, height)
+	rows = append(rows, HelpRow{Key: "esc", Desc: uiText("edit the search", "editar busca")}, HelpRow{Key: "q", Desc: uiText("quit", "sair")})
+	return RenderHelp(&m.theme, uiText("Results", "Resultados"), rows, nil, width, height)
 }
 
 // detailsContent is the details panel for the selected work: its year and
@@ -812,7 +840,7 @@ func (m *animeResultsModel) helpView(width, height int) string {
 func (m *animeResultsModel) detailsContent() *panelContent {
 	item, ok := m.results.SelectedItem().(animeGroupItem)
 	if !ok || item.group == nil || len(item.group.versions) == 0 {
-		return &panelContent{label: "Details", gloss: "詳細", title: "No result selected"}
+		return &panelContent{label: uiText("Details", "Detalhes"), gloss: "詳細", title: uiText("No result selected", "Selecione um resultado")}
 	}
 	group := item.group
 	sel := m.versionSel[item.pos]
@@ -820,11 +848,11 @@ func (m *animeResultsModel) detailsContent() *panelContent {
 		sel = 0
 	}
 
-	choose := "←→ to choose"
+	choose := uiText("←→ to choose", "←→ escolhe a versão")
 	if Plain() {
-		choose = "left/right to choose"
+		choose = uiText("left/right to choose", "esq./dir. escolhem a versão")
 	}
-	versionsLine := fmt.Sprintf("VERSIONS  %d", len(group.versions))
+	versionsLine := fmt.Sprintf(uiText("VERSIONS  %d", "VERSÕES  %d"), len(group.versions))
 	if len(group.versions) > 1 {
 		versionsLine += " · " + choose
 	}
@@ -832,7 +860,7 @@ func (m *animeResultsModel) detailsContent() *panelContent {
 	lines := []string{versionsLine, ""}
 	for i, v := range group.versions {
 		label := displaySource(v.anime.Source)
-		detail := v.langWord
+		detail := resultLanguageLabel(v.langWord)
 		if audio := singleLine(v.anime.Audio); audio != "" {
 			detail += " · " + audio
 		}
@@ -842,29 +870,29 @@ func (m *animeResultsModel) detailsContent() *panelContent {
 		}
 		lines = append(lines, prefix+label+"  "+detail)
 	}
-	lines = append(lines, "", "enter opens it on "+displaySource(group.versions[sel].anime.Source))
+	lines = append(lines, "", uiText("enter opens it on ", "Enter abre em ")+displaySource(group.versions[sel].anime.Source))
 	fields := []detailField{}
 	if group.year != "" {
-		fields = append(fields, detailField{"Year", group.year})
+		fields = append(fields, detailField{uiText("Year", "Ano"), group.year})
 	}
 	if group.media != "" {
-		fields = append(fields, detailField{"Type", group.media})
+		fields = append(fields, detailField{uiText("Type", "Tipo"), resultMediaLabel(group.media)})
 	}
-	title := group.title
+	title := item.Title()
 	tip := ""
 	if m.favs != nil {
 		// Said in words, for whoever has never seen the key.
-		tip = "ctrl+f adds it to FAVORITES"
+		tip = uiText("ctrl+f adds it to FAVORITES", "Ctrl+F adiciona aos favoritos")
 		if m.isFavorite(group) {
 			title = drawGlyph("★ ", "* ") + title
-			tip = "ctrl+f takes it off FAVORITES"
+			tip = uiText("ctrl+f takes it off FAVORITES", "Ctrl+F remove dos favoritos")
 		}
 	}
 	if m.lists != nil {
-		tip = strings.TrimPrefix(tip+" · ctrl+l puts it in a list", " · ")
+		tip = strings.TrimPrefix(tip+uiText(" · ctrl+l puts it in a list", " · Ctrl+L adiciona a uma lista"), " · ")
 	}
 	return &panelContent{
-		label:  "Details",
+		label:  uiText("Details", "Detalhes"),
 		gloss:  "詳細",
 		title:  title,
 		fields: fields,
@@ -886,27 +914,27 @@ func (m *animeResultsModel) hints() []Hint {
 	}
 	move := "↑↓"
 	if Plain() {
-		move = "up/dn"
+		move = uiText("up/dn", "cima/baixo")
 	}
 	if m.results.FilterState() != list.Unfiltered {
 		return []Hint{
-			{Key: move, Desc: "move"},
-			{Key: "enter", Desc: "open", Essential: true},
-			{Key: "esc", Desc: "clear filter", Essential: true},
+			{Key: move, Desc: uiText("move", "mover")},
+			{Key: "enter", Desc: uiText("open", "abrir"), Essential: true},
+			{Key: "esc", Desc: uiText("clear filter", "limpar filtro"), Essential: true},
 			helpHint(),
 		}
 	}
 	hints := []Hint{
-		{Key: "enter", Desc: "open", Essential: true},
-		{Key: version, Desc: "version"},
+		{Key: "enter", Desc: uiText("open", "abrir"), Essential: true},
+		{Key: version, Desc: uiText("version", "versão")},
 		{Key: "ctrl+f", Desc: m.favoriteHint()},
-		{Key: move, Desc: "move"},
-		{Key: "esc", Desc: "edit search", Essential: true},
+		{Key: move, Desc: uiText("move", "mover")},
+		{Key: "esc", Desc: uiText("edit search", "editar busca"), Essential: true},
 		helpHint(),
-		{Key: "q", Desc: "quit"},
+		{Key: "q", Desc: uiText("quit", "sair")},
 	}
 	if m.lists != nil {
-		hints = slices.Insert(hints, 3, Hint{Key: "ctrl+l", Desc: "lists"})
+		hints = slices.Insert(hints, 3, Hint{Key: "ctrl+l", Desc: uiText("lists", "listas")})
 	}
 	return hints
 }

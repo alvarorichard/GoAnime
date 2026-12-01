@@ -1,10 +1,49 @@
 package tui
 
 import (
+	"charm.land/bubbles/v2/key"
 	"charm.land/huh/v2"
 	"charm.land/huh/v2/spinner"
 	"charm.land/lipgloss/v2"
 )
+
+// FormKeyMap localizes the help for the fields used in GoAnime's forms.
+func FormKeyMap() *huh.KeyMap {
+	keys := huh.NewDefaultKeyMap()
+	if currentLanguage() != languagePortuguese {
+		return keys
+	}
+	translate := func(desc string, bindings ...*key.Binding) {
+		for _, binding := range bindings {
+			binding.SetHelp(binding.Help().Key, desc)
+		}
+	}
+	translate("confirmar", &keys.Input.Submit, &keys.Confirm.Submit, &keys.Note.Submit, &keys.Select.Submit)
+	translate("voltar", &keys.Input.Prev, &keys.Confirm.Prev, &keys.Note.Prev, &keys.Select.Prev)
+	translate("avançar", &keys.Input.Next, &keys.Confirm.Next, &keys.Note.Next)
+	translate("completar", &keys.Input.AcceptSuggestion)
+	translate("alternar", &keys.Confirm.Toggle)
+	translate("Sim", &keys.Confirm.Accept)
+	translate("Não", &keys.Confirm.Reject)
+	translate("selecionar", &keys.Select.Next)
+	translate("cima", &keys.Select.Up)
+	translate("baixo", &keys.Select.Down)
+	translate("esquerda", &keys.Select.Left)
+	translate("direita", &keys.Select.Right)
+	translate("filtrar", &keys.Select.Filter)
+	translate("aplicar filtro", &keys.Select.SetFilter)
+	translate("limpar filtro", &keys.Select.ClearFilter)
+	translate("subir meia página", &keys.Select.HalfPageUp)
+	translate("descer meia página", &keys.Select.HalfPageDown)
+	translate("ir ao início", &keys.Select.GotoTop)
+	translate("ir ao fim", &keys.Select.GotoBottom)
+	return keys
+}
+
+// SingleFieldForm applies the interface language after Huh initializes the form.
+func SingleFieldForm(field huh.Field) *huh.Form {
+	return huh.NewForm(huh.NewGroup(field)).WithShowHelp(false).WithTheme(FormTheme()).WithKeyMap(FormKeyMap())
+}
 
 // FormTheme dresses huh forms (the search prompt, confirmations, download
 // ranges) in the same theme as the list screens: a crimson bar beside the

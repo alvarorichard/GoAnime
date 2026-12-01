@@ -370,10 +370,7 @@ func (m *tryModel) tryBox(width int) string {
 		}
 		content += m.theme.Muted.Render("  " + hint)
 	}
-	border := lipgloss.NormalBorder()
-	style := lipgloss.NewStyle().Border(border, true).Width(max(width-2, 8))
-	style = style.BorderForeground(m.theme.Primary.GetForeground())
-	box := style.Render(content)
+	box := renderQueryBox(&m.theme, content, width, m.focusBox)
 	if m.focusBox {
 		box += queryHintLine(&m.theme, m.input.Value(), width)
 	}
@@ -393,7 +390,7 @@ func (m *tryModel) suggestView(width int) string {
 		items = append(items, homeRowItem{title: singleLine(s.Label), note: singleLine(s.Hint)})
 	}
 	selected := -1
-	if len(items) > 0 {
+	if !m.focusBox {
 		selected = min(max(m.cursor, 0), len(items)-1)
 	}
 	return renderHomeRows(&m.theme, items, selected, width)

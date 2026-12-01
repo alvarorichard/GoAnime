@@ -37,6 +37,15 @@ var stepGlosses = map[string]string{
 	"watch range": "範囲",
 }
 
+var stepPortuguese = map[string]string{
+	"search": "BUSCA", "searching": "BUSCANDO", "results": "RESULTADOS",
+	"seasons": "TEMPORADAS", "episodes": "EPISÓDIOS", "quality": "QUALIDADE",
+	"playback": "REPRODUÇÃO", "player": "REPRODUÇÃO", "next": "A SEGUIR",
+	"audio": "ÁUDIO", "subtitles": "LEGENDAS", "download": "DOWNLOAD",
+	"offline": "OFFLINE", "watch": "ASSISTIR", "watch range": "ASSISTIR INTERVALO",
+	"options": "OPÇÕES",
+}
+
 // Hint is one key in the footer and what it does.
 type Hint struct {
 	Key  string
@@ -190,12 +199,13 @@ func breadcrumbSteps(breadcrumb string) []string {
 // stepLabel returns how a breadcrumb step reads in the header: a known screen
 // in capitals with its Japanese name, anything else (a show's title) as is.
 func stepLabel(step string) (label, gloss string) {
-	if jp, ok := stepGlosses[strings.ToLower(step)]; ok {
-		label := strings.ToUpper(step)
-		if label == "SEARCH" {
-			label = uiText(label, "BUSCA")
-		}
-		return label, jp
+	name := strings.ToLower(step)
+	jp := stepGlosses[name]
+	if translated := stepPortuguese[name]; translated != "" && currentLanguage() == languagePortuguese {
+		return translated, jp
+	}
+	if jp != "" {
+		return strings.ToUpper(step), jp
 	}
 	return step, ""
 }

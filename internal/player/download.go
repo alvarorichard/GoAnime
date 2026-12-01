@@ -1045,7 +1045,7 @@ func buildQualityMenu(sources []struct {
 		}
 		seen[base]++
 		if seen[base] > 1 {
-			items[i] = fmt.Sprintf("%s (mirror %d)", base, seen[base])
+			items[i] = fmt.Sprintf(tui.UIText("%s (mirror %d)", "%s (servidor alternativo %d)"), base, seen[base])
 		} else {
 			items[i] = base
 		}
@@ -1091,10 +1091,10 @@ func ExtractVideoSourcesWithPrompt(episodeURL string) (string, error) {
 	// live in buildQualityMenu and are pinned by quality_menu_test.go.
 	idx, err := tui.Pick(qualityPickItems(items, resolutions), tui.PickOptions{
 		Breadcrumb:   "Playback > Quality",
-		WindowTitle:  "GoAnime - Quality",
-		ItemSingular: "quality",
-		ItemPlural:   "qualities",
-		Action:       "play",
+		WindowTitle:  tui.UIText("GoAnime - Quality", "GoAnime - Qualidade"),
+		ItemSingular: tui.UIText("quality", "qualidade"),
+		ItemPlural:   tui.UIText("qualities", "qualidades"),
+		Action:       tui.UIText("play", "reproduzir"),
 	})
 	if err != nil {
 		if errors.Is(err, tui.ErrPickBack) || errors.Is(err, tui.ErrPickCancelled) {
@@ -1177,22 +1177,22 @@ func promptRangeEnd(startNum int) (int, error) {
 	form := huh.NewForm(
 		huh.NewGroup(
 			huh.NewInput().
-				Title(fmt.Sprintf("Download from episode %d to...", startNum)).
+				Title(fmt.Sprintf(tui.UIText("Download from episode %d to...", "Baixar do episódio %d até…"), startNum)).
 				Value(&endStr).
 				Validate(func(v string) error {
 					end, e := strconv.Atoi(strings.TrimSpace(v))
 					if e != nil {
-						return fmt.Errorf("invalid number")
+						return errors.New(tui.UIText("invalid number", "número inválido"))
 					}
 					if end < startNum {
-						return fmt.Errorf("end cannot precede episode %d", startNum)
+						return fmt.Errorf(tui.UIText("end cannot precede episode %d", "o fim não pode vir antes do episódio %d"), startNum)
 					}
 					return nil
 				}),
 		),
 	)
 
-	if err := tui.RunClean(form.WithTheme(tui.FormTheme()).Run); err != nil {
+	if err := tui.RunClean(form.WithTheme(tui.FormTheme()).WithKeyMap(tui.FormKeyMap()).Run); err != nil {
 		return 0, err
 	}
 	endNum, _ := strconv.Atoi(strings.TrimSpace(endStr))
@@ -1538,7 +1538,7 @@ func runBatchDownload(episodes []models.Episode, anime *models.Anime, startNum, 
 			continue
 		}
 
-		batchStatusf("\rPreparing episode %d (%d of %d)...", episodeNum, checked, listed)
+		batchStatusf(tui.UIText("\rPreparing episode %d (%d of %d)...", "\rPreparando episódio %d (%d de %d)…"), episodeNum, checked, listed)
 		reported = true
 
 		// Throttle between AllAnime API calls to avoid rate-limiting
@@ -1583,7 +1583,7 @@ func runBatchDownload(episodes []models.Episode, anime *models.Anime, startNum, 
 		return handleExistingEpisodes(episodes, animeURL, startNum, endNum)
 	}
 
-	fmt.Printf("Found %d episode(s) to download...\n", len(episodesToDownload))
+	fmt.Printf(tui.UIText("Found %d episode(s) to download...\n", "Episódios encontrados para download: %d\n"), len(episodesToDownload))
 
 	// Subtitles: one choice for the whole batch, applied to each episode's
 	// own tracks. For 9Anime the language prompt below stores the choice in
@@ -1609,7 +1609,7 @@ func runBatchDownload(episodes []models.Episode, anime *models.Anime, startNum, 
 		if !tui.HasTerminal() {
 			return fmt.Errorf("no terminal: progress UI requires a TTY")
 		}
-		m = newDownloadModel(anime.Name, fmt.Sprintf("%d episodes", len(episodesToDownload)), totalBytes)
+		m = newDownloadModel(anime.Name, fmt.Sprintf(tui.UIText("%d episodes", "%d episódios"), len(episodesToDownload)), totalBytes)
 		m.taskTotals = make(map[string]int64)
 		for _, epNum := range episodesToDownload {
 			m.taskTotals[fmt.Sprintf("episode-%d", epNum)] = estimatedSizes[epNum]
@@ -1627,7 +1627,7 @@ func runBatchDownload(episodes []models.Episode, anime *models.Anime, startNum, 
 			go func(be *batchEpisode) {
 				defer func() { <-sem; wg.Done() }()
 				if p != nil && util.IsDebug {
-					p.Send(statusMsg(fmt.Sprintf("Downloading episode %d...", be.num)))
+					p.Send(statusMsg(fmt.Sprintf(tui.UIText("Downloading episode %d...", "Baixando episódio %d…"), be.num)))
 				}
 				var progressModel *model
 				if m != nil {
@@ -1651,9 +1651,9 @@ func runBatchDownload(episodes []models.Episode, anime *models.Anime, startNum, 
 		if m != nil {
 			if p != nil {
 				if batchErr != nil {
-					p.Send(statusMsg(fmt.Sprintf("Downloads completed with %d failure(s)", len(failures))))
+					p.Send(statusMsg(fmt.Sprintf(tui.UIText("Downloads completed with %d failure(s)", "Downloads encerrados com falhas: %d"), len(failures))))
 				} else {
-					p.Send(statusMsg("All downloads complete"))
+					p.Send(statusMsg(tui.UIText("All downloads complete", "Todos os downloads foram concluídos")))
 				}
 			}
 			// Small delay to ensure the user sees the completion message
@@ -1679,7 +1679,7 @@ func runBatchDownload(episodes []models.Episode, anime *models.Anime, startNum, 
 	}
 	if p == nil {
 		// Without a progress screen nothing has said so yet.
-		fmt.Println("\nAll episodes downloaded successfully!")
+		fmt.Println(tui.UIText("\nAll episodes downloaded successfully!", "\nTodos os episódios foram baixados!"))
 	}
 	printBatchDownloadLocation(animeURL, startNum)
 	util.Debug("Batch download completed", "animeURL", animeURL, "duration", time.Since(start))
@@ -1700,17 +1700,17 @@ func getEpisodeRange() (startNum, endNum int, err error) {
 	form := huh.NewForm(
 		huh.NewGroup(
 			huh.NewInput().
-				Title("Enter start episode number").
+				Title(tui.UIText("Enter start episode number", "Digite o número do primeiro episódio")).
 				Value(&startStr).
 				Validate(validEpisodeNumber),
 			huh.NewInput().
-				Title("Enter end episode number").
+				Title(tui.UIText("Enter end episode number", "Digite o número do último episódio")).
 				Value(&endStr).
 				Validate(validEpisodeNumber),
 		),
 	)
 
-	if err := tui.RunClean(form.WithTheme(tui.FormTheme()).Run); err != nil {
+	if err := tui.RunClean(form.WithTheme(tui.FormTheme()).WithKeyMap(tui.FormKeyMap()).Run); err != nil {
 		return 0, 0, err
 	}
 	return parseEpisodeRange(startStr, endStr)
@@ -1807,7 +1807,7 @@ func fileExists(path string) bool {
 // handleExistingEpisodes handles the case when all episodes in the requested range already exist
 // and offers to play one of them.
 func handleExistingEpisodes(episodes []models.Episode, animeURL string, startNum, endNum int) error {
-	fmt.Printf("All episodes in range %d-%d already exist!\n\n", startNum, endNum)
+	fmt.Printf(tui.UIText("All episodes in range %d-%d already exist!\n\n", "Todos os episódios de %d a %d já foram baixados.\n\n"), startNum, endNum)
 	return watchDownloadedRange(episodes, animeURL, startNum, endNum, "Download > Watch")
 }
 
@@ -1856,15 +1856,15 @@ type watchMenuEntry struct{ label, value string }
 func watchMenuEntries(episodes []models.Episode) []watchMenuEntry {
 	entries := make([]watchMenuEntry, 0, len(episodes)+1)
 	for _, ep := range episodes {
-		label := fmt.Sprintf("Episode %d", ep.Num)
+		label := fmt.Sprintf(tui.UIText("Episode %d", "Episódio %d"), ep.Num)
 		if ep.Title.English != "" {
-			label = fmt.Sprintf("Episode %d: %s", ep.Num, ep.Title.English)
+			label = fmt.Sprintf(tui.UIText("Episode %d: %s", "Episódio %d: %s"), ep.Num, ep.Title.English)
 		} else if ep.Title.Romaji != "" {
-			label = fmt.Sprintf("Episode %d: %s", ep.Num, ep.Title.Romaji)
+			label = fmt.Sprintf(tui.UIText("Episode %d: %s", "Episódio %d: %s"), ep.Num, ep.Title.Romaji)
 		}
 		entries = append(entries, watchMenuEntry{label: label, value: strconv.Itoa(ep.Num)})
 	}
-	return append(entries, watchMenuEntry{label: "Don't watch anything", value: watchExitValue})
+	return append(entries, watchMenuEntry{label: tui.UIText("Don't watch anything", "Sair sem assistir"), value: watchExitValue})
 }
 
 // watchPickError turns the picker's failure into what the caller returns:
@@ -1881,7 +1881,7 @@ func watchPickError(err error) error {
 func watchDownloadedRange(episodes []models.Episode, animeURL string, startNum, endNum int, breadcrumb string) error {
 	downloaded := downloadedEpisodesInRange(episodes, animeURL, startNum, endNum)
 	if len(downloaded) == 0 {
-		fmt.Println("No downloaded episodes found in the specified range.")
+		fmt.Println(tui.UIText("No downloaded episodes found in the specified range.", "Nenhum episódio baixado nesse intervalo."))
 		return nil
 	}
 
@@ -1892,9 +1892,9 @@ func watchDownloadedRange(episodes []models.Episode, animeURL string, startNum, 
 	}
 	idx, err := pickLabelsFn(labels, tui.PickOptions{
 		Breadcrumb:   breadcrumb,
-		WindowTitle:  "GoAnime - Watch Downloaded",
-		ItemSingular: "episode",
-		ItemPlural:   "episodes",
+		WindowTitle:  tui.UIText("GoAnime - Watch Downloaded", "GoAnime - Assistir aos downloads"),
+		ItemSingular: tui.UIText("episode", "episódio"),
+		ItemPlural:   tui.UIText("episodes", "episódios"),
 	})
 	if err != nil {
 		return watchPickError(err)
@@ -1905,7 +1905,7 @@ func watchDownloadedRange(episodes []models.Episode, animeURL string, startNum, 
 
 	selected := entries[idx].value
 	if selected == watchExitValue {
-		fmt.Println("No episode selected.")
+		fmt.Println(tui.UIText("No episode selected.", "Nenhum episódio selecionado."))
 		return ErrUserQuit
 	}
 	episodeNum, err := strconv.Atoi(selected)
@@ -1916,7 +1916,7 @@ func watchDownloadedRange(episodes []models.Episode, animeURL string, startNum, 
 		return fmt.Errorf("selected episode not found")
 	}
 
-	fmt.Printf("Playing Episode %d...\n", episodeNum)
+	fmt.Printf(tui.UIText("Playing Episode %d...\n", "Reproduzindo episódio %d…\n"), episodeNum)
 	episodePath, err := episodePathFn(animeURL, episodeNum)
 	if err != nil {
 		return fmt.Errorf("failed to get episode path: %w", err)

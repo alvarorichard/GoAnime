@@ -20,6 +20,11 @@ func HasTerminal() bool {
 	return term.IsTerminal(int(os.Stdin.Fd()))
 }
 
+// CanShowSpinner reports whether a spinner can read and redraw the console.
+func CanShowSpinner() bool {
+	return HasTerminal() && isStdoutTerminal()
+}
+
 // BubbleTeaProgramOptions returns default Bubble Tea options that avoid
 // terminal capability probes known to leak raw responses in some terminals.
 // Color profile follows ConsoleColorProfile so classic Windows cmd.exe without

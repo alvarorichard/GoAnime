@@ -11,6 +11,7 @@ import (
 	"github.com/alvarorichard/Goanime/v2/internal/models"
 	"github.com/alvarorichard/Goanime/v2/internal/scraper/providers/startflix"
 	"github.com/alvarorichard/Goanime/v2/internal/scraper/providers/topcine"
+	"github.com/alvarorichard/Goanime/v2/internal/tui"
 	"github.com/alvarorichard/Goanime/v2/internal/util"
 )
 
@@ -76,9 +77,9 @@ func describeTopCineErr(media *models.Anime, err error) error {
 	case err == nil:
 		return nil
 	case errors.Is(err, topcine.ErrNoPlayer):
-		return &friendlyError{cause: err, msg: "TopCine has no player for this title yet. Try searching it on another source."}
+		return &friendlyError{cause: err, msg: tui.UIText("TopCine has no player for this title yet. Try searching it on another source.", "O TopCine ainda não tem um reprodutor para este título. Busque em outra fonte.")}
 	case errors.Is(err, ErrTopCineNoIMDb):
-		return &friendlyError{cause: err, msg: "GoAnime couldn't link this TopCine movie to the servers it plays from. Try searching it on StartFlix."}
+		return &friendlyError{cause: err, msg: tui.UIText("GoAnime couldn't link this TopCine movie to the servers it plays from. Try searching it on StartFlix.", "O GoAnime não conseguiu localizar os servidores deste filme do TopCine. Tente buscar no StartFlix.")}
 	case errors.Is(err, startflix.ErrNotOnPanel), errors.Is(err, startflix.ErrNoPanel):
 		return &friendlyError{cause: err, msg: topCineUnplayableMessage(media)}
 	default:
@@ -95,17 +96,17 @@ var tcLanguagesFn = func(ctx context.Context, playerURL string) (topcine.Languag
 // TopCine's own player whether it has the video at all, so the user learns
 // whether waiting can help.
 func topCineUnplayableMessage(media *models.Anime) string {
-	const fallback = "TopCine has this title only on a server that asks for a browser check GoAnime can't pass. Try searching it on another source."
+	fallback := tui.UIText("TopCine has this title only on a server that asks for a browser check GoAnime can't pass. Try searching it on another source.", "O único servidor deste título no TopCine exige uma verificação pelo navegador. Tente outra fonte.")
 	langs, err := topCineLanguages(media)
 	switch {
 	case err != nil:
 		util.Debug("TopCine player check failed", "title", media.Name, "err", err)
 		return fallback
 	case !langs.Dubbed && !langs.Subtitled:
-		return "TopCine has no video for this title yet. Try again later, or search it on another source."
+		return tui.UIText("TopCine has no video for this title yet. Try again later, or search it on another source.", "O TopCine ainda não tem vídeo para este título. Tente mais tarde ou busque em outra fonte.")
 	case len(langs.Hosts) > 0:
-		return "TopCine plays this title only on " + strings.Join(langs.Hosts, ", ") +
-			", which asks for a browser check GoAnime can't pass. Try searching it on another source."
+		return tui.UIText("TopCine plays this title only on ", "O TopCine só reproduz este título em ") + strings.Join(langs.Hosts, ", ") +
+			tui.UIText(", which asks for a browser check GoAnime can't pass. Try searching it on another source.", ", que exige uma verificação pelo navegador. Busque em outra fonte.")
 	default:
 		return fallback
 	}
@@ -116,7 +117,7 @@ func topCineUnplayableMessage(media *models.Anime) string {
 func topCineLanguages(media *models.Anime) (topcine.Languages, error) {
 	var langs topcine.Languages
 	var err error
-	runWithSpinner("Checking TopCine's player...", func() {
+	runWithSpinner(tui.UIText("Checking TopCine's player...", "Verificando o reprodutor do TopCine…"), func() {
 		ctx, cancel := context.WithTimeout(context.Background(), tcCheckBudget)
 		defer cancel()
 		var title topcine.Title
@@ -147,8 +148,8 @@ func topCineAudioLine(media *models.Anime, want startflix.Audio) string {
 		util.Debug("TopCine player check could not explain the missing audio", "title", media.Name, "want", want, "err", err)
 		return ""
 	}
-	return "TopCine's own player has it " + string(want) + " only on " + strings.Join(langs.Hosts, ", ") +
-		", which asks for a browser check GoAnime can't pass."
+	return tui.UIText("TopCine's own player has it ", "O reprodutor do TopCine oferece este título em ") + string(want) + tui.UIText(" only on ", " apenas em ") + strings.Join(langs.Hosts, ", ") +
+		tui.UIText(", which asks for a browser check GoAnime can't pass.", ", que exige uma verificação pelo navegador.")
 }
 
 // topCineAnyPlayer picks a player to ask about the title: the movie's, or an

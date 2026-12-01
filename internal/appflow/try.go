@@ -62,7 +62,7 @@ func buildTryOptions(query, loopSource string, searchErr error) tui.TryOptions {
 		Query:        spaced,
 		CurrentScope: loopSource,
 		SourcesLine:  trySourcesLine(),
-		Note:         "Titles often differ between sources: romaji, English, and the Portuguese name on the PT-BR sites.",
+		Note:         tui.UIText("Titles often differ between sources: romaji, English, and the Portuguese name on the PT-BR sites.", "Os títulos variam entre fontes. Tente o nome em romaji, inglês ou português."),
 	}
 
 	var answered []apisource.SourceKind
@@ -100,19 +100,19 @@ func trySummary(query string, answered []apisource.SourceKind, failed []provider
 	var parts []string
 	if n := len(answered); n > 0 {
 		if n == 1 {
-			parts = append(parts, "1 source answered without a match")
+			parts = append(parts, tui.UIText("1 source answered without a match", "1 fonte respondeu sem resultados"))
 		} else {
-			parts = append(parts, fmt.Sprintf("%d sources answered without a match", n))
+			parts = append(parts, fmt.Sprintf(tui.UIText("%d sources answered without a match", "%d fontes responderam sem resultados"), n))
 		}
 	}
 	if n := len(failed); n > 0 {
 		if n == 1 {
-			parts = append(parts, "1 could not be reached")
+			parts = append(parts, tui.UIText("1 could not be reached", "1 fonte estava inacessível"))
 		} else {
-			parts = append(parts, fmt.Sprintf("%d could not be reached", n))
+			parts = append(parts, fmt.Sprintf(tui.UIText("%d could not be reached", "%d fontes estavam inacessíveis"), n))
 		}
 	}
-	summary := fmt.Sprintf("Nothing for %q.", query)
+	summary := fmt.Sprintf(tui.UIText("Nothing for %q.", "Nenhum resultado para %q."), query)
 	if len(parts) > 0 {
 		summary += " " + strings.Join(parts, ", ") + "."
 	}
@@ -125,18 +125,18 @@ func buildTrySuggestions(query, loopSource string) []tui.TrySuggestion {
 	var out []tui.TrySuggestion
 	if title := didYouMean(query); title != "" {
 		out = append(out, tui.TrySuggestion{
-			Label: title, Hint: "did you mean · AniList", Query: title, Scope: loopSource,
+			Label: title, Hint: tui.UIText("did you mean · AniList", "você quis dizer? · AniList"), Query: title, Scope: loopSource,
 		})
 	}
 	if words := strings.Fields(query); len(words) >= 2 {
 		shorter := strings.Join(words[1:], " ")
 		out = append(out, tui.TrySuggestion{
-			Label: shorter, Hint: "fewer words", Query: shorter, Scope: loopSource,
+			Label: shorter, Hint: tui.UIText("fewer words", "menos palavras"), Query: shorter, Scope: loopSource,
 		})
 	}
 	if scope := strings.ToLower(strings.TrimSpace(loopSource)); scope != "hianime" && scope != "miruro" && scope != "english" {
 		out = append(out, tui.TrySuggestion{
-			Label: query, Hint: "English sources only", Query: query, Scope: "english",
+			Label: query, Hint: tui.UIText("English sources only", "apenas fontes em inglês"), Query: query, Scope: "english",
 		})
 	}
 	return out
@@ -265,17 +265,17 @@ func legacyChangeAnime() (*models.Anime, []models.Episode, error) {
 		var animeName string
 
 		prompt := huh.NewInput().
-			Title("Change Anime").
-			Description("Enter the name of the anime you want to watch:").
+			Title(tui.UIText("Change Anime", "Trocar anime")).
+			Description(tui.UIText("Enter the name of the anime you want to watch:", "Digite o nome do anime que você quer assistir")).
 			Value(&animeName).
 			Validate(func(v string) error {
 				if len(v) < 2 {
-					return fmt.Errorf("anime name must be at least 2 characters")
+					return errors.New(tui.UIText("anime name must be at least 2 characters", "o nome precisa ter pelo menos 2 caracteres"))
 				}
 				return nil
 			})
 
-		if err := tui.RunClean(prompt.WithTheme(tui.FormTheme()).Run); err != nil {
+		if err := tui.RunClean(tui.SingleFieldForm(prompt).Run); err != nil {
 			return nil, nil, err
 		}
 
@@ -283,8 +283,8 @@ func legacyChangeAnime() (*models.Anime, []models.Episode, error) {
 		anime, err := api.SearchAnimeEnhanced(animeName, "")
 		if err != nil || anime == nil {
 			if i < maxRetries-1 {
-				util.Errorf("No anime found with the name: %s", animeName)
-				util.Infof("Please try again with a different search term. (Attempt %d/%d)", i+2, maxRetries)
+				util.Errorf(tui.UIText("No anime found with the name: %s", "Nenhum anime encontrado com o nome %s"), animeName)
+				util.Infof(tui.UIText("Please try again with a different search term. (Attempt %d/%d)", "Tente outro termo de busca (tentativa %d de %d)."), i+2, maxRetries)
 				continue
 			}
 			return nil, nil, fmt.Errorf("failed to find anime after %d attempts", maxRetries)
@@ -294,8 +294,8 @@ func legacyChangeAnime() (*models.Anime, []models.Episode, error) {
 		episodes, err := getAnimeEpisodesEnhancedFn(anime)
 		if err != nil {
 			if i < maxRetries-1 {
-				util.Errorf("Failed to get episodes for: %s", anime.Name)
-				util.Infof("Please try searching for a different anime. (Attempt %d/%d)", i+2, maxRetries)
+				util.Errorf(tui.UIText("Failed to get episodes for: %s", "Não foi possível carregar os episódios de %s"), anime.Name)
+				util.Infof(tui.UIText("Please try searching for a different anime. (Attempt %d/%d)", "Tente buscar outro anime (tentativa %d de %d)."), i+2, maxRetries)
 				continue
 			}
 			return nil, nil, fmt.Errorf("failed to get episodes after %d attempts", maxRetries)

@@ -84,7 +84,7 @@ func newSearchingModel(query string, events <-chan models.SearchEvent) *searchin
 	results.DisableQuitKeybindings()
 	results.SetShowStatusBar(false) // the status line above the list counts instead (tela 2)
 	styleList(&results, &m.theme, "")
-	results.SetStatusBarItemName("title", "titles")
+	results.SetStatusBarItemName(uiText("title", "título"), uiText("titles", "títulos"))
 	m.results = results
 	return m
 }
@@ -303,19 +303,19 @@ func (m *searchingModel) statusLine() string {
 	n := len(m.groups)
 	if n == 0 {
 		if Plain() {
-			return "... asking the sources..."
+			return uiText("... asking the sources...", "... consultando fontes...")
 		}
-		return mark + "asking the sources…"
+		return mark + uiText("asking the sources…", "consultando fontes…")
 	}
 	sep := " · "
 	if Plain() {
 		sep = " - "
 	}
-	results := "result"
+	results := uiText("result", "resultado")
 	if n != 1 {
-		results = "results"
+		results = uiText("results", "resultados")
 	}
-	line := fmt.Sprintf("%d %s so far, more arriving%senter opens one now", n, results, sep)
+	line := fmt.Sprintf(uiText("%d %s so far, more arriving%senter opens one now", "%d %s até agora%sEnter abre o selecionado"), n, results, sep)
 	return m.theme.Muted.Render(mark) + m.theme.Text.Render(line)
 }
 
@@ -326,13 +326,13 @@ func (m *searchingModel) hints() []Hint {
 	}
 	move := "↑↓"
 	if Plain() {
-		move = "up/dn"
+		move = uiText("up/dn", "cima/baixo")
 	}
 	return []Hint{
-		{Key: "enter", Desc: "open now", Essential: true},
-		{Key: move, Desc: "move"},
-		{Key: "esc", Desc: "edit search", Essential: true},
-		{Key: "ctrl+c", Desc: "quit"},
+		{Key: "enter", Desc: uiText("open now", "abrir agora"), Essential: true},
+		{Key: move, Desc: uiText("move", "mover")},
+		{Key: "esc", Desc: uiText("edit search", "editar busca"), Essential: true},
+		{Key: "ctrl+c", Desc: uiText("quit", "sair")},
 		helpHint(),
 	}
 }
@@ -342,24 +342,24 @@ func (m *searchingModel) View() tea.View {
 	width, height := m.shell.ContentSize()
 	var body string
 	if m.showHelp {
-		body = RenderHelp(&m.theme, "Searching", []HelpRow{
-			{Key: "enter", Desc: "open now"},
-			{Key: "esc", Desc: "edit the search"},
-			{Key: "ctrl+c", Desc: "quit"},
+		body = RenderHelp(&m.theme, uiText("Searching", "Buscando"), []HelpRow{
+			{Key: "enter", Desc: uiText("open now", "abrir agora")},
+			{Key: "esc", Desc: uiText("edit the search", "editar busca")},
+			{Key: "ctrl+c", Desc: uiText("quit", "sair")},
 		}, nil, width, height)
 	} else {
 		body = m.searchView(width, height)
 	}
 	view := tea.NewView(m.shell.Render(body, m.hints()))
 	view.AltScreen = true
-	view.WindowTitle = "GoAnime - Searching"
+	view.WindowTitle = uiText("GoAnime - Searching", "GoAnime - Buscando")
 	return view
 }
 
 // searchView lays out the status line, the live list with skeleton rows for
 // the sources still asking, and the sources panel beside them.
 func (m *searchingModel) searchView(width, _ int) string {
-	left := m.statusLine() + "\n" + m.results.View()
+	left := m.statusLine() + "\n" + localizedListView(&m.results)
 	if m.pendingCount() > 0 {
 		left += "\n" + m.skeletons(width)
 	}
@@ -435,7 +435,7 @@ func renderSourcesPanel(theme *Theme, rows []sourcesPanelRow, off []models.Searc
 	inner := panelWidth - 4 // two cells of padding each side
 
 	var lines []string
-	head := theme.PanelLabel.Render("SOURCES")
+	head := theme.PanelLabel.Render(uiText("SOURCES", "FONTES"))
 	if ShowJapanese() {
 		head += theme.PanelMuted.Render("  ソース")
 	}
@@ -454,7 +454,7 @@ func renderSourcesPanel(theme *Theme, rows []sourcesPanelRow, off []models.Searc
 		if Plain() {
 			sep = " - "
 		}
-		footer := fmt.Sprintf("%d of %d done%sgives up at %s", done, total, sep, shortDuration(giveUp))
+		footer := fmt.Sprintf(uiText("%d of %d done%sgives up at %s", "%d de %d concluídas%slimite de %s"), done, total, sep, shortDuration(giveUp))
 		lines = append(lines, theme.PanelText.Render(ansi.Truncate(footer, inner, "…")))
 	}
 
@@ -477,16 +477,16 @@ func sourcePanelLines(theme *Theme, row sourcesPanelRow, inner int) []string {
 	case row.Failed:
 		right = ""
 	case row.Done && row.Count == 0:
-		right = "none"
+		right = uiText("none", "nenhum")
 	default:
 		if row.Done {
 			if row.Count == 1 {
-				right = "1 found"
+				right = uiText("1 found", "1 resultado")
 			} else {
-				right = fmt.Sprintf("%d found", row.Count)
+				right = fmt.Sprintf(uiText("%d found", "%d resultados"), row.Count)
 			}
 		} else {
-			right = "asking..."
+			right = uiText("asking...", "consultando…")
 		}
 	}
 	if !row.HideTime {
@@ -509,7 +509,7 @@ func sourcePanelLines(theme *Theme, row sourcesPanelRow, inner int) []string {
 	}
 	out := []string{line}
 	if row.Failed && row.Reason != "" {
-		for line := range strings.SplitSeq(ansi.Wrap("  "+row.Reason, inner, ""), "\n") {
+		for line := range strings.SplitSeq(ansi.Wrap("  "+SourceReasonText(row.Reason), inner, ""), "\n") {
 			out = append(out, theme.PanelMuted.Render(line))
 		}
 	}
@@ -556,7 +556,7 @@ func offPanelLine(theme *Theme, off models.SearchOffEntry, inner int) string {
 		mark = "-"
 	}
 	line := theme.PanelMuted.Render(mark+" ") + theme.PanelText.Render(ansi.Truncate(off.Name, inner, "…"))
-	right := theme.PanelMuted.Render(off.Reason)
+	right := theme.PanelMuted.Render(SourceReasonText(off.Reason))
 	gap := inner - lipgloss.Width(line) - lipgloss.Width(right)
 	if gap < 1 {
 		return line

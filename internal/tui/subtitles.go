@@ -61,7 +61,7 @@ type subtitleRow struct {
 	label    string
 	language string
 	key      string
-	current  bool // "your choice last time"
+	current  bool // the choice selected last time
 	checked  bool // checkbox rows
 }
 
@@ -112,7 +112,7 @@ func newSubtitlesModel(opts SubtitleOptions) *subtitlesModel {
 			label = singleLine(track.Language)
 		}
 		if label == "" {
-			label = fmt.Sprintf("Subtitle %d", i+1)
+			label = fmt.Sprintf(uiText("Subtitle %d", "Legenda %d"), i+1)
 		}
 		m.rows = append(m.rows, subtitleRow{
 			kind: subtitleRowTrack, track: i, label: label,
@@ -124,22 +124,22 @@ func newSubtitlesModel(opts SubtitleOptions) *subtitlesModel {
 		}
 	}
 	if len(opts.Tracks) >= 2 {
-		m.rows = append(m.rows, subtitleRow{kind: subtitleRowBoth, label: "Both, switch in mpv with j", key: nextKey()})
+		m.rows = append(m.rows, subtitleRow{kind: subtitleRowBoth, label: uiText("Both, switch in mpv with j", "Ambas. Use j no mpv para alternar"), key: nextKey()})
 	}
 	m.rows = append(m.rows,
-		subtitleRow{kind: subtitleRowNone, label: "None", key: "0"},
-		subtitleRow{kind: subtitleRowSession, label: "Use this choice for the rest of the session", checked: m.session},
-		subtitleRow{kind: subtitleRowPrefer, label: "Always pick Portuguese when a source has it", checked: m.preferPT},
+		subtitleRow{kind: subtitleRowNone, label: uiText("None", "Sem legendas"), key: "0"},
+		subtitleRow{kind: subtitleRowSession, label: uiText("Use this choice for the rest of the session", "Usar esta opção durante a sessão"), checked: m.session},
+		subtitleRow{kind: subtitleRowPrefer, label: uiText("Always pick Portuguese when a source has it", "Sempre escolher português quando disponível"), checked: m.preferPT},
 	)
 
-	next := panelContent{label: "Up next", gloss: "次へ", title: singleLine(opts.NextTitle)}
+	next := panelContent{label: uiText("Up next", "A seguir"), gloss: "次へ", title: singleLine(opts.NextTitle)}
 	var lines []string
 	if line := singleLine(opts.NextLine); line != "" {
 		lines = append(lines, line)
 	}
-	lines = append(lines, "Asked once. The next episodes start with the same track.")
+	lines = append(lines, uiText("Asked once. The next episodes start with the same track.", "Os próximos episódios usam a mesma faixa de legenda."))
 	next.lines = lines
-	next.keys = []Hint{{Key: "t", Desc: "in the player menu changes it"}}
+	next.keys = []Hint{{Key: "t", Desc: uiText("in the player menu changes it", "no menu de reprodução altera a legenda")}}
 	m.next = next
 	m.hasNext = true
 	return m
@@ -260,9 +260,9 @@ func (m *subtitlesModel) pick(row subtitleRow) (SubtitleChoice, bool) {
 // heading reads "This episode has 2 subtitle tracks".
 func (m *subtitlesModel) heading(trackCount int) string {
 	if trackCount == 1 {
-		return "This episode has 1 subtitle track"
+		return uiText("This episode has 1 subtitle track", "Este episódio tem 1 faixa de legenda")
 	}
-	return fmt.Sprintf("This episode has %d subtitle tracks", trackCount)
+	return fmt.Sprintf(uiText("This episode has %d subtitle tracks", "Este episódio tem %d faixas de legenda"), trackCount)
 }
 
 // trackCount counts the track rows.
@@ -287,14 +287,14 @@ func (m *subtitlesModel) hints() []Hint {
 	}
 	move := "↑↓"
 	if Plain() {
-		move = "up/dn"
+		move = uiText("up/dn", "cima/baixo")
 	}
 	return []Hint{
-		{Key: "enter", Desc: "play", Essential: true},
-		{Key: digits, Desc: "pick"},
-		{Key: "space", Desc: "toggle"},
-		{Key: move, Desc: "move"},
-		{Key: "esc", Desc: "back", Essential: true},
+		{Key: "enter", Desc: uiText("play", "reproduzir"), Essential: true},
+		{Key: digits, Desc: uiText("pick", "selecionar")},
+		{Key: "space", Desc: uiText("toggle", "alternar")},
+		{Key: move, Desc: uiText("move", "mover")},
+		{Key: "esc", Desc: uiText("back", "voltar"), Essential: true},
 		helpHint(),
 	}
 }
@@ -323,17 +323,17 @@ func (m *subtitlesModel) View() tea.View {
 	width, height := m.shell.ContentSize()
 	var body string
 	if m.showHelp {
-		body = RenderHelp(&m.theme, "Subtitles", []HelpRow{
-			{Key: "enter", Desc: "play"},
-			{Key: "space", Desc: "toggle"},
-			{Key: "esc", Desc: "back"},
+		body = RenderHelp(&m.theme, uiText("Subtitles", "Legendas"), []HelpRow{
+			{Key: "enter", Desc: uiText("play", "reproduzir")},
+			{Key: "space", Desc: uiText("toggle", "alternar")},
+			{Key: "esc", Desc: uiText("back", "voltar")},
 		}, nil, width, height)
 	} else {
 		body = m.subtitlesView(width, height)
 	}
 	view := tea.NewView(m.shell.Render(body, m.hints()))
 	view.AltScreen = true
-	view.WindowTitle = "GoAnime - Subtitles"
+	view.WindowTitle = uiText("GoAnime - Subtitles", "GoAnime - Legendas")
 	return view
 }
 
@@ -349,6 +349,9 @@ func (m *subtitlesModel) subtitlesView(width, height int) string {
 	items := make([]homeRowItem, 0, len(m.rows))
 	for _, row := range m.rows {
 		title := row.label
+		if row.kind == subtitleRowTrack {
+			title = TrackLanguageLabel(title)
+		}
 		if row.kind == subtitleRowSession || row.kind == subtitleRowPrefer {
 			box := "[ ]"
 			if row.checked {
@@ -362,7 +365,7 @@ func (m *subtitlesModel) subtitlesView(width, height int) string {
 		}
 		note := ""
 		if row.current {
-			note = "your choice last time"
+			note = uiText("your choice last time", "sua última escolha")
 		}
 		items = append(items, homeRowItem{status: status, title: title, note: note, key: row.key})
 	}

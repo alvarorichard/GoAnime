@@ -13,6 +13,7 @@ import (
 
 	"github.com/alvarorichard/Goanime/v2/internal/models"
 	"github.com/alvarorichard/Goanime/v2/internal/scraper/netx"
+	"github.com/alvarorichard/Goanime/v2/internal/tui"
 	"github.com/alvarorichard/Goanime/v2/internal/util"
 )
 
@@ -366,7 +367,7 @@ func (c *AnimefireClient) warnIfTitleLooksOffline(episodes []models.Episode) {
 // titleOfflineNotice is what the episode list tells the user about a title
 // whose episodes are probably all offline.
 func titleOfflineNotice(listed int) string {
-	return fmt.Sprintf("AnimeFire may have no video files for this title: the first and middle episodes are both offline (%d episodes listed). Press ESC and pick the same title from StartFlix or HiAnime.", listed)
+	return fmt.Sprintf(tui.UIText("AnimeFire may have no video files for this title: the first and middle episodes are both offline (%d episodes listed). Press ESC and pick the same title from StartFlix or HiAnime.", "O AnimeFire pode estar sem vídeos para este título. O primeiro episódio e o do meio estão indisponíveis (%d episódios listados). Pressione Esc e escolha o mesmo título no StartFlix ou no HiAnime."), listed)
 }
 
 // streamAPI resolves an episode's playable URL.

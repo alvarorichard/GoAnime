@@ -197,7 +197,7 @@ func (m *searchHomeModel) welcomeView(width, height int) string {
 	}
 	palette := welcomePalette()
 	art := renderWelcomePixels(cols, rows, palette, pixel)
-	card := lipgloss.JoinVertical(lipgloss.Center, art, "", title, m.theme.Muted.Render("esc · skip"))
+	card := lipgloss.JoinVertical(lipgloss.Center, art, "", title, m.theme.Muted.Render(uiText("esc · skip", "esc · pular")))
 	return lipgloss.Place(width, height, lipgloss.Center, lipgloss.Center, card)
 }
 

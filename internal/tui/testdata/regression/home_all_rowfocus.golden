@@ -419,9 +419,6 @@ FAVORITES|
 === rich 60x20 favorite 8, the last drawn ===
  GOANIME  ゴーアニメ  SEARCH  検索|
 ────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────┐|
-│❯ Type at least 2 characters of a title, or ↓ to browse │|
-└────────────────────────────────────────────────────────┘|
 in  ALL    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab|
 |
 CONTINUE  続き|
@@ -435,6 +432,9 @@ FAVORITES|
      Pokémon: Aventuras Pokémon        1999 · Anime   Goyabu|
      Dark                              2017 · TV   Pobreflix|
      Mushishi                                   2005 · Anime|
+     Spirited Away                           Movie   TopCine|
+     Cowboy Bebop                             1998   HiAnime|
+ ▶   Fullmetal Alchemist: Brot… 2009 · Anime   AnimesDigital|
 ────────────────────────────────────────────────────────────|
  enter  open favorite    x  remove    f1  help|
 === rich 140x40 recent 1 ===
@@ -498,9 +498,6 @@ RECENT  最近|
 === rich 80x24 recent 1 ===
  GOANIME  ゴーアニメ  SEARCH  検索                     6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────┐|
-│❯ Type at least 2 characters of a title, or ↓ to browse                     │|
-└────────────────────────────────────────────────────────────────────────────┘|
 in  ALL    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE  続き|
@@ -518,18 +515,14 @@ FAVORITES|
      Cowboy Bebop                                                 1998   HiAnime|
      Fullmetal Alchemist: Brotherhood and the Extr… 2009 · Anime   AnimesDigital|
   +4 more · press tab until FAVORITES to see them all|
+|
+RECENT  最近|
+ ▶   namakura gatana                                                   5 results|
 ────────────────────────────────────────────────────────────────────────────────|
  enter  search again    x  remove    f1  help    f2  language    ctrl+c  quit|
 === rich 60x20 recent 1 ===
  GOANIME  ゴーアニメ  SEARCH  検索|
 ────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────┐|
-│❯ Type at least 2 characters of a title, or ↓ to browse │|
-└────────────────────────────────────────────────────────┘|
-in  ALL    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab|
-|
-CONTINUE  続き|
-   ◐ Mukashi Banashi                Ep 5 · 06:12   yesterday|
    ◐ Kuro Nyago                    Ep 1 · 02:40   3 days ago|
    ✓ Saru to Kani no Gassen          Ep 1 · done   last week|
 |
@@ -539,6 +532,13 @@ FAVORITES|
      Pokémon: Aventuras Pokémon        1999 · Anime   Goyabu|
      Dark                              2017 · TV   Pobreflix|
      Mushishi                                   2005 · Anime|
+     Spirited Away                           Movie   TopCine|
+     Cowboy Bebop                             1998   HiAnime|
+     Fullmetal Alchemist: Brot… 2009 · Anime   AnimesDigital|
+  +4 more · press tab until FAVORITES to see them all|
+|
+RECENT  最近|
+ ▶   namakura gatana                               5 results|
 ────────────────────────────────────────────────────────────|
  enter  search again    x  remove    f1  help|
 === rich 140x40 recent 2, the last row ===
@@ -602,10 +602,6 @@ RECENT  最近|
 === rich 80x24 recent 2, the last row ===
  GOANIME  ゴーアニメ  SEARCH  検索                     6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────┐|
-│❯ Type at least 2 characters of a title, or ↓ to browse                     │|
-└────────────────────────────────────────────────────────────────────────────┘|
-in  ALL    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE  続き|
    ◐ Mukashi Banashi                                    Ep 5 · 06:12   yesterday|
@@ -622,19 +618,15 @@ FAVORITES|
      Cowboy Bebop                                                 1998   HiAnime|
      Fullmetal Alchemist: Brotherhood and the Extr… 2009 · Anime   AnimesDigital|
   +4 more · press tab until FAVORITES to see them all|
+|
+RECENT  最近|
+     namakura gatana                                                   5 results|
+ ▶   momotarou                                                          1 result|
 ────────────────────────────────────────────────────────────────────────────────|
  enter  search again    x  remove    f1  help    f2  language    ctrl+c  quit|
 === rich 60x20 recent 2, the last row ===
  GOANIME  ゴーアニメ  SEARCH  検索|
 ────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────┐|
-│❯ Type at least 2 characters of a title, or ↓ to browse │|
-└────────────────────────────────────────────────────────┘|
-in  ALL    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab|
-|
-CONTINUE  続き|
-   ◐ Mukashi Banashi                Ep 5 · 06:12   yesterday|
-   ◐ Kuro Nyago                    Ep 1 · 02:40   3 days ago|
    ✓ Saru to Kani no Gassen          Ep 1 · done   last week|
 |
 FAVORITES|
@@ -643,6 +635,14 @@ FAVORITES|
      Pokémon: Aventuras Pokémon        1999 · Anime   Goyabu|
      Dark                              2017 · TV   Pobreflix|
      Mushishi                                   2005 · Anime|
+     Spirited Away                           Movie   TopCine|
+     Cowboy Bebop                             1998   HiAnime|
+     Fullmetal Alchemist: Brot… 2009 · Anime   AnimesDigital|
+  +4 more · press tab until FAVORITES to see them all|
+|
+RECENT  最近|
+     namakura gatana                               5 results|
+ ▶   momotarou                                      1 result|
 ────────────────────────────────────────────────────────────|
  enter  search again    x  remove    f1  help|
 === rich 140x40 past the end stays on the last ===
@@ -706,10 +706,6 @@ RECENT  最近|
 === rich 80x24 past the end stays on the last ===
  GOANIME  ゴーアニメ  SEARCH  検索                     6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────┐|
-│❯ Type at least 2 characters of a title, or ↓ to browse                     │|
-└────────────────────────────────────────────────────────────────────────────┘|
-in  ALL    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE  続き|
    ◐ Mukashi Banashi                                    Ep 5 · 06:12   yesterday|
@@ -726,19 +722,15 @@ FAVORITES|
      Cowboy Bebop                                                 1998   HiAnime|
      Fullmetal Alchemist: Brotherhood and the Extr… 2009 · Anime   AnimesDigital|
   +4 more · press tab until FAVORITES to see them all|
+|
+RECENT  最近|
+     namakura gatana                                                   5 results|
+ ▶   momotarou                                                          1 result|
 ────────────────────────────────────────────────────────────────────────────────|
  enter  search again    x  remove    f1  help    f2  language    ctrl+c  quit|
 === rich 60x20 past the end stays on the last ===
  GOANIME  ゴーアニメ  SEARCH  検索|
 ────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────┐|
-│❯ Type at least 2 characters of a title, or ↓ to browse │|
-└────────────────────────────────────────────────────────┘|
-in  ALL    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab|
-|
-CONTINUE  続き|
-   ◐ Mukashi Banashi                Ep 5 · 06:12   yesterday|
-   ◐ Kuro Nyago                    Ep 1 · 02:40   3 days ago|
    ✓ Saru to Kani no Gassen          Ep 1 · done   last week|
 |
 FAVORITES|
@@ -747,18 +739,26 @@ FAVORITES|
      Pokémon: Aventuras Pokémon        1999 · Anime   Goyabu|
      Dark                              2017 · TV   Pobreflix|
      Mushishi                                   2005 · Anime|
+     Spirited Away                           Movie   TopCine|
+     Cowboy Bebop                             1998   HiAnime|
+     Fullmetal Alchemist: Brot… 2009 · Anime   AnimesDigital|
+  +4 more · press tab until FAVORITES to see them all|
+|
+RECENT  最近|
+     namakura gatana                               5 results|
+ ▶   momotarou                                      1 result|
 ────────────────────────────────────────────────────────────|
  enter  search again    x  remove    f1  help|
 === rich 140x40 back up to the box ===
  GOANIME  ゴーアニメ  SEARCH  検索                                                                                 6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐|
-│❯ Type at least 2 characters of a title, or ↓ to browse                                                                                 │|
-└────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘|
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓|
+┃❯ Type at least 2 characters of a title, or ↓ to browse                                                                                 ┃|
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛|
 in  ALL    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE  続き                                                                                                           ⠀⠀⠁⠄⠁⠅⠅⠅⠕⢅⠕⢕⢕⢕⢝⢵⢝⢽▄|
- ▶ ◐ Mukashi Banashi                                        Ep 5 · 06:12   yesterday  CONTINUE  続き                     ⠀⠀⠁⠀⠁⠅⠁⠅⠕⠅⠕⢕⠕⢕⢝⢕⢝⢕█|
+   ◐ Mukashi Banashi                                        Ep 5 · 06:12   yesterday  CONTINUE  続き                     ⠀⠀⠁⠀⠁⠅⠁⠅⠕⠅⠕⢕⠕⢕⢝⢕⢝⢕█|
    ◐ Kuro Nyago                                            Ep 1 · 02:40   3 days ago                                     ⠀⠀⠀⠀⠁⠄⠁⠅⠅⠅⠕⠅⠕⢕⠕⢕⠕⢕█|
    ✓ Saru to Kani no Gassen                                  Ep 1 · done   last week  Mukashi Banashi                    ⠀⠀⠀⠀⠁⠀⠁⠅⠁⠅⠅⠅⠕⠅⠕⠅⠕⢅█|
                                                                                                                          ⠀⠀⠀⠀⠀⠀⠁⠀⠁⠅⠁⠅⠁⠅⠅⠅⠕⠅█|
@@ -791,13 +791,13 @@ RECENT  最近|
 === rich 100x30 back up to the box ===
  GOANIME  ゴーアニメ  SEARCH  検索                                         6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────────────────────────┐|
-│❯ Type at least 2 characters of a title, or ↓ to browse                                         │|
-└────────────────────────────────────────────────────────────────────────────────────────────────┘|
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓|
+┃❯ Type at least 2 characters of a title, or ↓ to browse                                         ┃|
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛|
 in  ALL    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE  続き                                                                   ⠀⠀⠁⠄⠁⠅⠅⠅⠕⢅⠕⢕⢕⢕⢝⢵⢝⢽▄|
- ▶ ◐ Mukashi Banashi                Ep 5 · 06:12   yesterday  CONTINUE  続き     ⠀⠀⠁⠀⠁⠅⠁⠅⠕⠅⠕⢕⠕⢕⢝⢕⢝⢕█|
+   ◐ Mukashi Banashi                Ep 5 · 06:12   yesterday  CONTINUE  続き     ⠀⠀⠁⠀⠁⠅⠁⠅⠕⠅⠕⢕⠕⢕⢝⢕⢝⢕█|
    ◐ Kuro Nyago                    Ep 1 · 02:40   3 days ago                     ⠀⠀⠀⠀⠁⠄⠁⠅⠅⠅⠕⠅⠕⢕⠕⢕⠕⢕█|
    ✓ Saru to Kani no Gassen          Ep 1 · done   last week  Mukashi Banashi    ⠀⠀⠀⠀⠁⠀⠁⠅⠁⠅⠅⠅⠕⠅⠕⠅⠕⢅█|
                                                                                  ⠀⠀⠀⠀⠀⠀⠁⠀⠁⠅⠁⠅⠁⠅⠅⠅⠕⠅█|
@@ -822,13 +822,13 @@ FAVORITES|
 === rich 80x24 back up to the box ===
  GOANIME  ゴーアニメ  SEARCH  検索                     6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────┐|
-│❯ Type at least 2 characters of a title, or ↓ to browse                     │|
-└────────────────────────────────────────────────────────────────────────────┘|
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓|
+┃❯ Type at least 2 characters of a title, or ↓ to browse                     ┃|
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛|
 in  ALL    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE  続き|
- ▶ ◐ Mukashi Banashi                                    Ep 5 · 06:12   yesterday|
+   ◐ Mukashi Banashi                                    Ep 5 · 06:12   yesterday|
    ◐ Kuro Nyago                                        Ep 1 · 02:40   3 days ago|
    ✓ Saru to Kani no Gassen                              Ep 1 · done   last week|
 |
@@ -847,13 +847,13 @@ FAVORITES|
 === rich 60x20 back up to the box ===
  GOANIME  ゴーアニメ  SEARCH  検索|
 ────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────┐|
-│❯ Type at least 2 characters of a title, or ↓ to browse │|
-└────────────────────────────────────────────────────────┘|
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓|
+┃❯ Type at least 2 characters of a title, or ↓ to browse ┃|
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛|
 in  ALL    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab|
 |
 CONTINUE  続き|
- ▶ ◐ Mukashi Banashi                Ep 5 · 06:12   yesterday|
+   ◐ Mukashi Banashi                Ep 5 · 06:12   yesterday|
    ◐ Kuro Nyago                    Ep 1 · 02:40   3 days ago|
    ✓ Saru to Kani no Gassen          Ep 1 · done   last week|
 |
@@ -951,9 +951,6 @@ FAVORITES|
 === rich 60x20 pgdown ===
  GOANIME  ゴーアニメ  SEARCH  検索|
 ────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────┐|
-│❯ Type at least 2 characters of a title, or ↓ to browse │|
-└────────────────────────────────────────────────────────┘|
 in  ALL    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab|
 |
 CONTINUE  続き|
@@ -967,6 +964,9 @@ FAVORITES|
      Pokémon: Aventuras Pokémon        1999 · Anime   Goyabu|
      Dark                              2017 · TV   Pobreflix|
      Mushishi                                   2005 · Anime|
+     Spirited Away                           Movie   TopCine|
+     Cowboy Bebop                             1998   HiAnime|
+ ▶   Fullmetal Alchemist: Brot… 2009 · Anime   AnimesDigital|
 ────────────────────────────────────────────────────────────|
  enter  open favorite    x  remove    f1  help|
 === rich 140x40 end then pgup ===
@@ -1290,9 +1290,9 @@ RECENT  最近|
 === plain 140x40 continue 1 ===
  GOANIME   SEARCH                                                                                                  6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐|
-│> Type at least 2 characters of a title, or down to browse                                                                              │|
-└────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘|
++----------------------------------------------------------------------------------------------------------------------------------------+|
+|> Type at least 2 characters of a title, or down to browse                                                                              ||
++----------------------------------------------------------------------------------------------------------------------------------------+|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE|
@@ -1327,9 +1327,9 @@ RECENT|
 === plain 100x30 continue 1 ===
  GOANIME   SEARCH                                                          6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────────────────────────┐|
-│> Type at least 2 characters of a title, or down to browse                                      │|
-└────────────────────────────────────────────────────────────────────────────────────────────────┘|
++------------------------------------------------------------------------------------------------+|
+|> Type at least 2 characters of a title, or down to browse                                      ||
++------------------------------------------------------------------------------------------------+|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE|
@@ -1358,9 +1358,9 @@ FAVORITES|
 === plain 80x24 continue 1 ===
  GOANIME   SEARCH                                      6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────┐|
-│> Type at least 2 characters of a title, or down to browse                  │|
-└────────────────────────────────────────────────────────────────────────────┘|
++----------------------------------------------------------------------------+|
+|> Type at least 2 characters of a title, or down to browse                  ||
++----------------------------------------------------------------------------+|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE|
@@ -1383,10 +1383,10 @@ FAVORITES|
 === plain 60x20 continue 1 ===
  GOANIME   SEARCH                  6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────┐|
-│> Type at least 2 characters of a title, or down to     │|
-│browse                                                  │|
-└────────────────────────────────────────────────────────┘|
++--------------------------------------------------------+|
+|> Type at least 2 characters of a title, or down to     ||
+|browse                                                  ||
++--------------------------------------------------------+|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      ta|
 |
 CONTINUE|
@@ -1404,9 +1404,9 @@ Animefire.io · Legendado|
 === plain 140x40 continue 3 (done) ===
  GOANIME   SEARCH                                                                                                  6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐|
-│> Type at least 2 characters of a title, or down to browse                                                                              │|
-└────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘|
++----------------------------------------------------------------------------------------------------------------------------------------+|
+|> Type at least 2 characters of a title, or down to browse                                                                              ||
++----------------------------------------------------------------------------------------------------------------------------------------+|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE|
@@ -1440,9 +1440,9 @@ RECENT|
 === plain 100x30 continue 3 (done) ===
  GOANIME   SEARCH                                                          6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────────────────────────┐|
-│> Type at least 2 characters of a title, or down to browse                                      │|
-└────────────────────────────────────────────────────────────────────────────────────────────────┘|
++------------------------------------------------------------------------------------------------+|
+|> Type at least 2 characters of a title, or down to browse                                      ||
++------------------------------------------------------------------------------------------------+|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE|
@@ -1471,9 +1471,9 @@ FAVORITES|
 === plain 80x24 continue 3 (done) ===
  GOANIME   SEARCH                                      6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────┐|
-│> Type at least 2 characters of a title, or down to browse                  │|
-└────────────────────────────────────────────────────────────────────────────┘|
++----------------------------------------------------------------------------+|
+|> Type at least 2 characters of a title, or down to browse                  ||
++----------------------------------------------------------------------------+|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE|
@@ -1496,10 +1496,10 @@ FAVORITES|
 === plain 60x20 continue 3 (done) ===
  GOANIME   SEARCH                  6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────┐|
-│> Type at least 2 characters of a title, or down to     │|
-│browse                                                  │|
-└────────────────────────────────────────────────────────┘|
++--------------------------------------------------------+|
+|> Type at least 2 characters of a title, or down to     ||
+|browse                                                  ||
++--------------------------------------------------------+|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      ta|
 |
 CONTINUE|
@@ -1517,9 +1517,9 @@ enter next episode   r from start|
 === plain 140x40 favorite 1 ===
  GOANIME   SEARCH                                                                                                  6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐|
-│> Type at least 2 characters of a title, or down to browse                                                                              │|
-└────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘|
++----------------------------------------------------------------------------------------------------------------------------------------+|
+|> Type at least 2 characters of a title, or down to browse                                                                              ||
++----------------------------------------------------------------------------------------------------------------------------------------+|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE|
@@ -1546,9 +1546,9 @@ RECENT|
 === plain 100x30 favorite 1 ===
  GOANIME   SEARCH                                                          6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────────────────────────┐|
-│> Type at least 2 characters of a title, or down to browse                                      │|
-└────────────────────────────────────────────────────────────────────────────────────────────────┘|
++------------------------------------------------------------------------------------------------+|
+|> Type at least 2 characters of a title, or down to browse                                      ||
++------------------------------------------------------------------------------------------------+|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE|
@@ -1575,9 +1575,9 @@ RECENT|
 === plain 80x24 favorite 1 ===
  GOANIME   SEARCH                                      6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────┐|
-│> Type at least 2 characters of a title, or down to browse                  │|
-└────────────────────────────────────────────────────────────────────────────┘|
++----------------------------------------------------------------------------+|
+|> Type at least 2 characters of a title, or down to browse                  ||
++----------------------------------------------------------------------------+|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE|
@@ -1600,10 +1600,10 @@ FAVORITES|
 === plain 60x20 favorite 1 ===
  GOANIME   SEARCH                  6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────┐|
-│> Type at least 2 characters of a title, or down to     │|
-│browse                                                  │|
-└────────────────────────────────────────────────────────┘|
++--------------------------------------------------------+|
+|> Type at least 2 characters of a title, or down to     ||
+|browse                                                  ||
++--------------------------------------------------------+|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      ta|
 |
 CONTINUE|
@@ -1621,9 +1621,9 @@ FAVORITES|
 === plain 140x40 favorite 8, the last drawn ===
  GOANIME   SEARCH                                                                                                  6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐|
-│> Type at least 2 characters of a title, or down to browse                                                                              │|
-└────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘|
++----------------------------------------------------------------------------------------------------------------------------------------+|
+|> Type at least 2 characters of a title, or down to browse                                                                              ||
++----------------------------------------------------------------------------------------------------------------------------------------+|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE|
@@ -1650,9 +1650,9 @@ RECENT|
 === plain 100x30 favorite 8, the last drawn ===
  GOANIME   SEARCH                                                          6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────────────────────────┐|
-│> Type at least 2 characters of a title, or down to browse                                      │|
-└────────────────────────────────────────────────────────────────────────────────────────────────┘|
++------------------------------------------------------------------------------------------------+|
+|> Type at least 2 characters of a title, or down to browse                                      ||
++------------------------------------------------------------------------------------------------+|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE|
@@ -1679,9 +1679,9 @@ RECENT|
 === plain 80x24 favorite 8, the last drawn ===
  GOANIME   SEARCH                                      6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────┐|
-│> Type at least 2 characters of a title, or down to browse                  │|
-└────────────────────────────────────────────────────────────────────────────┘|
++----------------------------------------------------------------------------+|
+|> Type at least 2 characters of a title, or down to browse                  ||
++----------------------------------------------------------------------------+|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE|
@@ -1704,10 +1704,6 @@ FAVORITES|
 === plain 60x20 favorite 8, the last drawn ===
  GOANIME   SEARCH                  6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────┐|
-│> Type at least 2 characters of a title, or down to     │|
-│browse                                                  │|
-└────────────────────────────────────────────────────────┘|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      ta|
 |
 CONTINUE|
@@ -1720,14 +1716,18 @@ FAVORITES|
      Heat                           1995 · Movie   StartFlix|
      Pokémon: Aventuras Pokémon        1999 · Anime   Goyabu|
      Dark                              2017 · TV   Pobreflix|
+     Mushishi                                   2005 · Anime|
+     Spirited Away                           Movie   TopCine|
+     Cowboy Bebop                             1998   HiAnime|
+>   Fullmetal Alchemist: Broth… 2009 · Anime   AnimesDigital|
 ────────────────────────────────────────────────────────────|
  enter  open favorite    x  remove    f1  help|
 === plain 140x40 recent 1 ===
  GOANIME   SEARCH                                                                                                  6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐|
-│> Type at least 2 characters of a title, or down to browse                                                                              │|
-└────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘|
++----------------------------------------------------------------------------------------------------------------------------------------+|
+|> Type at least 2 characters of a title, or down to browse                                                                              ||
++----------------------------------------------------------------------------------------------------------------------------------------+|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE|
@@ -1754,9 +1754,9 @@ RECENT|
 === plain 100x30 recent 1 ===
  GOANIME   SEARCH                                                          6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────────────────────────┐|
-│> Type at least 2 characters of a title, or down to browse                                      │|
-└────────────────────────────────────────────────────────────────────────────────────────────────┘|
++------------------------------------------------------------------------------------------------+|
+|> Type at least 2 characters of a title, or down to browse                                      ||
++------------------------------------------------------------------------------------------------+|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE|
@@ -1783,9 +1783,6 @@ RECENT|
 === plain 80x24 recent 1 ===
  GOANIME   SEARCH                                      6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────┐|
-│> Type at least 2 characters of a title, or down to browse                  │|
-└────────────────────────────────────────────────────────────────────────────┘|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE|
@@ -1803,19 +1800,14 @@ FAVORITES|
      Cowboy Bebop                                                 1998   HiAnime|
      Fullmetal Alchemist: Brotherhood and the Extr… 2009 · Anime   AnimesDigital|
   +4 more · press tab until FAVORITES to see them all|
+|
+RECENT|
+>   namakura gatana                                                    5 results|
 ────────────────────────────────────────────────────────────────────────────────|
  enter  search again    x  remove    f1  help    f2  language    ctrl+c  quit|
 === plain 60x20 recent 1 ===
  GOANIME   SEARCH                  6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────┐|
-│> Type at least 2 characters of a title, or down to     │|
-│browse                                                  │|
-└────────────────────────────────────────────────────────┘|
-in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      ta|
-|
-CONTINUE|
-   ~ Mukashi Banashi                Ep 5 · 06:12   yesterday|
    ~ Kuro Nyago                    Ep 1 · 02:40   3 days ago|
    x Saru to Kani no Gassen          Ep 1 · done   last week|
 |
@@ -1824,14 +1816,22 @@ FAVORITES|
      Heat                           1995 · Movie   StartFlix|
      Pokémon: Aventuras Pokémon        1999 · Anime   Goyabu|
      Dark                              2017 · TV   Pobreflix|
+     Mushishi                                   2005 · Anime|
+     Spirited Away                           Movie   TopCine|
+     Cowboy Bebop                             1998   HiAnime|
+     Fullmetal Alchemist: Brot… 2009 · Anime   AnimesDigital|
+  +4 more · press tab until FAVORITES to see them all|
+|
+RECENT|
+>   namakura gatana                                5 results|
 ────────────────────────────────────────────────────────────|
  enter  search again    x  remove    f1  help|
 === plain 140x40 recent 2, the last row ===
  GOANIME   SEARCH                                                                                                  6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐|
-│> Type at least 2 characters of a title, or down to browse                                                                              │|
-└────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘|
++----------------------------------------------------------------------------------------------------------------------------------------+|
+|> Type at least 2 characters of a title, or down to browse                                                                              ||
++----------------------------------------------------------------------------------------------------------------------------------------+|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE|
@@ -1858,9 +1858,9 @@ RECENT|
 === plain 100x30 recent 2, the last row ===
  GOANIME   SEARCH                                                          6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────────────────────────┐|
-│> Type at least 2 characters of a title, or down to browse                                      │|
-└────────────────────────────────────────────────────────────────────────────────────────────────┘|
++------------------------------------------------------------------------------------------------+|
+|> Type at least 2 characters of a title, or down to browse                                      ||
++------------------------------------------------------------------------------------------------+|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE|
@@ -1887,10 +1887,6 @@ RECENT|
 === plain 80x24 recent 2, the last row ===
  GOANIME   SEARCH                                      6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────┐|
-│> Type at least 2 characters of a title, or down to browse                  │|
-└────────────────────────────────────────────────────────────────────────────┘|
-in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE|
    ~ Mukashi Banashi                                    Ep 5 · 06:12   yesterday|
@@ -1907,20 +1903,15 @@ FAVORITES|
      Cowboy Bebop                                                 1998   HiAnime|
      Fullmetal Alchemist: Brotherhood and the Extr… 2009 · Anime   AnimesDigital|
   +4 more · press tab until FAVORITES to see them all|
+|
+RECENT|
+     namakura gatana                                                   5 results|
+>   momotarou                                                           1 result|
 ────────────────────────────────────────────────────────────────────────────────|
  enter  search again    x  remove    f1  help    f2  language    ctrl+c  quit|
 === plain 60x20 recent 2, the last row ===
  GOANIME   SEARCH                  6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────┐|
-│> Type at least 2 characters of a title, or down to     │|
-│browse                                                  │|
-└────────────────────────────────────────────────────────┘|
-in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      ta|
-|
-CONTINUE|
-   ~ Mukashi Banashi                Ep 5 · 06:12   yesterday|
-   ~ Kuro Nyago                    Ep 1 · 02:40   3 days ago|
    x Saru to Kani no Gassen          Ep 1 · done   last week|
 |
 FAVORITES|
@@ -1928,14 +1919,23 @@ FAVORITES|
      Heat                           1995 · Movie   StartFlix|
      Pokémon: Aventuras Pokémon        1999 · Anime   Goyabu|
      Dark                              2017 · TV   Pobreflix|
+     Mushishi                                   2005 · Anime|
+     Spirited Away                           Movie   TopCine|
+     Cowboy Bebop                             1998   HiAnime|
+     Fullmetal Alchemist: Brot… 2009 · Anime   AnimesDigital|
+  +4 more · press tab until FAVORITES to see them all|
+|
+RECENT|
+     namakura gatana                               5 results|
+>   momotarou                                       1 result|
 ────────────────────────────────────────────────────────────|
  enter  search again    x  remove    f1  help|
 === plain 140x40 past the end stays on the last ===
  GOANIME   SEARCH                                                                                                  6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐|
-│> Type at least 2 characters of a title, or down to browse                                                                              │|
-└────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘|
++----------------------------------------------------------------------------------------------------------------------------------------+|
+|> Type at least 2 characters of a title, or down to browse                                                                              ||
++----------------------------------------------------------------------------------------------------------------------------------------+|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE|
@@ -1962,9 +1962,9 @@ RECENT|
 === plain 100x30 past the end stays on the last ===
  GOANIME   SEARCH                                                          6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────────────────────────┐|
-│> Type at least 2 characters of a title, or down to browse                                      │|
-└────────────────────────────────────────────────────────────────────────────────────────────────┘|
++------------------------------------------------------------------------------------------------+|
+|> Type at least 2 characters of a title, or down to browse                                      ||
++------------------------------------------------------------------------------------------------+|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE|
@@ -1991,10 +1991,6 @@ RECENT|
 === plain 80x24 past the end stays on the last ===
  GOANIME   SEARCH                                      6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────┐|
-│> Type at least 2 characters of a title, or down to browse                  │|
-└────────────────────────────────────────────────────────────────────────────┘|
-in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE|
    ~ Mukashi Banashi                                    Ep 5 · 06:12   yesterday|
@@ -2011,20 +2007,15 @@ FAVORITES|
      Cowboy Bebop                                                 1998   HiAnime|
      Fullmetal Alchemist: Brotherhood and the Extr… 2009 · Anime   AnimesDigital|
   +4 more · press tab until FAVORITES to see them all|
+|
+RECENT|
+     namakura gatana                                                   5 results|
+>   momotarou                                                           1 result|
 ────────────────────────────────────────────────────────────────────────────────|
  enter  search again    x  remove    f1  help    f2  language    ctrl+c  quit|
 === plain 60x20 past the end stays on the last ===
  GOANIME   SEARCH                  6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────┐|
-│> Type at least 2 characters of a title, or down to     │|
-│browse                                                  │|
-└────────────────────────────────────────────────────────┘|
-in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      ta|
-|
-CONTINUE|
-   ~ Mukashi Banashi                Ep 5 · 06:12   yesterday|
-   ~ Kuro Nyago                    Ep 1 · 02:40   3 days ago|
    x Saru to Kani no Gassen          Ep 1 · done   last week|
 |
 FAVORITES|
@@ -2032,18 +2023,27 @@ FAVORITES|
      Heat                           1995 · Movie   StartFlix|
      Pokémon: Aventuras Pokémon        1999 · Anime   Goyabu|
      Dark                              2017 · TV   Pobreflix|
+     Mushishi                                   2005 · Anime|
+     Spirited Away                           Movie   TopCine|
+     Cowboy Bebop                             1998   HiAnime|
+     Fullmetal Alchemist: Brot… 2009 · Anime   AnimesDigital|
+  +4 more · press tab until FAVORITES to see them all|
+|
+RECENT|
+     namakura gatana                               5 results|
+>   momotarou                                       1 result|
 ────────────────────────────────────────────────────────────|
  enter  search again    x  remove    f1  help|
 === plain 140x40 back up to the box ===
  GOANIME   SEARCH                                                                                                  6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐|
-│> Type at least 2 characters of a title, or down to browse                                                                              │|
-└────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘|
++========================================================================================================================================+|
+|> Type at least 2 characters of a title, or down to browse                                                                              ||
++========================================================================================================================================+|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE|
-> ~ Mukashi Banashi                                                                                                 Ep 5 · 06:12   yesterday|
+   ~ Mukashi Banashi                                                                                                Ep 5 · 06:12   yesterday|
    ~ Kuro Nyago                                                                                                    Ep 1 · 02:40   3 days ago|
    x Saru to Kani no Gassen                                                                                          Ep 1 · done   last week|
 |
@@ -2074,13 +2074,13 @@ RECENT|
 === plain 100x30 back up to the box ===
  GOANIME   SEARCH                                                          6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────────────────────────┐|
-│> Type at least 2 characters of a title, or down to browse                                      │|
-└────────────────────────────────────────────────────────────────────────────────────────────────┘|
++================================================================================================+|
+|> Type at least 2 characters of a title, or down to browse                                      ||
++================================================================================================+|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE|
-> ~ Mukashi Banashi                                                         Ep 5 · 06:12   yesterday|
+   ~ Mukashi Banashi                                                        Ep 5 · 06:12   yesterday|
    ~ Kuro Nyago                                                            Ep 1 · 02:40   3 days ago|
    x Saru to Kani no Gassen                                                  Ep 1 · done   last week|
 |
@@ -2105,13 +2105,13 @@ FAVORITES|
 === plain 80x24 back up to the box ===
  GOANIME   SEARCH                                      6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────┐|
-│> Type at least 2 characters of a title, or down to browse                  │|
-└────────────────────────────────────────────────────────────────────────────┘|
++============================================================================+|
+|> Type at least 2 characters of a title, or down to browse                  ||
++============================================================================+|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE|
-> ~ Mukashi Banashi                                     Ep 5 · 06:12   yesterday|
+   ~ Mukashi Banashi                                    Ep 5 · 06:12   yesterday|
    ~ Kuro Nyago                                        Ep 1 · 02:40   3 days ago|
    x Saru to Kani no Gassen                              Ep 1 · done   last week|
 |
@@ -2130,14 +2130,14 @@ FAVORITES|
 === plain 60x20 back up to the box ===
  GOANIME   SEARCH                  6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────┐|
-│> Type at least 2 characters of a title, or down to     │|
-│browse                                                  │|
-└────────────────────────────────────────────────────────┘|
++========================================================+|
+|> Type at least 2 characters of a title, or down to     ||
+|browse                                                  ||
++========================================================+|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      ta|
 |
 CONTINUE|
-> ~ Mukashi Banashi                 Ep 5 · 06:12   yesterday|
+   ~ Mukashi Banashi                Ep 5 · 06:12   yesterday|
    ~ Kuro Nyago                    Ep 1 · 02:40   3 days ago|
    x Saru to Kani no Gassen          Ep 1 · done   last week|
 |
@@ -2151,9 +2151,9 @@ Animefire.io · Legendado|
 === plain 140x40 pgdown ===
  GOANIME   SEARCH                                                                                                  6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐|
-│> Type at least 2 characters of a title, or down to browse                                                                              │|
-└────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘|
++----------------------------------------------------------------------------------------------------------------------------------------+|
+|> Type at least 2 characters of a title, or down to browse                                                                              ||
++----------------------------------------------------------------------------------------------------------------------------------------+|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE|
@@ -2180,9 +2180,9 @@ RECENT|
 === plain 100x30 pgdown ===
  GOANIME   SEARCH                                                          6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────────────────────────┐|
-│> Type at least 2 characters of a title, or down to browse                                      │|
-└────────────────────────────────────────────────────────────────────────────────────────────────┘|
++------------------------------------------------------------------------------------------------+|
+|> Type at least 2 characters of a title, or down to browse                                      ||
++------------------------------------------------------------------------------------------------+|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE|
@@ -2209,9 +2209,9 @@ RECENT|
 === plain 80x24 pgdown ===
  GOANIME   SEARCH                                      6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────┐|
-│> Type at least 2 characters of a title, or down to browse                  │|
-└────────────────────────────────────────────────────────────────────────────┘|
++----------------------------------------------------------------------------+|
+|> Type at least 2 characters of a title, or down to browse                  ||
++----------------------------------------------------------------------------+|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE|
@@ -2234,10 +2234,6 @@ FAVORITES|
 === plain 60x20 pgdown ===
  GOANIME   SEARCH                  6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────┐|
-│> Type at least 2 characters of a title, or down to     │|
-│browse                                                  │|
-└────────────────────────────────────────────────────────┘|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      ta|
 |
 CONTINUE|
@@ -2250,14 +2246,18 @@ FAVORITES|
      Heat                           1995 · Movie   StartFlix|
      Pokémon: Aventuras Pokémon        1999 · Anime   Goyabu|
      Dark                              2017 · TV   Pobreflix|
+     Mushishi                                   2005 · Anime|
+     Spirited Away                           Movie   TopCine|
+     Cowboy Bebop                             1998   HiAnime|
+>   Fullmetal Alchemist: Broth… 2009 · Anime   AnimesDigital|
 ────────────────────────────────────────────────────────────|
  enter  open favorite    x  remove    f1  help|
 === plain 140x40 end then pgup ===
  GOANIME   SEARCH                                                                                                  6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐|
-│> Type at least 2 characters of a title, or down to browse                                                                              │|
-└────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘|
++----------------------------------------------------------------------------------------------------------------------------------------+|
+|> Type at least 2 characters of a title, or down to browse                                                                              ||
++----------------------------------------------------------------------------------------------------------------------------------------+|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE|
@@ -2291,9 +2291,9 @@ RECENT|
 === plain 100x30 end then pgup ===
  GOANIME   SEARCH                                                          6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────────────────────────┐|
-│> Type at least 2 characters of a title, or down to browse                                      │|
-└────────────────────────────────────────────────────────────────────────────────────────────────┘|
++------------------------------------------------------------------------------------------------+|
+|> Type at least 2 characters of a title, or down to browse                                      ||
++------------------------------------------------------------------------------------------------+|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE|
@@ -2322,9 +2322,9 @@ FAVORITES|
 === plain 80x24 end then pgup ===
  GOANIME   SEARCH                                      6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────┐|
-│> Type at least 2 characters of a title, or down to browse                  │|
-└────────────────────────────────────────────────────────────────────────────┘|
++----------------------------------------------------------------------------+|
+|> Type at least 2 characters of a title, or down to browse                  ||
++----------------------------------------------------------------------------+|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE|
@@ -2347,10 +2347,10 @@ FAVORITES|
 === plain 60x20 end then pgup ===
  GOANIME   SEARCH                  6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────┐|
-│> Type at least 2 characters of a title, or down to     │|
-│browse                                                  │|
-└────────────────────────────────────────────────────────┘|
++--------------------------------------------------------+|
+|> Type at least 2 characters of a title, or down to     ||
+|browse                                                  ||
++--------------------------------------------------------+|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      ta|
 |
 CONTINUE|
@@ -2368,9 +2368,9 @@ enter next episode   r from start|
 === plain 140x40 end then home ===
  GOANIME   SEARCH                                                                                                  6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐|
-│> Type at least 2 characters of a title, or down to browse                                                                              │|
-└────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘|
++----------------------------------------------------------------------------------------------------------------------------------------+|
+|> Type at least 2 characters of a title, or down to browse                                                                              ||
++----------------------------------------------------------------------------------------------------------------------------------------+|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE|
@@ -2405,9 +2405,9 @@ RECENT|
 === plain 100x30 end then home ===
  GOANIME   SEARCH                                                          6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────────────────────────┐|
-│> Type at least 2 characters of a title, or down to browse                                      │|
-└────────────────────────────────────────────────────────────────────────────────────────────────┘|
++------------------------------------------------------------------------------------------------+|
+|> Type at least 2 characters of a title, or down to browse                                      ||
++------------------------------------------------------------------------------------------------+|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE|
@@ -2436,9 +2436,9 @@ FAVORITES|
 === plain 80x24 end then home ===
  GOANIME   SEARCH                                      6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────┐|
-│> Type at least 2 characters of a title, or down to browse                  │|
-└────────────────────────────────────────────────────────────────────────────┘|
++----------------------------------------------------------------------------+|
+|> Type at least 2 characters of a title, or down to browse                  ||
++----------------------------------------------------------------------------+|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE|
@@ -2461,10 +2461,10 @@ FAVORITES|
 === plain 60x20 end then home ===
  GOANIME   SEARCH                  6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────┐|
-│> Type at least 2 characters of a title, or down to     │|
-│browse                                                  │|
-└────────────────────────────────────────────────────────┘|
++--------------------------------------------------------+|
+|> Type at least 2 characters of a title, or down to     ||
+|browse                                                  ||
++--------------------------------------------------------+|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      ta|
 |
 CONTINUE|
@@ -2482,9 +2482,9 @@ Animefire.io · Legendado|
 === plain 140x40 few favorites row focus ===
  GOANIME   SEARCH                                                                                                  6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐|
-│> Type at least 2 characters of a title, or down to browse                                                                              │|
-└────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘|
++----------------------------------------------------------------------------------------------------------------------------------------+|
+|> Type at least 2 characters of a title, or down to browse                                                                              ||
++----------------------------------------------------------------------------------------------------------------------------------------+|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE|
@@ -2504,9 +2504,9 @@ RECENT|
 === plain 100x30 few favorites row focus ===
  GOANIME   SEARCH                                                          6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────────────────────────┐|
-│> Type at least 2 characters of a title, or down to browse                                      │|
-└────────────────────────────────────────────────────────────────────────────────────────────────┘|
++------------------------------------------------------------------------------------------------+|
+|> Type at least 2 characters of a title, or down to browse                                      ||
++------------------------------------------------------------------------------------------------+|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE|
@@ -2526,9 +2526,9 @@ RECENT|
 === plain 80x24 few favorites row focus ===
  GOANIME   SEARCH                                      6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────┐|
-│> Type at least 2 characters of a title, or down to browse                  │|
-└────────────────────────────────────────────────────────────────────────────┘|
++----------------------------------------------------------------------------+|
+|> Type at least 2 characters of a title, or down to browse                  ||
++----------------------------------------------------------------------------+|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE|
@@ -2548,10 +2548,10 @@ RECENT|
 === plain 60x20 few favorites row focus ===
  GOANIME   SEARCH                  6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────┐|
-│> Type at least 2 characters of a title, or down to     │|
-│browse                                                  │|
-└────────────────────────────────────────────────────────┘|
++--------------------------------------------------------+|
+|> Type at least 2 characters of a title, or down to     ||
+|browse                                                  ||
++--------------------------------------------------------+|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      ta|
 |
 CONTINUE|

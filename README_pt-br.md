@@ -350,7 +350,7 @@ ambiente cobrem casos menos comuns:
 | `GOANIME_ENABLED_SOURCES`     | Fontes a ativar, separadas por vírgula, como `goyabu`                    |
 | `GOANIME_DISABLED_SOURCES`    | Fontes a ignorar, separadas por vírgula                                  |
 | `GOANIME_THEME`               | `dark`, `light` ou `auto` (padrão): `auto` pergunta o fundo ao terminal uma vez |
-| `GOANIME_LANG`                | `pt-BR` ativa português na busca, nas listas da tela inicial, na configuração de fontes e nos atalhos comuns. O padrão é inglês. |
+| `GOANIME_LANG`                | `pt-BR` ativa português na interface interativa, da busca à seleção de episódios, reprodução e downloads. O padrão é inglês. |
 | `GOANIME_TERMINAL`            | `conhost` mantém o GoAnime no console clássico do Windows em vez de reabri-lo no Windows Terminal |
 | `GOANIME_PLAIN`               | `1` para o modo simples: sem cores, sem glosas em japonês, só ASCII (igual a `--plain`, `NO_COLOR` ou `TERM=dumb`) |
 | `GOANIME_JAPANESE`            | `1` sempre mostra as glosas em japonês, `0` sempre esconde; sem ela, o GoAnime mostra onde o terminal tem fonte para elas |

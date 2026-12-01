@@ -174,7 +174,7 @@ var issue229Mutants = []mutant{
 	},
 	{
 		name:  "the notice does not name the episode",
-		edits: []codeEdit{{playbackFile, "return fmt.Sprintf(\"%s did not load: %s Pick another episode, or press ESC to go back.\", label, strings.TrimRight(reason, \". \")+\".\")", "return fmt.Sprintf(\"Did not load: %s Pick another episode, or press ESC to go back.\", strings.TrimRight(reason, \". \")+\".\")"}},
+		edits: []codeEdit{{playbackFile, "return fmt.Sprintf(tui.UIText(\"%s did not load: %s Pick another episode, or press ESC to go back.\", \"%s não carregou: %s Escolha outro episódio ou pressione Esc para voltar.\"), label, strings.TrimRight(reason, \". \")+\".\")", "return fmt.Sprintf(\"Did not load: %s Pick another episode, or press ESC to go back.\", strings.TrimRight(reason, \". \")+\".\")"}},
 		kills: map[string][]string{playbackPkg: {"TestEpisodeLoadFailedNotice", "TestReportEpisodeVideoErrorPicksTheNoticeByCause"}},
 	},
 	{
@@ -184,7 +184,7 @@ var issue229Mutants = []mutant{
 	},
 	{
 		name:  "an empty cause makes an empty notice",
-		edits: []codeEdit{{playbackFile, "\tif reason == \"\" {\n\t\treason = \"no reason was given\"\n\t}\n", ""}},
+		edits: []codeEdit{{playbackFile, "\tif reason == \"\" {\n\t\treason = tui.UIText(\"no reason was given\", \"a fonte não informou o motivo\")\n\t}\n", ""}},
 		kills: map[string][]string{playbackPkg: {"TestEpisodeLoadFailedNotice"}},
 	},
 	{
@@ -194,12 +194,12 @@ var issue229Mutants = []mutant{
 	},
 	{
 		name:  "the other sources are no longer named",
-		edits: []codeEdit{{playbackFile, "hint = fmt.Sprintf(\"Press ESC to leave the episode list and pick the same title from another source: %s.\", strings.Join(others, \", \"))", "hint = \"Press ESC to leave the episode list and search again.\""}},
+		edits: []codeEdit{{playbackFile, "hint = fmt.Sprintf(tui.UIText(\"Press ESC to leave the episode list and pick the same title from another source: %s.\", \"Pressione Esc para sair da lista e escolher o mesmo título em outra fonte: %s.\"), strings.Join(others, \", \"))", "hint = tui.UIText(\"Press ESC to leave the episode list and search again.\", \"Pressione Esc para sair da lista de episódios e buscar novamente.\")"}},
 		kills: map[string][]string{playbackPkg: {"TestSourceVideoRemovedMessage", "TestReportSourceVideoRemovedPutsTheReasonOnTheList"}},
 	},
 	{
 		name:  "a missing anime crashes the report",
-		edits: []codeEdit{{playbackFile, "\tcurrent := \"\"\n\tif anime != nil {\n\t\tcurrent = anime.Source\n\t}\n\tsrc := current\n\tif src == \"\" {\n\t\tsrc = \"this source\"\n\t}\n\tlabel := strings.TrimSpace(episodeNumberStr)\n\tif label == \"\" {\n\t\tlabel = \"This episode\"\n\t}\n\tproblem = ", "\tcurrent := anime.Source\n\tsrc := current\n\tif src == \"\" {\n\t\tsrc = \"this source\"\n\t}\n\tlabel := strings.TrimSpace(episodeNumberStr)\n\tif label == \"\" {\n\t\tlabel = \"This episode\"\n\t}\n\tproblem = "}},
+		edits: []codeEdit{{playbackFile, "\tcurrent := \"\"\n\tif anime != nil {\n\t\tcurrent = anime.Source\n\t}\n\tsrc := current\n\tif src == \"\" {\n\t\tsrc = tui.UIText(\"this source\", \"esta fonte\")\n\t}\n\tlabel := strings.TrimSpace(episodeNumberStr)\n\tif label == \"\" {\n\t\tlabel = tui.UIText(\"This episode\", \"Este episódio\")\n\t}\n\tproblem = ", "\tcurrent := anime.Source\n\tsrc := current\n\tif src == \"\" {\n\t\tsrc = \"this source\"\n\t}\n\tlabel := strings.TrimSpace(episodeNumberStr)\n\tif label == \"\" {\n\t\tlabel = \"This episode\"\n\t}\n\tproblem = "}},
 		kills: map[string][]string{playbackPkg: {"TestSourceVideoRemovedMessageFallsBackToWhatItKnows", "TestReportSourceVideoRemoved_HandlesMissingContext"}},
 	},
 

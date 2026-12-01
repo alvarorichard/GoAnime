@@ -28,19 +28,19 @@ import (
 func seasonDisplayName(sn string) string {
 	if n, err := strconv.Atoi(sn); err == nil {
 		if n == 0 {
-			return "Specials"
+			return tui.UIText("Specials", "Especiais")
 		}
-		return fmt.Sprintf("Season %d", n)
+		return fmt.Sprintf(tui.UIText("Season %d", "Temporada %d"), n)
 	}
-	return "Season " + sn
+	return tui.UIText("Season ", "Temporada ") + sn
 }
 
 // episodeCountLabel pluralizes the episode count.
 func episodeCountLabel(n int) string {
 	if n == 1 {
-		return "1 episode"
+		return tui.UIText("1 episode", "1 episódio")
 	}
-	return fmt.Sprintf("%d episodes", n)
+	return fmt.Sprintf(tui.UIText("%d episodes", "%d episódios"), n)
 }
 
 // currentSeasonIndex locates media.CurrentSeason in the season keys, falling
@@ -66,7 +66,7 @@ type seasonPickFunc func([]tui.PickItem, tui.PickOptions) (int, error)
 func selectSeasonWith(pick seasonPickFunc, media *models.Anime, seasonNums []string, items func() []tui.PickItem) (string, error) {
 	if len(seasonNums) == 1 {
 		only := seasonNums[0]
-		util.Infof("Only one season available — %s selected automatically.", seasonDisplayName(only))
+		util.Infof(tui.UIText("Only one season available — %s selected automatically.", "Só há uma temporada disponível. %s foi selecionada automaticamente."), seasonDisplayName(only))
 		return only, nil
 	}
 
@@ -82,13 +82,13 @@ func selectSeasonWith(pick seasonPickFunc, media *models.Anime, seasonNums []str
 		name = tui.SingleLine(media.Name)
 	}
 	if name == "" {
-		name = "Title"
+		name = tui.UIText("Title", "Título")
 	}
 	idx, err := pick(items(), tui.PickOptions{
 		Breadcrumb:   fmt.Sprintf("Search > %s > Seasons", name),
-		WindowTitle:  "GoAnime - Seasons",
-		ItemSingular: "season",
-		ItemPlural:   "seasons",
+		WindowTitle:  tui.UIText("GoAnime - Seasons", "GoAnime - Temporadas"),
+		ItemSingular: tui.UIText("season", "temporada"),
+		ItemPlural:   tui.UIText("seasons", "temporadas"),
 		InitialIndex: currentSeasonIndex(media, seasonNums),
 	})
 	if err != nil {

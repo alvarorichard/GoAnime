@@ -101,7 +101,7 @@ func (p *sourcesPanel) toggle() {
 	}
 	row := p.rows[p.cursor]
 	if row.Locked {
-		p.status, p.statusBad = row.Name+uiText(" is ", " está ")+row.Note+uiText("; unset it to change it here.", ". Remova a configuração para mudar aqui."), true
+		p.status, p.statusBad = row.Name+uiText(" is ", " está ")+SourceReasonText(row.Note)+uiText("; unset it to change it here.", ". Remova a configuração para mudar aqui."), true
 		return
 	}
 	if p.set == nil {
@@ -195,7 +195,7 @@ func (p *sourcesPanel) row(i int, r SourceRow, nameWidth, width int) string {
 	}
 	name := singleLine(r.Name)
 	left := pointer + box + " " + name + strings.Repeat(" ", nameWidth-lipgloss.Width(name))
-	note := singleLine(r.Note)
+	note := singleLine(SourceReasonText(r.Note))
 	if room := width - lipgloss.Width(left) - 3; note != "" && room > 0 {
 		note = ansi.Truncate(note, room, "…")
 	} else {

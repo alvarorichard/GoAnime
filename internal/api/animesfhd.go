@@ -20,7 +20,7 @@ func GetAnimesFHDEpisodes(ctx context.Context, anime *models.Anime) ([]models.Ep
 	pick := func(labels []string) (int, error) {
 		return tui.PickLabels(labels, tui.PickOptions{
 			Breadcrumb: "AnimesFHD > Temporada e áudio", WindowTitle: "GoAnime - AnimesFHD",
-			ItemSingular: "version", ItemPlural: "versions",
+			ItemSingular: tui.UIText("version", "versão"), ItemPlural: tui.UIText("versions", "versões"),
 		})
 	}
 	return getAnimesFHDEpisodes(ctx, anime, animesfhd.NewAnimesFHDClient(), pick, wantAudio)

@@ -76,6 +76,10 @@ var PendingHomeResult *tui.SearchHomeResult
 // sync.Once makes the two paths mutually exclusive, so an action that already
 // ran inside the spinner is never repeated.
 func defaultRunSpinner(title string, action func()) {
+	if !tui.CanShowSpinner() {
+		action()
+		return
+	}
 	var once sync.Once
 	wrapped := func() { once.Do(action) }
 
@@ -105,16 +109,16 @@ func defaultPromptForName(_ string) (string, error) {
 	}
 	var newName string
 	prompt := huh.NewInput().
-		Title("Search Again").
-		Description("Enter a new anime name to search for:").
+		Title(tui.UIText("Search Again", "Buscar novamente")).
+		Description(tui.UIText("Enter a new anime name to search for:", "Digite outro nome para buscar")).
 		Value(&newName).
 		Validate(func(v string) error {
 			if len(strings.TrimSpace(v)) < 2 {
-				return fmt.Errorf("anime name must be at least 2 characters")
+				return errors.New(tui.UIText("anime name must be at least 2 characters", "o nome precisa ter pelo menos 2 caracteres"))
 			}
 			return nil
 		})
-	if err := tui.RunClean(prompt.WithTheme(tui.FormTheme()).Run); err != nil {
+	if err := tui.RunClean(tui.SingleFieldForm(prompt).Run); err != nil {
 		return "", fmt.Errorf("search cancelled by user: %w", api.ErrSearchAborted)
 	}
 	name := strings.TrimSpace(newName)
@@ -264,10 +268,10 @@ func SearchAnimeWithRetryIn(name, scope string) (*models.Anime, error) {
 			if !errors.Is(err, errTryUnavailable) {
 				return nil, err
 			}
-			util.Infof("Going back to new search...")
+			util.Info(tui.UIText("Going back to new search...", "Voltando à busca…"))
 		}
 
-		util.Infof("Please enter a new search term.")
+		util.Info(tui.UIText("Please enter a new search term.", "Digite outro termo de busca."))
 
 		nextName, promptErr := promptForNameFn(currentName)
 		if promptErr != nil {
@@ -318,13 +322,13 @@ func reportSearchFailure(query string, failure *providers.SearchFailure) {
 	// "nobody has this title, and one host is throttling you". Those call for
 	// different reactions from the user, so they get different sentences.
 	if failure.AllFailed() {
-		util.Errorf("No results for %q — every source failed:", query)
+		util.Errorf(tui.UIText("No results for %q — every source failed:", "Nenhum resultado para %q. Todas as fontes falharam:"), query)
 	} else {
-		util.Errorf("No results for %q — %d source(s) had no match and %d could not be reached:",
+		util.Errorf(tui.UIText("No results for %q — %d source(s) had no match and %d could not be reached:", "Nenhum resultado para %q. Fontes sem resultados: %d. Fontes inacessíveis: %d."),
 			query, failure.Answered(), len(failure.Sources))
 	}
 	for _, src := range failure.Sources {
-		util.Errorf("  %s %s", src.Kind, src.Reason)
+		util.Errorf("  %s %s", src.Kind, tui.SourceReasonText(src.Reason))
 	}
 	if failure.RateLimited() {
 		// Says what to DO, and says it in a way that does not invite the retry.
@@ -335,10 +339,10 @@ func reportSearchFailure(query string, failure *providers.SearchFailure) {
 		// Measured 2026-09-25, /pesquisar stayed refused through three, six and
 		// ten minutes of TOTAL silence — and the user searching every ten
 		// seconds in between is what kept resetting that clock.
-		util.Infof("A source is refusing this network. Every new search restarts its block, so waiting is the fix — about 15 minutes, or switch network/VPN to get it back now.")
+		util.Info(tui.UIText("A source is refusing this network. Every new search restarts its block, so waiting is the fix — about 15 minutes, or switch network/VPN to get it back now.", "Uma fonte bloqueou esta rede e cada busca reinicia o bloqueio. Aguarde cerca de 15 minutos ou troque de rede ou VPN."))
 	}
 	if !failure.AllFailed() {
-		util.Infof("The sources that did answer simply do not have %q. Try another spelling, or a different title.", query)
+		util.Infof(tui.UIText("The sources that did answer simply do not have %q. Try another spelling, or a different title.", "As fontes que responderam não encontraram %q. Tente outra grafia ou outro título."), query)
 	}
 	util.Debugf("search failure detail: %s", failure.Detail())
 }
@@ -347,7 +351,7 @@ func reportSearchFailure(query string, failure *providers.SearchFailure) {
 // source provider. Spinner runs around the enrichment via runSpinnerFn.
 func FetchAnimeDetails(anime *models.Anime) {
 	detailsStart := time.Now()
-	runSpinnerFn("Fetching anime details...", func() {
+	runSpinnerFn(tui.UIText("Fetching anime details...", "Carregando detalhes do anime…"), func() {
 		fetchAnimeDetailsCore(anime)
 	})
 	util.Debugf("[PERF] FetchAnimeDetails completed in %v", time.Since(detailsStart))
@@ -413,7 +417,7 @@ func GetAnimeEpisodes(anime *models.Anime) ([]models.Episode, error) {
 	if anime.HasInteractiveEpisodeFlow() {
 		episodes, fetchErr = getAnimeEpisodesEnhancedFn(anime)
 	} else {
-		runSpinnerFn("Loading episodes...", func() {
+		runSpinnerFn(tui.UIText("Loading episodes...", "Carregando episódios…"), func() {
 			episodes, fetchErr = getAnimeEpisodesEnhancedFn(anime)
 		})
 	}
@@ -436,7 +440,7 @@ func GetAnimeEpisodesLegacy(url string) ([]models.Episode, error) {
 	var episodes []models.Episode
 	var fetchErr error
 
-	runSpinnerFn("Loading episodes...", func() {
+	runSpinnerFn(tui.UIText("Loading episodes...", "Carregando episódios…"), func() {
 		episodes, fetchErr = getAnimeEpisodesLegacyFn(url)
 	})
 

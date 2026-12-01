@@ -186,7 +186,7 @@ func (m *searchHomeModel) listRows() []homeRow {
 		rows = append(rows, homeRow{kind: homeRowNewList})
 	}
 	for i := range h.all {
-		if homeListsHasAllTerms(foldForMatch(singleLine(h.all[i].Name)), terms) {
+		if homeListsHasAllTerms(foldForMatch(singleLine(homeListName(h.all[i]))), terms) {
 			rows = append(rows, homeRow{kind: homeRowList, index: i})
 		}
 	}
@@ -199,7 +199,7 @@ func (m *searchHomeModel) listRows() []homeRow {
 // to the width of the screen (a name of 40 wide characters is 80 cells).
 func (m *searchHomeModel) tabLabel(width int) string {
 	if m.listsLevelTwo() {
-		return ansi.Truncate(singleLine(m.lists.open.Name), max(width-12, 12), "…")
+		return ansi.Truncate(singleLine(homeListName(m.lists.open)), max(width-12, 12), "…")
 	}
 	return uiText("FAVORITES", "FAVORITOS")
 }
@@ -210,7 +210,7 @@ func (m *searchHomeModel) tabCount(shown, total int) string {
 	if shown == total {
 		return m.theme.Muted.Render(fmt.Sprintf("  %d", total))
 	}
-	return m.theme.Muted.Render(fmt.Sprintf("  %d of %d", shown, total))
+	return m.theme.Muted.Render(fmt.Sprintf(uiText("  %d of %d", "  %d de %d"), shown, total))
 }
 
 // tabEmptyText is what an empty tab says.
@@ -251,7 +251,7 @@ func (m *searchHomeModel) listItem(row homeRow, width int) homeRowItem {
 		return homeRowItem{title: uiText(homeListCreateTitle, "+ Criar lista")}
 	}
 	l := m.lists.all[row.index]
-	item := homeRowItem{title: singleLine(l.Name), note: homeListTitleCount(l.Count)}
+	item := homeRowItem{title: singleLine(homeListName(l)), note: homeListTitleCount(l.Count)}
 	if l.Auto {
 		item.title = drawGlyph("★", "*") + " " + item.title
 		if width >= homeListNoteWidth {
@@ -268,7 +268,7 @@ func (m *searchHomeModel) listItem(row homeRow, width int) homeRowItem {
 // listsTabView is the first level: the lists in a window that follows the
 // cursor, the name entry above them while it is open, and the details of the
 // highlighted list beside them (below them in plain mode).
-func (m *searchHomeModel) listsTabView(width, height int) string {
+func (m *searchHomeModel) listsTabView(width, height int) (body string, focusLine int) {
 	top := m.listsTop(width)
 	extra := 0
 	if top != "" {
@@ -276,7 +276,7 @@ func (m *searchHomeModel) listsTabView(width, height int) string {
 	}
 	head := m.sectionHeader(uiText("YOUR LISTS", "SUAS LISTAS"), "") + m.listsCount()
 	if len(m.rows) == 0 {
-		return homeListsJoin(top, head, m.theme.Muted.Render("  "+m.noListsText()))
+		return homeListsJoin(top, head, m.theme.Muted.Render("  "+m.noListsText())), -1
 	}
 	teach := ""
 	if m.teachesLists() {
@@ -303,14 +303,19 @@ func (m *searchHomeModel) listsTabView(width, height int) string {
 	for _, row := range m.rows[win.start:win.end] {
 		items = append(items, m.listItem(row, listWidth))
 	}
-	body := m.windowLines(head, items, win, listWidth)
+	body, focusLine = m.windowLines(head, items, win, listWidth)
+	if m.lists.entry != homeEntryNone {
+		focusLine = 0
+	} else if focusLine >= 0 && top != "" {
+		focusLine += lipgloss.Height(top)
+	}
 	if side != "" {
 		body = lipgloss.JoinHorizontal(lipgloss.Top, lipgloss.NewStyle().Width(listWidth).Render(body), side)
 	}
 	if below != "" {
 		body += "\n\n" + below
 	}
-	return homeListsJoin(top, body, teach)
+	return homeListsJoin(top, body, teach), focusLine
 }
 
 // homeListTeaching tells a user with no lists of their own what to do next.
@@ -438,14 +443,14 @@ func homeListPanelContent(l *HomeList, shown int) *panelContent {
 		lines = append(lines, singleLine(title))
 	}
 	if more := max(l.Count, len(l.Titles)) - len(lines); more > 0 && len(lines) > 0 {
-		lines = append(lines, fmt.Sprintf("+%d more", more))
+		lines = append(lines, fmt.Sprintf(uiText("+%d more", "+%d a mais"), more))
 	}
 	if l.Count == 0 && len(l.Titles) == 0 {
 		lines = []string{uiText("Nothing in it yet.", "A lista está vazia.")}
 	}
 	return &panelContent{
 		label:  uiText("List", "Lista"),
-		title:  singleLine(l.Name),
+		title:  singleLine(homeListName(*l)),
 		fields: []detailField{{label: uiText("Titles", "Títulos"), value: fmt.Sprint(l.Count)}, {label: uiText("Created", "Criação"), value: created}},
 		lines:  lines,
 		tip:    uiText(homeListPanelTip, "Enter abre a lista"),
@@ -632,7 +637,7 @@ func (m *searchHomeModel) listKey(key string) {
 	case key == "r":
 		m.openEntry(homeEntryRename, l)
 	case key == "x" && l.Auto:
-		m.notice = uiText("The ", "A lista ") + singleLine(l.Name) + uiText(" list cannot be deleted.", " não pode ser excluída.")
+		m.notice = uiText("The ", "A lista ") + singleLine(homeListName(l)) + uiText(" list cannot be deleted.", " não pode ser excluída.")
 	case key == "x":
 		m.lists.doomed = l
 		m.clearing = clearDeleteList
@@ -645,7 +650,7 @@ func (m *searchHomeModel) cannotRename(l *HomeList) string {
 	if err := m.lists.api.Rename(l.ID, l.Name); err != nil {
 		return friendly(err)
 	}
-	return uiText("The ", "A lista ") + singleLine(l.Name) + uiText(" list cannot be renamed.", " não pode ser renomeada.")
+	return uiText("The ", "A lista ") + singleLine(homeListName(*l)) + uiText(" list cannot be renamed.", " não pode ser renomeada.")
 }
 
 // highlightedList is the list the highlight is on, when it is on one.
@@ -833,9 +838,9 @@ func (m *searchHomeModel) listsConfirmed(target clearTarget) {
 func (m *searchHomeModel) listsQuestion() string {
 	h := m.lists
 	if m.clearing == clearListWorks {
-		return fmt.Sprintf(uiText("Clear all %s from %s? y to clear, n to keep.", "Remover %s de %s? y para limpar, n para manter."), countOf(len(h.works), uiText("title", "título"), uiText("titles", "títulos")), homeListQuoted(h.open.Name))
+		return fmt.Sprintf(uiText("Clear all %s from %s? y to clear, n to keep.", "Remover %s de %s? y para limpar, n para manter."), countOf(len(h.works), uiText("title", "título"), uiText("titles", "títulos")), homeListQuoted(homeListName(h.open)))
 	}
-	name := homeListQuoted(h.doomed.Name)
+	name := homeListQuoted(homeListName(h.doomed))
 	switch n := h.doomed.Count; {
 	case n <= 0:
 		return fmt.Sprintf(uiText("Delete the empty list %s? y to delete, n to keep.", "Excluir a lista vazia %s? y para excluir, n para manter."), name)
@@ -913,4 +918,11 @@ func (m *searchHomeModel) listsHelpRows() []HelpRow {
 		{Key: "r", Desc: uiText("FAVORITES: rename a list", "FAVORITOS: renomear lista")},
 		{Key: "x", Desc: uiText("FAVORITES: delete a list or remove a title (u puts it back)", "FAVORITOS: excluir lista ou remover título (u desfaz)")},
 	}
+}
+
+func homeListName(list HomeList) string {
+	if list.ID == FavoritesListID {
+		return uiText(list.Name, "Favoritos")
+	}
+	return list.Name
 }

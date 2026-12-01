@@ -86,3 +86,72 @@ func TestLanguageMenuReportsSaveFailure(t *testing.T) {
 	assert.Equal(t, languagePortuguese, currentLanguage())
 	assert.Contains(t, m.notice, "Não foi possível salvar")
 }
+
+func TestPortugueseResultsKeepTitlesAndSourcesIntact(t *testing.T) {
+	t.Setenv("GOANIME_LANG", "pt-BR")
+	regPin(t, false)
+	m, favs := (regResScene{query: "Frieren"}).build(t, regSize{140, 40})
+	assert.Equal(t, "GoAnime - Resultados", m.View().WindowTitle)
+	assert.Contains(t, regRenderRes(m), "RESULTADOS")
+	assert.Contains(t, regRenderRes(m), "6 versões")
+	assert.Contains(t, regRenderRes(m), "Frieren")
+	assert.Contains(t, regRenderRes(m), "Inglês")
+	assert.Contains(t, regRenderRes(m), "Filme")
+	assert.Equal(t, "Digite para filtrar os resultados", m.results.FilterInput.Placeholder)
+	assert.Contains(t, m.results.Items()[0].FilterValue(), "Inglês")
+	assert.Contains(t, m.results.Items()[1].FilterValue(), "Filme")
+
+	regPress(m, "f1")
+	assert.Contains(t, regRenderRes(m), "NESTA TELA · RESULTADOS")
+	assert.Contains(t, regRenderRes(m), "escolher versão")
+	regPress(m, "esc", "right", "ctrl+f")
+	require.Len(t, favs.toggles, 1)
+	assert.Equal(t, "frieren", favs.toggles[0].Key)
+	assert.Equal(t, "Anime", favs.toggles[0].Media)
+	require.True(t, regPress(m, "enter"))
+	assert.Equal(t, "HiAnime", m.selected.Source)
+}
+
+func TestPortugueseResultListPickerPreservesCustomNames(t *testing.T) {
+	t.Setenv("GOANIME_LANG", "pt-BR")
+	regPin(t, true)
+	m := pkOpen(t, pkNewLists())
+	view := func() string { return pkScreen(m) }
+	assert.Contains(t, view(), "Adicionar")
+	assert.Contains(t, view(), "Criar lista")
+	assert.Contains(t, view(), "Favoritos")
+	assert.Contains(t, view(), "Weekend")
+	regPress(m, "enter")
+	assert.Contains(t, view(), "Nome da lista")
+	assert.Contains(t, view(), "Maratona de fim de semana")
+}
+
+func TestPortuguesePickerFilterAndSubtitleScreen(t *testing.T) {
+	t.Setenv("GOANIME_LANG", "pt-BR")
+	regPin(t, true)
+	m := newPickerModel([]PickItem{{Label: "Akira"}, {Label: "Paprika"}}, PickOptions{Breadcrumb: "Playback > Next"})
+	m.entries.SetFilterText("zzzz")
+	view := ansi.Strip(m.View().Content)
+	assert.Contains(t, view, "Nenhum resultado")
+	assert.Contains(t, view, "2 ocultos pelo filtro")
+	assert.Contains(t, view, "A SEGUIR")
+	m.entries.SetFilterText("Akira")
+	assert.Contains(t, ansi.Strip(m.View().Content), "Akira")
+	require.Len(t, m.entries.VisibleItems(), 1)
+	assert.Equal(t, 0, m.entries.SelectedItem().(pickEntry).index)
+
+	sub := newSubtitlesModel(subtitleTestOptions())
+	_, _ = sub.Update(tea.WindowSizeMsg{Width: 100, Height: 32})
+	view = ansi.Strip(sub.View().Content)
+	for _, text := range []string{"LEGENDAS", "Inglês", "Português (Brasil)", "Sem legendas", "Usar esta opção durante a sessão", "Namakura Gatana"} {
+		assert.Contains(t, view, text)
+	}
+}
+
+func TestPortugueseSourceReasonsTransferAndForms(t *testing.T) {
+	t.Setenv("GOANIME_LANG", "pt-BR")
+	assert.Equal(t, "temporariamente indisponível (HTTP 503)", SourceReasonText("is temporarily unavailable (HTTP 503)"))
+	assert.Equal(t, "desativada por padrão; requer cfsolve para verificar o acesso pelo Cloudflare (docs/CFSOLVE.md)", SourceReasonText("off by default; needs cfsolve to pass Cloudflare (docs/CFSOLVE.md)"))
+	assert.Contains(t, ansi.Strip(RenderTransfer(&Transfer{State: TransferDone}, 80)), "Concluído")
+	assert.Equal(t, "confirmar", FormKeyMap().Confirm.Submit.Help().Desc)
+}

@@ -253,7 +253,7 @@ type homeRowItem struct {
 	status PickStatus
 	title  string
 	note   string // at the right: "Ep 5 · 06:12" or "5 results"
-	key    string // at the far right: uiText("yesterday", "ontem")
+	key    string // relative date at the far right
 }
 
 // relativeDay words how long ago t was: yesterday, N days ago, last week.
@@ -265,11 +265,11 @@ func relativeDay(t, now time.Time) string {
 	case days == 1:
 		return uiText("yesterday", "ontem")
 	case days <= 6:
-		return fmt.Sprintf("%d days ago", days)
+		return fmt.Sprintf(uiText("%d days ago", "há %d dias"), days)
 	case days <= 13:
 		return uiText("last week", "semana passada")
 	case days <= 59:
-		return fmt.Sprintf("%d weeks ago", days/7)
+		return fmt.Sprintf(uiText("%d weeks ago", "há %d semanas"), days/7)
 	default:
 		return t.Format("2006-01-02")
 	}
@@ -493,7 +493,7 @@ func (m *searchHomeModel) matchingFavorites() []int {
 	out := make([]int, 0, len(works))
 	for i, f := range works {
 		hay := foldForMatch(strings.Join([]string{
-			singleLine(f.Title), singleLine(f.Year), singleLine(f.Media), displaySource(f.Source),
+			singleLine(f.Title), singleLine(f.Year), resultMediaLabel(singleLine(f.Media)), displaySource(f.Source),
 		}, " "))
 		if homeListsHasAllTerms(hay, terms) {
 			out = append(out, i)
@@ -1313,17 +1313,39 @@ func (m *searchHomeModel) helpView(width, height int) string {
 // homeView lays out the box, tabs and lists, with the panel beside the
 // continue list on a wide terminal (as text below it in plain mode).
 func (m *searchHomeModel) homeView(width, height int) string {
-	sections := []string{m.searchBox(width)}
-	if drop := m.suggestionsView(width); drop != "" {
-		sections = append(sections, drop)
+	var lines []string
+	focusLine := 0
+	add := func(section string, selectedLine int) {
+		if selectedLine >= 0 {
+			focusLine = len(lines) + selectedLine
+		}
+		lines = append(lines, strings.Split(section, "\n")...)
 	}
-	sections = append(sections, m.scopeTabs())
-	if question := m.questionView(width); question != "" {
-		sections = append(sections, question)
+	add(m.searchBox(width), 1)
+	if drop := m.suggestionsView(width); drop != "" {
+		add(drop, m.sugCursor)
+	}
+	add(m.scopeTabs(), -1)
+	noticeStart := len(lines)
+	question := m.questionView(width)
+	var notice []string
+	if question != "" {
+		add(question, 0)
+		notice = lines[noticeStart:]
 	}
 	if m.onFavorites() {
-		sections = append(sections, "", m.favoritesTabView(width, height))
-		return strings.Join(sections, "\n")
+		tab, line := m.favoritesTabView(width, height)
+		add("", -1)
+		add(tab, line)
+		return strings.Join(visibleHomeLines(lines, focusLine, height, noticeStart, notice), "\n")
+	}
+
+	addRows := func(body string, kind homeRowKind) {
+		line := m.sectionCursor(kind)
+		if line >= 0 {
+			line += 2 // a blank line and the heading
+		}
+		add("\n"+body, line)
 	}
 	lists, panel := m.listsView(width, height)
 	if lists != "" {
@@ -1337,13 +1359,30 @@ func (m *searchHomeModel) homeView(width, height int) string {
 				lists = lipgloss.JoinHorizontal(lipgloss.Top, column, panel)
 			}
 		}
-		sections = append(sections, "", lists)
+		addRows(lists, homeRowContinue)
 	}
-	sections = append(sections, "", m.sectionHeader(scopeLabel("FAVORITES"), ""), m.favoritesView(width))
+	addRows(m.sectionHeader(scopeLabel("FAVORITES"), "")+"\n"+m.favoritesView(width), homeRowFavorite)
 	if recent := m.recentView(width); recent != "" {
-		sections = append(sections, "", m.sectionHeader(uiText("RECENT", "RECENTES"), "最近"), recent)
+		addRows(m.sectionHeader(uiText("RECENT", "RECENTES"), "最近")+"\n"+recent, homeRowRecent)
 	}
-	return strings.Join(sections, "\n")
+	return strings.Join(visibleHomeLines(lines, focusLine, height, noticeStart, notice), "\n")
+}
+
+// Scroll only when the focused line would otherwise sit below the viewport.
+func visibleHomeLines(lines []string, focusLine, height, noticeStart int, notice []string) []string {
+	height = max(height, 1)
+	start := max(0, focusLine-height+1)
+	if len(notice) != 0 && start > noticeStart {
+		if height == 1 {
+			return notice[:1]
+		}
+		// Keep a notice above the list when scrolling displaced it.
+		banner := notice[:min(len(notice), height-1)]
+		visible := append([]string(nil), banner...)
+		start = focusLine - (height - len(banner)) + 1
+		return append(visible, lines[start:focusLine+1]...)
+	}
+	return lines[start:min(start+height, len(lines))]
 }
 
 // suggestionsView draws the autocomplete rows under the box: the title and,
@@ -1361,12 +1400,9 @@ func (m *searchHomeModel) suggestionsView(width int) string {
 
 // searchBox draws the bordered query box.
 func (m *searchHomeModel) searchBox(width int) string {
-	content := m.input.View()
-	border := lipgloss.NormalBorder()
-	style := lipgloss.NewStyle().Border(border, true).Width(max(width-2, 8))
-	style = style.BorderForeground(m.theme.Primary.GetForeground())
-	box := style.Render(content)
-	if m.focusInput && !m.onFavorites() {
+	focused := m.input.Focused() && m.sugCursor < 0 && m.clearing == clearNothing
+	box := renderQueryBox(&m.theme, m.input.View(), width, focused)
+	if focused && !m.onFavorites() {
 		box += queryHintLine(&m.theme, m.input.Value(), width)
 	}
 	return box
@@ -1554,6 +1590,9 @@ func renderHomeRow(theme *Theme, selected bool, item homeRowItem, width int) str
 // sectionCursor maps the flat cursor to a section index, or -1 when the
 // highlight is in the other section.
 func (m *searchHomeModel) sectionCursor(kind homeRowKind) int {
+	if m.focusInput || m.clearing != clearNothing {
+		return -1
+	}
 	ord := 0
 	for i := range m.rows {
 		if m.rows[i].kind != kind {
@@ -1610,7 +1649,7 @@ func (m *searchHomeModel) continuePanel(e *HomeContinueEntry) *panelContent {
 // favoritesTabView is the FAVORITES tab: every favorite the box matches, in a
 // window that follows the cursor, with how many are above and below it. With
 // Options.Lists it is the works of one list, or the lists themselves.
-func (m *searchHomeModel) favoritesTabView(width, height int) string {
+func (m *searchHomeModel) favoritesTabView(width, height int) (body string, focusLine int) {
 	if m.listsLevelOne() {
 		return m.listsTabView(width, height)
 	}
@@ -1619,9 +1658,9 @@ func (m *searchHomeModel) favoritesTabView(width, height int) string {
 	head := m.sectionHeader(m.tabLabel(width), "")
 	switch {
 	case total == 0:
-		return head + "\n" + m.theme.Muted.Render("  "+m.tabEmptyText())
+		return head + "\n" + m.theme.Muted.Render("  "+m.tabEmptyText()), -1
 	case len(m.rows) == 0:
-		return head + "\n" + m.theme.Muted.Render("  "+m.tabNoMatchText())
+		return head + "\n" + m.theme.Muted.Render("  "+m.tabNoMatchText()), -1
 	}
 	head += m.tabCount(len(m.rows), total)
 
@@ -1634,7 +1673,7 @@ func (m *searchHomeModel) favoritesTabView(width, height int) string {
 		if y := singleLine(f.Year); y != "" {
 			note = append(note, y)
 		}
-		if media := singleLine(f.Media); media != "" {
+		if media := resultMediaLabel(singleLine(f.Media)); media != "" {
 			note = append(note, media)
 		}
 		items = append(items, homeRowItem{title: singleLine(f.Title), note: strings.Join(note, " · "), key: displaySource(f.Source)})
@@ -1682,20 +1721,24 @@ func windowAround(total, cursor, capacity int, arrows bool) rowWindow {
 
 // windowLines draws a heading, the rows of win and the lines that say how many
 // rows are above and below it.
-func (m *searchHomeModel) windowLines(head string, items []homeRowItem, win rowWindow, width int) string {
+func (m *searchHomeModel) windowLines(head string, items []homeRowItem, win rowWindow, width int) (body string, focusLine int) {
 	cursor := -1
-	if !m.focusInput {
+	if !m.focusInput && m.clearing == clearNothing && (m.lists == nil || m.lists.entry == homeEntryNone) {
 		cursor = m.cursor - win.start
 	}
 	lines := []string{head}
 	if win.start > 0 && win.arrows {
 		lines = append(lines, m.theme.Muted.Render(fmt.Sprintf(uiText("  ↑ %d more above", "  ↑ %d acima"), win.start)))
 	}
+	focusLine = -1
+	if cursor >= 0 && cursor < len(items) {
+		focusLine = len(lines) + cursor
+	}
 	lines = append(lines, renderHomeRows(&m.theme, items, cursor, width))
 	if win.end < len(m.rows) && win.arrows {
 		lines = append(lines, m.theme.Muted.Render(fmt.Sprintf(uiText("  ↓ %d more below", "  ↓ %d abaixo"), len(m.rows)-win.end)))
 	}
-	return strings.Join(lines, "\n")
+	return strings.Join(lines, "\n"), focusLine
 }
 
 // favoritesView renders the FAVORITES rows: the title and, at the right, its
@@ -1712,7 +1755,7 @@ func (m *searchHomeModel) favoritesView(width int) string {
 		if y := singleLine(f.Year); y != "" {
 			note = append(note, y)
 		}
-		if media := singleLine(f.Media); media != "" {
+		if media := resultMediaLabel(singleLine(f.Media)); media != "" {
 			note = append(note, media)
 		}
 		items = append(items, homeRowItem{title: singleLine(f.Title), note: strings.Join(note, " · "), key: displaySource(f.Source)})

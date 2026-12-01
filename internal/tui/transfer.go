@@ -126,19 +126,19 @@ func RenderTransfer(t *Transfer, width int) string {
 	switch t.State {
 	case TransferDone:
 		if status == "" {
-			status = "Done"
+			status = uiText("Done", "Concluído")
 		}
 		lines = append(lines, "", " "+theme.Primary.Render(drawGlyph("✓", "x")+" "+status))
 	case TransferFailed:
 		if status == "" {
-			status = "Failed"
+			status = uiText("Failed", "Falhou")
 		}
 		lines = append(lines, "", " "+theme.Notice.Render("!")+" "+theme.Text.Render(status))
 	default:
 		if status != "" {
 			lines = append(lines, "", " "+theme.Soft.Render(status))
 		}
-		lines = append(lines, "", " "+theme.Keycap.Render("ctrl+c")+theme.Footer.Render(" cancel"))
+		lines = append(lines, "", " "+theme.Keycap.Render("ctrl+c")+theme.Footer.Render(uiText(" cancel", " cancelar")))
 	}
 
 	// A last empty line: Bubble Tea leaves the cursor at the start of the
@@ -180,16 +180,16 @@ func renderTaskRows(theme *Theme, tasks []TransferTask) []string {
 
 	var rows []string
 	if len(done) > shownDoneTasks {
-		rows = append(rows, theme.Muted.Render(fmt.Sprintf(" %s %d more done", drawGlyph("✓", "x"), len(done)-shownDoneTasks)))
+		rows = append(rows, theme.Muted.Render(fmt.Sprintf(uiText(" %s %d more done", " %s mais %d concluídos"), drawGlyph("✓", "x"), len(done)-shownDoneTasks)))
 		done = done[len(done)-shownDoneTasks:]
 	}
 	fill, _ := meterRunes()
 	for _, task := range done {
-		rows = append(rows, theme.Muted.Render(" "+drawGlyph("✓", "x")+" "+label(task)+strings.Repeat(string(fill), taskBarWidth)+"   done"))
+		rows = append(rows, theme.Muted.Render(" "+drawGlyph("✓", "x")+" "+label(task)+strings.Repeat(string(fill), taskBarWidth)+uiText("   done", "   concluído")))
 	}
 	for _, task := range failed {
 		rows = append(rows, theme.Primary.Render(" ! ")+theme.Text.Render(label(task))+
-			strings.Repeat(" ", taskBarWidth+3)+theme.Primary.UnsetBold().Render("failed"))
+			strings.Repeat(" ", taskBarWidth+3)+theme.Primary.UnsetBold().Render(uiText("failed", "falhou")))
 	}
 	for _, task := range active {
 		rows = append(rows, theme.Primary.UnsetBold().Render(" "+drawGlyph("◐", "~")+" ")+theme.Text.Render(label(task))+
@@ -198,10 +198,10 @@ func renderTaskRows(theme *Theme, tasks []TransferTask) []string {
 	}
 	for i, task := range waiting {
 		if i == shownWaitingTasks && len(waiting) > shownWaitingTasks+1 {
-			rows = append(rows, theme.Muted.Render(fmt.Sprintf("   %d more waiting", len(waiting)-shownWaitingTasks)))
+			rows = append(rows, theme.Muted.Render(fmt.Sprintf(uiText("   %d more waiting", "   mais %d na fila"), len(waiting)-shownWaitingTasks)))
 			break
 		}
-		rows = append(rows, theme.Muted.Render("   "+label(task)+strings.Repeat(" ", taskBarWidth+3)+"waiting"))
+		rows = append(rows, theme.Muted.Render("   "+label(task)+strings.Repeat(" ", taskBarWidth+3)+uiText("waiting", "na fila")))
 	}
 	return rows
 }
@@ -251,7 +251,7 @@ func ByteStats(received, total int64, rate float64) string {
 	var amount string
 	switch {
 	case total > 0:
-		amount = FormatBytes(received) + " of " + FormatBytes(total)
+		amount = FormatBytes(received) + uiText(" of ", " de ") + FormatBytes(total)
 	case received > 0:
 		amount = FormatBytes(received)
 	default:
@@ -266,13 +266,13 @@ func FrameStats(done, total int64, rate float64) string {
 	var amount string
 	switch {
 	case total > 0:
-		amount = FormatCount(done) + " of " + FormatCount(total) + " frames"
+		amount = FormatCount(done) + uiText(" of ", " de ") + FormatCount(total) + uiText(" frames", " quadros")
 	case done > 0:
-		amount = FormatCount(done) + " frames"
+		amount = FormatCount(done) + uiText(" frames", " quadros")
 	default:
 		return ""
 	}
-	return withRate(amount, done, total, rate, fmt.Sprintf("%.0f frames/s", rate))
+	return withRate(amount, done, total, rate, fmt.Sprintf(uiText("%.0f frames/s", "%.0f quadros/s"), rate))
 }
 
 // withRate adds the speed and the time left to amount, once there is a rate.
@@ -283,11 +283,11 @@ func withRate(amount string, done, total int64, rate float64, speed string) stri
 	// Avoid displaying a nonsensical multi-year ETA when the byte/frame rate
 	// is positive only due to smoothing but rounds to zero in the UI.
 	if rate < 1 && total > done {
-		return amount + " · stalled"
+		return amount + uiText(" · stalled", " · parado")
 	}
 	parts := []string{amount, speed}
 	if total > done {
-		parts = append(parts, FormatClock(float64(total-done)/rate)+" left")
+		parts = append(parts, FormatClock(float64(total-done)/rate)+uiText(" left", " restantes"))
 	}
 	return strings.Join(parts, " · ")
 }
@@ -295,9 +295,9 @@ func withRate(amount string, done, total int64, rate float64, speed string) stri
 // DoneStats sums up a finished transfer: "664.0 MB in 01:19".
 func DoneStats(total int64, elapsed time.Duration) string {
 	if total <= 0 {
-		return "in " + FormatClock(elapsed.Seconds())
+		return uiText("in ", "em ") + FormatClock(elapsed.Seconds())
 	}
-	return FormatBytes(total) + " in " + FormatClock(elapsed.Seconds())
+	return FormatBytes(total) + uiText(" in ", " em ") + FormatClock(elapsed.Seconds())
 }
 
 // FormatBytes renders a size in binary units: "900 B", "512.0 KB", "3.1 GB".

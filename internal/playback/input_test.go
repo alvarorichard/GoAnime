@@ -105,3 +105,18 @@ func TestGetUserInput_MenuKeys(t *testing.T) {
 	GetUserInput(true)
 	assert.Equal(t, []string{"r", "c", "esc", "q"}, gotKeys)
 }
+
+func TestPortuguesePlaybackMenuKeepsActionCodes(t *testing.T) {
+	t.Setenv("GOANIME_LANG", "pt-BR")
+	swapFindMenu(t, func(items []menuItem) (int, error) {
+		assert.Equal(t, "Episódio anterior", items[1].Label)
+		assert.Equal(t, "p", items[1].Key)
+		return 1, nil
+	})
+	assert.Equal(t, "p", GetUserInput())
+	swapFindMenu(t, func(items []menuItem) (int, error) {
+		assert.Equal(t, "Rever filme", items[0].Label)
+		return 0, nil
+	})
+	assert.Equal(t, "n", GetUserInput(true))
+}

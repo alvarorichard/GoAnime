@@ -25,9 +25,9 @@ var findMenuFunc = func(items []menuItem) (int, error) {
 	return tui.Pick(pickItems, tui.PickOptions{
 		Breadcrumb:   "Playback > Next",
 		WindowTitle:  "GoAnime - Menu",
-		ItemSingular: "option",
-		ItemPlural:   "options",
-		Action:       "choose",
+		ItemSingular: tui.UIText("option", "opção"),
+		ItemPlural:   tui.UIText("options", "opções"),
+		Action:       tui.UIText("choose", "escolher"),
 	})
 }
 
@@ -40,20 +40,20 @@ func GetUserInput(isMovie ...bool) string {
 	if movie {
 		// Movie: no episode navigation
 		items = []menuItem{
-			{"Replay movie", "n", "r"},
-			{"Change movie", "c", "c"},
-			{"← Back", "back", "esc"},
-			{"Quit", "q", "q"},
+			{tui.UIText("Replay movie", "Rever filme"), "n", "r"},
+			{tui.UIText("Change movie", "Escolher outro filme"), "c", "c"},
+			{tui.UIText("← Back", "← Voltar"), "back", "esc"},
+			{tui.UIText("Quit", "Sair"), "q", "q"},
 		}
 	} else {
 		// TV series / anime: full episode navigation
 		items = []menuItem{
-			{"Next episode", "n", "n"},
-			{"Previous episode", "p", "p"},
-			{"Select episode", "e", "e"},
-			{"Change anime", "c", "c"},
-			{"← Back", "back", "esc"},
-			{"Quit", "q", "q"},
+			{tui.UIText("Next episode", "Próximo episódio"), "n", "n"},
+			{tui.UIText("Previous episode", "Episódio anterior"), "p", "p"},
+			{tui.UIText("Select episode", "Escolher episódio"), "e", "e"},
+			{tui.UIText("Change anime", "Escolher outro anime"), "c", "c"},
+			{tui.UIText("← Back", "← Voltar"), "back", "esc"},
+			{tui.UIText("Quit", "Sair"), "q", "q"},
 		}
 	}
 

@@ -343,7 +343,7 @@ func searchAnimeEnhanced(
 			return nil, fmt.Errorf("failed to search: %w", liveErr)
 		}
 	} else {
-		runWithSpinner("Searching for anime...", func() {
+		runWithSpinner(tui.UIText("Searching for anime...", "Buscando anime…"), func() {
 			if search == nil {
 				searchErr = fmt.Errorf("search dispatch not wired: the providers package must be imported")
 				return

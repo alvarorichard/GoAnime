@@ -162,7 +162,7 @@ func favoritesNotice() string {
 	if aside == "" {
 		return ""
 	}
-	return "Your favorites file was damaged, so the list starts empty. A copy was kept as " + filepath.Base(aside) + "."
+	return tui.UIText("Your favorites file was damaged, so the list starts empty. A copy was kept as ", "O arquivo de favoritos foi danificado. A lista começa vazia e uma cópia foi salva como ") + filepath.Base(aside) + "."
 }
 
 // forgetFavorite takes one work off FAVORITES.
@@ -189,7 +189,14 @@ func adaptSuggestions(items []suggest.Suggestion, err error) ([]tui.HomeSuggesti
 	}
 	rows := make([]tui.HomeSuggestion, 0, len(items))
 	for _, s := range items {
-		rows = append(rows, tui.HomeSuggestion{Title: s.Title, Detail: s.Detail()})
+		detail := s.Detail()
+		switch s.Kind {
+		case suggest.KindMovie:
+			detail = strings.Replace(detail, "Movie", tui.UIText("Movie", "Filme"), 1)
+		case suggest.KindSeries:
+			detail = strings.Replace(detail, "Series", tui.UIText("Series", "Série"), 1)
+		}
+		rows = append(rows, tui.HomeSuggestion{Title: s.Title, Detail: detail})
 	}
 	return rows, nil
 }

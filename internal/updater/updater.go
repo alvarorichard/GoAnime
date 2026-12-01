@@ -360,22 +360,22 @@ func PromptForUpdate(release *GitHubRelease) (bool, error) {
 	form := huh.NewForm(
 		huh.NewGroup(
 			huh.NewNote().
-				Title("Update Available").
-				Description(fmt.Sprintf("A new version of GoAnime is available!\n\n"+
-					"Current version: %s\n"+
-					"Latest version: %s\n\n"+
-					"Release notes:\n%s",
+				Title(tui.UIText("Update Available", "Atualização disponível")).
+				Description(fmt.Sprintf(tui.UIText("A new version of GoAnime is available!\n\nCurrent version: %s\nLatest version: %s\n\nRelease notes:\n%s",
+					"Uma nova versão do GoAnime está disponível!\n\nVersão atual: %s\nVersão disponível: %s\n\nNotas da versão:\n%s"),
 					version.Version,
 					release.TagName,
 					truncateText(release.Body, 300))),
 
 			huh.NewConfirm().
-				Title("Would you like to update now?").
+				Title(tui.UIText("Would you like to update now?", "Deseja atualizar agora?")).
+				Affirmative(tui.UIText("Yes", "Sim")).
+				Negative(tui.UIText("No", "Não")).
 				Value(&shouldUpdate),
 		),
 	)
 
-	if err := runForm(form.WithTheme(tui.FormTheme()).Run); err != nil {
+	if err := runForm(form.WithTheme(tui.FormTheme()).WithKeyMap(tui.FormKeyMap()).Run); err != nil {
 		return false, fmt.Errorf("failed to show update prompt: %w", err)
 	}
 

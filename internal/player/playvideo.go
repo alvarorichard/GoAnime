@@ -660,7 +660,7 @@ func playVideo(
 		}
 		nextLine := ""
 		if !isMovieOrTV {
-			nextLine = fmt.Sprintf("Episode %d", currentEpisodeNum+1)
+			nextLine = fmt.Sprintf(tui.UIText("Episode %d", "Episódio %d"), currentEpisodeNum+1)
 		}
 		util.SetSubtitleContext(titleSnap.AnimeName, source, "", nextLine)
 	}
@@ -997,9 +997,9 @@ func resumeClock(seconds int) string {
 // resumeTitle is the resume question; a movie has no episode number to name.
 func resumeTitle(episodeNum, seconds int, isMovie bool) string {
 	if isMovie {
-		return fmt.Sprintf("Resume movie from %s?", resumeClock(seconds))
+		return fmt.Sprintf(tui.UIText("Resume movie from %s?", "Retomar o filme a partir de %s?"), resumeClock(seconds))
 	}
-	return fmt.Sprintf("Resume episode %d from %s?", episodeNum, resumeClock(seconds))
+	return fmt.Sprintf(tui.UIText("Resume episode %d from %s?", "Retomar o episódio %d a partir de %s?"), episodeNum, resumeClock(seconds))
 }
 
 // InitTrackerAsync initializes the tracker in the background.
@@ -1355,27 +1355,27 @@ func playerMenuOptions(isMovie, audioChoice, subtitleChoice bool) []playerMenuOp
 	var options []playerMenuOption
 	if isMovie {
 		options = []playerMenuOption{
-			{"Replay movie", "next", "r"},
-			{"Change movie", "change", "c"},
+			{tui.UIText("Replay movie", "Rever filme"), "next", "r"},
+			{tui.UIText("Change movie", "Trocar filme"), "change", "c"},
 		}
 	} else {
 		options = []playerMenuOption{
-			{"Next episode", "next", "n"},
-			{"Previous episode", "previous", "p"},
-			{"Select episode", "select", "e"},
-			{"Change anime", "change", "c"},
-			{"Skip intro", "skip", "s"},
+			{tui.UIText("Next episode", "Próximo episódio"), "next", "n"},
+			{tui.UIText("Previous episode", "Episódio anterior"), "previous", "p"},
+			{tui.UIText("Select episode", "Escolher episódio"), "select", "e"},
+			{tui.UIText("Change anime", "Trocar anime"), "change", "c"},
+			{tui.UIText("Skip intro", "Pular abertura"), "skip", "s"},
 		}
 	}
 	if audioChoice {
-		options = append(options, playerMenuOption{"Audio track", "audio", "a"})
+		options = append(options, playerMenuOption{tui.UIText("Audio track", "Faixa de áudio"), "audio", "a"})
 	}
 	if subtitleChoice {
-		options = append(options, playerMenuOption{"Subtitles", "subtitle", "t"})
+		options = append(options, playerMenuOption{tui.UIText("Subtitles", "Legendas"), "subtitle", "t"})
 	}
 	return append(options,
-		playerMenuOption{"← Back", "download_options", "esc"},
-		playerMenuOption{"Exit", "quit", "q"},
+		playerMenuOption{tui.UIText("← Back", "← Voltar"), "download_options", "esc"},
+		playerMenuOption{tui.UIText("Exit", "Sair"), "quit", "q"},
 	)
 }
 
@@ -1415,7 +1415,7 @@ func mpvProgress(socketPath string) func() (position, duration float64, ok bool)
 // along it is, kept current while the menu is open.
 func nowPlayingPanel(socketPath, animeName string, currentEpisodeNum int, isMovie bool) *tui.PickPanel {
 	panel := &tui.PickPanel{
-		Label: "Now playing",
+		Label: tui.UIText("Now playing", "Reproduzindo"),
 		Gloss: "再生中",
 		Title: tui.SingleLine(animeName),
 	}
@@ -1423,7 +1423,7 @@ func nowPlayingPanel(socketPath, animeName string, currentEpisodeNum int, isMovi
 		panel.Title = "mpv"
 	}
 	if !isMovie && currentEpisodeNum > 0 {
-		line := fmt.Sprintf("Episode %d", currentEpisodeNum)
+		line := fmt.Sprintf(tui.UIText("Episode %d", "Episódio %d"), currentEpisodeNum)
 		if tui.ShowJapanese() {
 			line += fmt.Sprintf(" · 第%d話", currentEpisodeNum)
 		}
@@ -1448,10 +1448,10 @@ func showPlayerMenu(socketPath, animeName string, currentEpisodeNum int) (string
 	}
 	idx, err := tui.Pick(items, tui.PickOptions{
 		Breadcrumb:   "Player",
-		WindowTitle:  "GoAnime - Player",
-		ItemSingular: "option",
-		ItemPlural:   "options",
-		Action:       "choose",
+		WindowTitle:  tui.UIText("GoAnime - Player", "GoAnime - Reprodução"),
+		ItemSingular: tui.UIText("option", "opção"),
+		ItemPlural:   tui.UIText("options", "opções"),
+		Action:       tui.UIText("choose", "escolher"),
 		Panel:        nowPlayingPanel(socketPath, animeName, currentEpisodeNum, isMovie),
 	})
 
@@ -1594,7 +1594,7 @@ func runPlayerMenu(
 // playNextEpisode plays next episode
 func playNextEpisode(newIndex int, episodes []models.Episode, malID, anilistID int, updater *discord.RichPresenceUpdater, stopTracking chan struct{}, socketPath string) error {
 	if newIndex >= len(episodes) {
-		fmt.Println("You are on the last episode")
+		fmt.Println(tui.UIText("You are on the last episode", "Você está no último episódio"))
 		return errStayInPlayerMenu
 	}
 	return switchEpisode(newIndex, episodes, malID, anilistID, updater, stopTracking, socketPath)
@@ -1603,7 +1603,7 @@ func playNextEpisode(newIndex int, episodes []models.Episode, malID, anilistID i
 // playPreviousEpisode plays previous episode
 func playPreviousEpisode(newIndex int, episodes []models.Episode, malID, anilistID int, updater *discord.RichPresenceUpdater, stopTracking chan struct{}, socketPath string) error {
 	if newIndex < 0 {
-		fmt.Println("You are on the first episode")
+		fmt.Println(tui.UIText("You are on the first episode", "Você está no primeiro episódio"))
 		return errStayInPlayerMenu
 	}
 	return switchEpisode(newIndex, episodes, malID, anilistID, updater, stopTracking, socketPath)
@@ -1714,9 +1714,9 @@ func switchEpisode(newIndex int, episodes []models.Episode, malID, anilistID int
 func skipIntro(socketPath string, episode *models.Episode) {
 	if episode.SkipTimes.Op.End > 0 {
 		_, _ = mpvSendCommand(socketPath, []any{"seek", episode.SkipTimes.Op.End, "absolute"})
-		fmt.Printf("Intro skipped to %ds\n", episode.SkipTimes.Op.End)
+		fmt.Printf(tui.UIText("Intro skipped to %ds\n", "Abertura pulada até %ds\n"), episode.SkipTimes.Op.End)
 	} else {
-		fmt.Println("Intro skip data not available")
+		fmt.Println(tui.UIText("Intro skip data not available", "Este episódio não informa onde a abertura termina"))
 	}
 }
 
@@ -1724,12 +1724,12 @@ func skipIntro(socketPath string, episode *models.Episode) {
 func selectAudioTrack(socketPath string) {
 	tracks, err := GetAudioTracks(socketPath)
 	if err != nil {
-		fmt.Printf("Error getting audio tracks: %v\n", err)
+		fmt.Printf(tui.UIText("Error getting audio tracks: %v\n", "Erro ao carregar as faixas de áudio: %v\n"), err)
 		return
 	}
 
 	if len(tracks) == 0 {
-		fmt.Println("No audio tracks available")
+		fmt.Println(tui.UIText("No audio tracks available", "Nenhuma faixa de áudio disponível"))
 		return
 	}
 
@@ -1779,7 +1779,7 @@ func selectAudioTrack(socketPath string) {
 		case lang != "":
 			parts = append(parts, lang)
 		default:
-			parts = append(parts, fmt.Sprintf("Audio %d", id))
+			parts = append(parts, fmt.Sprintf(tui.UIText("Audio %d", "Áudio %d"), id))
 		}
 
 		if codec != "" {
@@ -1798,9 +1798,9 @@ func selectAudioTrack(socketPath string) {
 	}
 	idx, err := tui.Pick(items, tui.PickOptions{
 		Breadcrumb:   "Player > Audio",
-		WindowTitle:  "GoAnime - Audio Track",
-		ItemSingular: "track",
-		ItemPlural:   "tracks",
+		WindowTitle:  tui.UIText("GoAnime - Audio Track", "GoAnime - Faixa de áudio"),
+		ItemSingular: tui.UIText("track", "faixa"),
+		ItemPlural:   tui.UIText("tracks", "faixas"),
 	})
 	if err != nil {
 		return
@@ -1808,9 +1808,9 @@ func selectAudioTrack(socketPath string) {
 
 	selected := trackItems[idx].ID
 	if err := SetAudioTrack(socketPath, selected); err != nil {
-		fmt.Printf("Error setting audio track: %v\n", err)
+		fmt.Printf(tui.UIText("Error setting audio track: %v\n", "Erro ao alterar a faixa de áudio: %v\n"), err)
 	} else {
-		fmt.Printf("Audio track changed to %d\n", selected)
+		fmt.Printf(tui.UIText("Audio track changed to %d\n", "Áudio alterado para a faixa %d\n"), selected)
 	}
 }
 
@@ -1818,10 +1818,10 @@ func selectAudioTrack(socketPath string) {
 // label, the track number and technical details at the right, and the mark
 // of the track mpv is playing.
 func trackPickItem(id int, parts []string, current bool) tui.PickItem {
-	item := tui.PickItem{Label: fmt.Sprintf("Track %d", id)}
+	item := tui.PickItem{Label: fmt.Sprintf(tui.UIText("Track %d", "Faixa %d"), id)}
 	if len(parts) > 0 {
-		item.Label = parts[0]
-		item.Details = strings.Join(append([]string{fmt.Sprintf("Track %d", id)}, parts[1:]...), " · ")
+		item.Label = tui.TrackLanguageLabel(parts[0])
+		item.Details = strings.Join(append([]string{fmt.Sprintf(tui.UIText("Track %d", "Faixa %d"), id)}, parts[1:]...), " · ")
 	}
 	if current {
 		item.Status = tui.PickCurrent
@@ -1833,7 +1833,7 @@ func trackPickItem(id int, parts []string, current bool) tui.PickItem {
 func selectSubtitleTrack(socketPath string) {
 	tracks, err := GetSubtitleTracks(socketPath)
 	if err != nil {
-		fmt.Printf("Error getting subtitle tracks: %v\n", err)
+		fmt.Printf(tui.UIText("Error getting subtitle tracks: %v\n", "Erro ao carregar as legendas: %v\n"), err)
 		return
 	}
 
@@ -1845,7 +1845,7 @@ func selectSubtitleTrack(socketPath string) {
 	}
 	var trackItems []trackOption
 	// Add option to disable subtitles
-	disable := tui.PickItem{Label: "Disable subtitles"}
+	disable := tui.PickItem{Label: tui.UIText("Disable subtitles", "Desativar legendas")}
 	if currentID == 0 {
 		disable.Status = tui.PickCurrent
 	}
@@ -1876,7 +1876,7 @@ func selectSubtitleTrack(socketPath string) {
 		case lang != "":
 			parts = append(parts, lang)
 		default:
-			parts = append(parts, fmt.Sprintf("Subtitle %d", id))
+			parts = append(parts, fmt.Sprintf(tui.UIText("Subtitle %d", "Legenda %d"), id))
 		}
 
 		trackItems = append(trackItems, trackOption{Item: trackPickItem(id, parts, id == currentID), ID: id})
@@ -1888,9 +1888,9 @@ func selectSubtitleTrack(socketPath string) {
 	}
 	idx, err := tui.Pick(items, tui.PickOptions{
 		Breadcrumb:   "Player > Subtitles",
-		WindowTitle:  "GoAnime - Subtitle Track",
-		ItemSingular: "track",
-		ItemPlural:   "tracks",
+		WindowTitle:  tui.UIText("GoAnime - Subtitle Track", "GoAnime - Faixa de legenda"),
+		ItemSingular: tui.UIText("track", "faixa"),
+		ItemPlural:   tui.UIText("tracks", "faixas"),
 	})
 	if err != nil {
 		return
@@ -1900,12 +1900,12 @@ func selectSubtitleTrack(socketPath string) {
 	if selected == 0 {
 		// Disable subtitles
 		_, _ = mpvSendCommand(socketPath, []any{"set_property", "sid", "no"})
-		fmt.Println("Subtitles disabled")
+		fmt.Println(tui.UIText("Subtitles disabled", "Legendas desativadas"))
 	} else {
 		if err := SetSubtitleTrack(socketPath, selected); err != nil {
-			fmt.Printf("Error setting subtitle track: %v\n", err)
+			fmt.Printf(tui.UIText("Error setting subtitle track: %v\n", "Erro ao alterar a legenda: %v\n"), err)
 		} else {
-			fmt.Printf("Subtitle track changed to %d\n", selected)
+			fmt.Printf(tui.UIText("Subtitle track changed to %d\n", "Legenda alterada para a faixa %d\n"), selected)
 		}
 	}
 }

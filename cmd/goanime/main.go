@@ -48,6 +48,7 @@ func main() {
 	if tui.RelaunchInWindowsTerminal() {
 		return
 	}
+	tui.LoadInterfaceLanguage()
 
 	// Finish housekeeping from a previous --update: remove the backup and
 	// staged files only after this binary has started and its digest matches
@@ -229,7 +230,6 @@ func main() {
 	// help/version already returned above, so a terminal-less or scripted
 	// run pays nothing.
 	tui.EnsureJapaneseDetected()
-	tui.LoadInterfaceLanguage()
 
 	// Handle normal playback mode: an empty name opens the SEARCH home
 	// screen (tela 1) instead of searching blank.
