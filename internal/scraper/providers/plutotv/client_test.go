@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 	"regexp"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -94,6 +95,8 @@ func TestTitleYear(t *testing.T) {
 		{Title{Kind: KindMovie, Slug: "rob-zombies-halloween-2-br-2008-1-1"}, "2008"},
 		{Title{Kind: KindMovie, Slug: "vendetta-aka-blood-for-blood-2022-1-1-ptv1"}, "2022"},
 		{Title{Kind: KindMovie, Slug: "no-year-here"}, ""},
+		{Title{Kind: KindMovie, Slug: "shaft-1969-1-1"}, ""},
+		{Title{Kind: KindMovie, Slug: "k-19-the-widowmaker-1969-1-1"}, ""},
 		{Title{Kind: KindMovie, Slug: "year-1850-1-1"}, "" /* before 1900 */},
 		{Title{Kind: KindMovie, Slug: ""}, ""},
 		{Title{Kind: KindSeries, Slug: "death-note-2006-1-1"}, ""},
@@ -347,12 +350,37 @@ func TestSearchSendsWhatTheServiceExpects(t *testing.T) {
 
 	r := f.lastRequest("/v1/search")
 	assert.Equal(t, "death note", r.URL.Query().Get("q"), "the query is trimmed")
-	assert.Equal(t, "60", r.URL.Query().Get("limit"))
+	assert.Equal(t, "100", r.URL.Query().Get("limit"))
 	assert.Equal(t, "Bearer tok-1", r.Header.Get("Authorization"))
 	assert.Equal(t, netx.UserAgent, r.Header.Get("User-Agent"))
 	assert.Equal(t, "https://pluto.tv", r.Header.Get("Origin"))
 	assert.Equal(t, "https://pluto.tv/", r.Header.Get("Referer"))
 	assert.Equal(t, "application/json", r.Header.Get("Accept"))
+}
+
+func TestSearchFindsMovieAtEndOfMixedCatalogPage(t *testing.T) {
+	f := newFakePluto(t)
+	hits := make([]string, 100)
+	for i := range hits {
+		hits[i] = hit("timeline", fmt.Sprintf("%024x", i), "Amor", "", "PT")
+	}
+	hits[99] = hit("movie", fakeMovieID, "Café com Amor", "cafe-com-amor", "PT")
+	f.onHit = func(path string) {
+		if path != "/v1/search" {
+			return
+		}
+		limit, err := strconv.Atoi(f.lastRequest(path).URL.Query().Get("limit"))
+		if err != nil || limit <= 0 || limit > len(hits) {
+			f.setRoute(path, http.StatusBadRequest, "invalid limit")
+			return
+		}
+		f.set(path, searchBody(hits[:limit]...))
+	}
+
+	titles, err := f.client().Search(t.Context(), "amor")
+	require.NoError(t, err)
+	require.Len(t, titles, 1)
+	assert.Equal(t, MovieURL(fakeMovieID), titles[0].URL())
 }
 
 func TestSearchOfNothingAsksNothing(t *testing.T) {
@@ -1144,4 +1172,36 @@ func TestTheFakesStitchedPlaylistHasTheShapeOfTheRealOne(t *testing.T) {
 	assert.Contains(t, body, "METHOD=NONE")
 	assert.Contains(t, body, "METHOD=AES-128")
 	assert.False(t, isProtected(body))
+}
+
+func TestMovieReleaseYears(t *testing.T) {
+	f := newFakePluto(t)
+	c := f.client()
+	path := "/v4/vod/items"
+	a, b, missing := oid('a'), oid('b'), oid('c')
+	f.set(path, fmt.Sprintf(`[
+		{"_id":%q,"clip":{"originalReleaseDate":"1969-07-01T00:00:00Z"}},
+		{"_id":%q,"clip":{"originalReleaseDate":"2000-06-16T00:00:00Z"}},
+		{"_id":%q,"clip":{"originalReleaseDate":"invalid"}},
+		{"_id":%q,"clip":{"originalReleaseDate":"2019-01-01T00:00:00Z"}}
+	]`, b, a, missing, oid('d')))
+	urls := []string{SeriesURL(a), "invalid"}
+	years, err := c.MovieReleaseYears(t.Context(), urls)
+	require.NoError(t, err)
+	assert.Empty(t, years)
+	assert.Zero(t, f.bootCount())
+
+	urls = append(urls, MovieURL(a), MovieURL(b), MovieURL(a)+"/", MovieURL(missing))
+	years, err = c.MovieReleaseYears(t.Context(), urls)
+	require.NoError(t, err)
+	assert.Equal(t, map[string]string{MovieURL(a): "2000", MovieURL(a) + "/": "2000", MovieURL(b): "1969"}, years)
+	req := f.lastRequest(path)
+	require.NotNil(t, req)
+	assert.Equal(t, strings.Join([]string{a, b, missing}, ","), req.URL.Query().Get("ids"))
+	assert.Equal(t, 1, f.hitCount(path))
+
+	f.setRoute(path, http.StatusServiceUnavailable, "unavailable")
+	years, err = c.MovieReleaseYears(t.Context(), urls)
+	require.Error(t, err)
+	assert.Empty(t, years)
 }

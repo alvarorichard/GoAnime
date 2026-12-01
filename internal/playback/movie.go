@@ -121,6 +121,14 @@ func runMovie(env flowEnv, ctx context.Context, anime *models.Anime, episodes []
 			updater.Stop()
 		}
 
+		if errors.Is(playErr, player.ErrStreamNotLoaded) {
+			env.reportStreamFailed(anime, api.Friendly(playErr, tui.UIText(
+				"The player closed before the movie started. Try again or choose another source.",
+				"O reprodutor fechou antes de iniciar o filme. Tente novamente ou escolha outra fonte.",
+			)))
+			return player.ErrBackToAnimeSelection
+		}
+
 		action := movieActionAfterPlayback(playErr)
 		if action == movieAskUser {
 			if playErr != nil {

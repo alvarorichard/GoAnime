@@ -177,6 +177,21 @@ func (g *animeGroup) add(anime *models.Anime) {
 // order: the search already sorts closest match first. Nil entries are
 // dropped; a nil-heavy list still yields no groups.
 func groupAnimeResults(animes []*models.Anime) []animeGroup {
+	// A movie without a verified edition gets a separate row when multiple
+	// release years are present, even if it arrived before the dated copies.
+	firstYear := make(map[string]string)
+	remakes := make(map[string]bool)
+	for _, a := range animes {
+		if a == nil || a.MediaType != models.MediaTypeMovie || a.Year == "" {
+			continue
+		}
+		titleKey := normalizeTitleKey(a.Name)
+		if prior := firstYear[titleKey]; prior != "" && prior != a.Year {
+			remakes[titleKey] = true
+		}
+		firstYear[titleKey] = a.Year
+	}
+
 	var groups []animeGroup
 	for _, anime := range animes {
 		if anime == nil {
@@ -186,6 +201,9 @@ func groupAnimeResults(animes []*models.Anime) []animeGroup {
 		media, year := mediaTypeLabel(anime.MediaType), singleLine(anime.Year)
 		pos := -1
 		for i := range groups {
+			if remakes[titleKey] && media == "Movie" && groups[i].filmKind == media && (year == "") != (groups[i].filmYear == "") {
+				continue
+			}
 			if groups[i].sameWork(titleKey, media, year) {
 				pos = i
 				break

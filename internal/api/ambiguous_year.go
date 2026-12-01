@@ -1,6 +1,7 @@
 package api
 
 import (
+	"context"
 	"strings"
 	"sync"
 	"time"
@@ -8,6 +9,7 @@ import (
 
 	"github.com/alvarorichard/Goanime/v2/internal/api/movie"
 	"github.com/alvarorichard/Goanime/v2/internal/models"
+	"github.com/alvarorichard/Goanime/v2/internal/scraper/providers/plutotv"
 	"github.com/alvarorichard/Goanime/v2/internal/util"
 )
 
@@ -19,16 +21,11 @@ import (
 // yearless iCarly landed on whichever came first — the 2021 revival, when it
 // is the 2007 original that PlutoTV carries.
 //
-// This asks IMDb, which needs no key, what the title is, and gives a yearless
-// copy the year of the original: the earliest IMDb knows for that exact title
-// and kind. A catalog with no year is a library of old shows far more often
-// than a revival's. It runs only when the results already disagree about the
-// year (two or more years for one title and kind) and a copy has none, so a
-// search for anything else costs nothing; and a failed lookup leaves the copy
-// as it was.
+// A Pluto TV movie can be identified by its catalog ID. Use that record when
+// choosing between remakes. Other yearless results retain the IMDb fallback.
 
 const (
-	// ambiguousYearBudget bounds the IMDb lookups of one search.
+	// ambiguousYearBudget bounds the edition lookups of one search.
 	ambiguousYearBudget = 6 * time.Second
 	// maxAmbiguousLookups caps the titles one search asks IMDb about.
 	maxAmbiguousLookups = 3
@@ -104,9 +101,50 @@ type yearGroup struct {
 	yearless  []*models.Anime
 }
 
-// resolveAmbiguousYears gives each yearless movie or series the year of the
-// original, when the other results name more than one year for its title.
-func resolveAmbiguousYears(results []*models.Anime) {
+// resolvePlutoMovieYears removes disputed Pluto movies from the title-only
+// IMDb fallback. A catalog date can differ from the release year, so only use one that
+// matches one of the editions in the search results.
+func resolvePlutoMovieYears(ctx context.Context, groups map[string]*yearGroup) {
+	type pendingEdition struct {
+		movie *models.Anime
+		group *yearGroup
+	}
+	var pending []pendingEdition
+	var pages []string
+	for _, g := range groups {
+		if g.mediaType != models.MediaTypeMovie {
+			continue
+		}
+		remaining := g.yearless[:0]
+		for _, r := range g.yearless {
+			if r.Source == plutotv.SourceName {
+				pages = append(pages, r.URL)
+				pending = append(pending, pendingEdition{r, g})
+			} else {
+				remaining = append(remaining, r)
+			}
+		}
+		g.yearless = remaining
+	}
+	if len(pages) == 0 {
+		return
+	}
+	years, err := PlutoTVClientFn().MovieReleaseYears(ctx, pages)
+	if err != nil {
+		util.Debug("Pluto TV release dates unavailable", "err", err)
+		return
+	}
+	for _, edition := range pending {
+		if year := years[edition.movie.URL]; year != "" && (len(edition.group.years) < 2 || edition.group.years[year]) {
+			edition.movie.Year = year
+			util.Debug("Matched Pluto TV movie edition", "title", edition.movie.Name, "year", year)
+		}
+	}
+}
+
+// resolveAmbiguousYears identifies yearless copies when the other results
+// include more than one release year for the same title and media kind.
+func resolveAmbiguousYears(parent context.Context, results []*models.Anime) {
 	groups := map[string]*yearGroup{}
 	var order []string
 	for _, r := range results {
@@ -129,6 +167,10 @@ func resolveAmbiguousYears(results []*models.Anime) {
 			g.yearless = append(g.yearless, r)
 		}
 	}
+
+	ctx, cancel := context.WithTimeout(parent, ambiguousYearBudget)
+	defer cancel()
+	resolvePlutoMovieYears(ctx, groups)
 
 	var todo []*yearGroup
 	for _, key := range order {
@@ -155,7 +197,6 @@ func resolveAmbiguousYears(results []*models.Anime) {
 			answers[i] <- answer{titles, err}
 		}()
 	}
-	deadline := time.After(ambiguousYearBudget)
 	for i, g := range todo {
 		select {
 		case a := <-answers[i]:
@@ -172,7 +213,7 @@ func resolveAmbiguousYears(results []*models.Anime) {
 				util.Debug("A yearless copy takes its title's original year", "title", r.Name, "source", r.Source, "year", year)
 				r.Year = year
 			}
-		case <-deadline:
+		case <-ctx.Done():
 			util.Debug("IMDb year lookups ran out of time", "title", g.name)
 			return
 		}

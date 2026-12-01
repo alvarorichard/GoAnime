@@ -9,6 +9,7 @@ import (
 	"github.com/alvarorichard/Goanime/v2/internal/api/movie"
 	apisource "github.com/alvarorichard/Goanime/v2/internal/api/source"
 	"github.com/alvarorichard/Goanime/v2/internal/models"
+	"github.com/alvarorichard/Goanime/v2/internal/scraper/providers/plutotv"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -67,7 +68,7 @@ func icarlyResults() (results []*models.Anime, pluto *models.Anime) {
 func TestResolveAmbiguousYears_PlutoICarlyIsTheOriginal(t *testing.T) {
 	calls := stubIMDb(t, func(string) ([]movie.IMDbTitle, error) { return imdbICarly, nil })
 	results, pluto := icarlyResults()
-	resolveAmbiguousYears(results)
+	resolveAmbiguousYears(t.Context(), results)
 	assert.Equal(t, "2007", pluto.Year, "the yearless copy is the original")
 	assert.EqualValues(t, 1, calls.Load(), "one title, one lookup")
 	assert.Equal(t, "2007", results[0].Year, "copies that had a year keep it")
@@ -79,7 +80,7 @@ func TestResolveAmbiguousYears_AsksIMDbWithTheCleanTitle(t *testing.T) {
 	stubIMDb(t, func(name string) ([]movie.IMDbTitle, error) { asked = name; return imdbICarly, nil })
 	results, _ := icarlyResults()
 	results[4].Name = "[TV] [PT-BR] iCarly (Dublado)"
-	resolveAmbiguousYears(results)
+	resolveAmbiguousYears(t.Context(), results)
 	assert.Equal(t, "iCarly", asked, "tags and audio words are not part of the title")
 }
 
@@ -115,17 +116,17 @@ func TestResolveAmbiguousYears_NoLookupUnlessYearsDisagree(t *testing.T) {
 		},
 	}
 	for name, results := range cases {
-		resolveAmbiguousYears(results)
+		resolveAmbiguousYears(t.Context(), results)
 		assert.Zero(t, calls.Load(), "%s: IMDb must not be asked", name)
 	}
-	resolveAmbiguousYears([]*models.Anime{nil, nil})
+	resolveAmbiguousYears(t.Context(), []*models.Anime{nil, nil})
 	assert.Zero(t, calls.Load())
 }
 
 func TestResolveAmbiguousYears_FailureLeavesTheCopyAlone(t *testing.T) {
 	stubIMDb(t, func(string) ([]movie.IMDbTitle, error) { return nil, errors.New("offline") })
 	results, pluto := icarlyResults()
-	resolveAmbiguousYears(results)
+	resolveAmbiguousYears(t.Context(), results)
 	assert.Empty(t, pluto.Year)
 	assert.Equal(t, "2007", results[0].Year)
 }
@@ -139,7 +140,7 @@ func TestResolveAmbiguousYears_NoExactTitleLeavesTheCopyAlone(t *testing.T) {
 		}, nil
 	})
 	results, pluto := icarlyResults()
-	resolveAmbiguousYears(results)
+	resolveAmbiguousYears(t.Context(), results)
 	assert.Empty(t, pluto.Year, "a game, a TV movie and a spin-off are not the series")
 }
 
@@ -151,8 +152,8 @@ func TestResolveAmbiguousYears_KindDecidesWhichTitleCounts(t *testing.T) {
 			{ID: "tt0000002", Title: "Dexter", Year: 2020, Kind: "movie"},
 		}, nil
 	})
-	films := yr("[Movie] [PT-BR] Dexter", "PlutoTV", "", models.MediaTypeMovie)
-	resolveAmbiguousYears([]*models.Anime{
+	films := yr("[Movie] [PT-BR] Dexter", "Pomfy", "", models.MediaTypeMovie)
+	resolveAmbiguousYears(t.Context(), []*models.Anime{
 		yr("[Movie] [PT-BR] Dexter", "TopCine", "1999", models.MediaTypeMovie),
 		yr("[Movie] [PT-BR] Dexter", "TopCine", "2020", models.MediaTypeMovie),
 		films,
@@ -164,7 +165,7 @@ func TestResolveAmbiguousYears_AskedOncePerTitleAcrossSearches(t *testing.T) {
 	calls := stubIMDb(t, func(string) ([]movie.IMDbTitle, error) { return imdbICarly, nil })
 	for range 3 {
 		results, pluto := icarlyResults()
-		resolveAmbiguousYears(results)
+		resolveAmbiguousYears(t.Context(), results)
 		assert.Equal(t, "2007", pluto.Year)
 	}
 	assert.EqualValues(t, 1, calls.Load(), "the search retry loop must not ask IMDb again")
@@ -179,7 +180,7 @@ func TestResolveAmbiguousYears_CapsTheLookups(t *testing.T) {
 			yr("[TV] [PT-BR] "+title, "TopCine", "2002", models.MediaTypeTV),
 			yr("[TV] [PT-BR] "+title, "PlutoTV", "", models.MediaTypeTV))
 	}
-	resolveAmbiguousYears(results)
+	resolveAmbiguousYears(t.Context(), results)
 	assert.EqualValues(t, maxAmbiguousLookups, calls.Load())
 }
 
@@ -235,4 +236,42 @@ func TestSearchPipelineResolvesYearlessCopies(t *testing.T) {
 	}
 	require.NotNil(t, got, "the PlutoTV copy reaches the picker")
 	assert.Equal(t, "2007", got.Year)
+}
+
+func TestResolveAmbiguousYears_PlutoTVMovieEditions(t *testing.T) {
+	const id = "600ae596ce98800013ec51f4"
+	for _, tc := range []struct{ name, response, want string }{
+		{"Shaft remake", `[{"_id":"600ae596ce98800013ec51f4","clip":{"originalReleaseDate":"2000-06-16T00:00:00Z"}}]`, "2000"},
+		{"unmatched catalog date", `[{"_id":"600ae596ce98800013ec51f4","clip":{"originalReleaseDate":"2016-02-19T00:00:00Z"}}]`, ""},
+		{"missing details", "[]", ""},
+		{"unavailable details", "", ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			f := newPlutoAPIFake(t)
+			f.movieItems = tc.response
+			calls := stubIMDb(t, func(string) ([]movie.IMDbTitle, error) { return nil, nil })
+			pluto := yr("[Movie] [PT-BR] Shaft", "PlutoTV", "", models.MediaTypeMovie)
+			pluto.URL = plutotv.MovieURL(id)
+			results := []*models.Anime{pluto}
+			for _, year := range []string{"1971", "2000", "2019"} {
+				results = append(results, yr("Shaft", "TopCine", year, models.MediaTypeMovie))
+			}
+			resolveAmbiguousYears(t.Context(), results)
+			assert.Equal(t, tc.want, pluto.Year)
+			assert.Equal(t, 1, f.hit("/v4/vod/items"))
+			assert.Zero(t, calls.Load())
+		})
+	}
+}
+
+func TestPlutoTVMovieYearWithoutOtherEditions(t *testing.T) {
+	f := newPlutoAPIFake(t)
+	const id = "600ae596ce98800013ec51f4"
+	f.movieItems = `[{"_id":"600ae596ce98800013ec51f4","clip":{"originalReleaseDate":"2000-06-16T00:00:00Z"}}]`
+	for _, others := range [][]*models.Anime{nil, {yr("Shaft", "TopCine", "1971", models.MediaTypeMovie)}} {
+		p := yr("Shaft", "PlutoTV", "", models.MediaTypeMovie)
+		p.URL = plutotv.MovieURL(id)
+		resolveAmbiguousYears(t.Context(), append(others, p))
+		require.Equal(t, "2000", p.Year)
+	}
 }

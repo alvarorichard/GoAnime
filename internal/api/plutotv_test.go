@@ -32,11 +32,12 @@ const (
 // plutoAPIFake is a Pluto TV with one series (two seasons), one movie and two
 // rungs, enough to drive the api layer end to end without the network.
 type plutoAPIFake struct {
-	srv     *httptest.Server
-	mu      sync.Mutex
-	boots   int
-	hits    map[string]int
-	seasons string
+	srv        *httptest.Server
+	mu         sync.Mutex
+	boots      int
+	hits       map[string]int
+	seasons    string
+	movieItems string
 	// stitchedBody, when set, replaces the stitched playlist (for a title the
 	// reader cannot make an ad-free playlist of).
 	stitchedBody string
@@ -86,6 +87,8 @@ func (f *plutoAPIFake) serve(w http.ResponseWriter, r *http.Request) {
 		f.mu.Unlock()
 		_, _ = fmt.Fprintf(w, `{"sessionToken": %q, "stitcherParams": "appName=web&sid=S", "servers": {"search": %q, "vod": %q, "stitcher": %q}}`,
 			ptSessionTok, f.srv.URL, f.srv.URL, f.srv.URL)
+	case path == "/v4/vod/items" && f.movieItems != "":
+		_, _ = w.Write([]byte(f.movieItems))
 	case strings.HasSuffix(path, "/seasons"):
 		_, _ = w.Write([]byte(f.seasons))
 	case strings.HasSuffix(path, "/master.m3u8"):

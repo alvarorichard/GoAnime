@@ -280,3 +280,14 @@ func TestMoviePartNumber(t *testing.T) {
 	assert.Equal(t, 1, moviePartNumber(nil, 0))
 	assert.Equal(t, 1, moviePartNumber([]models.Episode{{Num: 7}}, 0), "a single entry is 1 whatever it calls itself")
 }
+
+func TestRunMovieReportsStartupFailureOnResults(t *testing.T) {
+	f := newFakeFlow()
+	f.plays = []error{player.ErrStreamNotLoaded}
+	f.env.userInput = func(...bool) string {
+		t.Fatal("opened the post-playback menu for a movie that never started")
+		return "q"
+	}
+	require.ErrorIs(t, runMovie(f.env, t.Context(), movieAnime(), movieEpisodes(), false), player.ErrBackToAnimeSelection)
+	assert.Contains(t, f.trace(), "report:The player closed before the movie started.")
+}
