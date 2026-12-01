@@ -291,7 +291,7 @@ var forgetHistoryMutants = []mutant{
 	},
 	{
 		name:  "the question is not drawn",
-		edits: []codeEdit{{fhHomeFile, "\tif question := m.questionView(width); question != \"\" {\n\t\tsections = append(sections, question)\n\t}\n", ""}},
+		edits: []codeEdit{{fhHomeFile, "\tquestion := m.questionView(width)\n", "\tquestion := \"\"\n"}},
 		kills: map[string][]string{tuiPkg: {"TestXOnAContinueRowAsksBeforeClearingAnything"}},
 	},
 	{
