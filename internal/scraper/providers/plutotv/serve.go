@@ -237,6 +237,9 @@ func (e *servedPlaylist) segment(ctx context.Context, n int) ([]byte, error) {
 	e.cache.trim(n)
 	select {
 	case <-res.done:
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
 		return res.data, res.err
 	case <-ctx.Done():
 		return nil, ctx.Err()
