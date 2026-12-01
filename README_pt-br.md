@@ -349,6 +349,7 @@ ambiente cobrem casos menos comuns:
 | ----------------------------- | ------------------------------------------------------------------------ |
 | `GOANIME_ENABLED_SOURCES`     | Fontes a ativar, separadas por vírgula, como `goyabu`                    |
 | `GOANIME_DISABLED_SOURCES`    | Fontes a ignorar, separadas por vírgula                                  |
+| `GOANIME_HIDE_OFFLINE`        | `0` para parar de esconder títulos do AnimeFire que já falharam sem vídeo em qualquer fonte (por padrão ficam escondidos por 6h) |
 | `GOANIME_THEME`               | `dark`, `light` ou `auto` (padrão): `auto` pergunta o fundo ao terminal uma vez |
 | `GOANIME_LANG`                | `pt-BR` ativa português na busca, nas listas da tela inicial, na configuração de fontes e nos atalhos comuns. O padrão é inglês. |
 | `GOANIME_TERMINAL`            | `conhost` mantém o GoAnime no console clássico do Windows em vez de reabri-lo no Windows Terminal |
