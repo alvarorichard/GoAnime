@@ -261,6 +261,9 @@ var sourcesMutants = []mutant{
 }
 
 func TestSourcesGuardKillsMutants(t *testing.T) {
+	if testing.Short() {
+		t.Skip("mutation tests run in the dedicated mutation job")
+	}
 	goBin, err := exec.LookPath("go")
 	if err != nil {
 		t.Skip("no go toolchain on PATH to build the mutants with")

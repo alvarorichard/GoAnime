@@ -187,7 +187,7 @@ jobs:
 
       - name: Run tests with race detector and coverage
         shell: bash
-        run: go test -short -race -count=1 -covermode=atomic -coverprofile=coverage.out ./...
+        run: go test -short -race -timeout 20m -count=1 -covermode=atomic -coverprofile=coverage.out ./...
 
       - name: Goroutine leak gate
         if: runner.os == 'Linux'
@@ -285,7 +285,9 @@ jobs:
         # guards measure the packages. The race/coverage run skips them
         # (-short): one test binary per mutant is too slow for three operating
         # systems, so this job runs beside the tests instead of after them.
-        run: go test -count=1 -timeout 55m ./internal/api -run 'KillsMutants$|FullyCovered$'
+        run: |
+          go test -count=1 -timeout 55m ./internal/api -run 'KillsMutants$|FullyCovered$'
+          go test -count=1 -timeout 20m ./internal/sourcesguard -run '^TestSourcesGuardKillsMutants$'
 
   # The binaries below bundle cfsolve built from upstream's latest commit, as a
   # release does. The cache keeps each platform's binary until upstream moves,
