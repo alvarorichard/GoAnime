@@ -8,6 +8,12 @@
 
 - Press `F1` for contextual help, including while editing a search. The search screen shows the focused action and explains how many characters are needed to search.
 
+## Pluto TV
+
+- Search asks the catalog for up to 100 mixed results instead of 60, so movies and series appearing later in busy searches are included. A Brazilian catalog check of the query `amor` returned 89 playable titles, including titles beyond the former cutoff.
+- Movie editions use a release year from Pluto TV's record when it matches an edition found by the other catalogs. When its date does not identify a known edition, the result remains available in its own row.
+- Seeking within a Pluto TV movie or series reuses downloaded segments and keys from a shared 64 MiB memory cache. In a local 720p test of *Shaft*, four seeks resumed in 33–59 ms after their segments were cached.
+
 ## Fixes
 
 - Skip the loading animation when terminal input or output is unavailable to avoid a Windows console hang.
