@@ -9,9 +9,13 @@ on:
 permissions:
   contents: read
 
+# Only a pull request's run is replaced by a newer one. A push has its own
+# group, so every pushed commit is tested to the end and keeps its artifacts:
+# sharing the branch's group, even without cancel-in-progress, would still drop
+# a queued run when a newer one arrives.
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: ci-${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   GO_VERSION: '1.27.4'
