@@ -19,6 +19,10 @@
   <a href="LICENSE"><img src="https://img.shields.io/github/license/alvarorichard/GoAnime" alt="License"></a>
 </p>
 
+<p align="center">
+  <a href="https://matrix.to/#/#goanime:matrix.org"><img src="https://img.shields.io/badge/Join_us_on-Matrix-000000?style=for-the-badge&logo=matrix&logoColor=white" alt="Join the GoAnime community on Matrix"></a>
+</p>
+
 GoAnime is a terminal application for searching, streaming and downloading
 anime, movies and TV shows in English and Brazilian Portuguese. It searches
 several sources at once, plays the selected episode in
@@ -553,8 +557,12 @@ and the rest of the workflow.
 
 ## Community
 
-- [Discord](https://discord.gg/FbQuf78D9G) for questions, feedback and release
-  announcements.
+<p align="center">
+  <a href="https://matrix.to/#/#goanime:matrix.org"><img src="https://img.shields.io/badge/Join_us_on-Matrix-000000?style=for-the-badge&logo=matrix&logoColor=white" alt="Join the GoAnime community on Matrix"></a>
+</p>
+
+- [Matrix](https://matrix.to/#/#goanime:matrix.org) (`#goanime:matrix.org`), the recommended place for
+  questions, feedback and release announcements.
 - [GoAnime Mobile](https://github.com/alvarorichard/goanime-mobile), the
   Android version.
 - [goanime.online](https://goanime.online/), the project website, with an

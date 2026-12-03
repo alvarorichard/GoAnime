@@ -3,6 +3,6 @@ contact_links:
   - name: Question
     url: https://github.com/alvarorichard/GoAnime/discussions
     about: Ask how to do something or discuss an idea in GitHub Discussions.
-  - name: Discord
-    url: https://discord.gg/FbQuf78D9G
+  - name: Matrix
+    url: "https://matrix.to/#/#goanime:matrix.org"
     about: Chat with other users and the maintainers.
