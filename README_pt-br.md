@@ -19,10 +19,6 @@
   <a href="LICENSE"><img src="https://img.shields.io/github/license/alvarorichard/GoAnime" alt="Licença"></a>
 </p>
 
-<p align="center">
-  <a href="https://matrix.to/#/#goanime:matrix.org"><img src="https://img.shields.io/badge/Entre_no-Matrix-000000?style=for-the-badge&logo=matrix&logoColor=white" alt="Entre na comunidade do GoAnime no Matrix"></a>
-</p>
-
 O GoAnime é um aplicativo de terminal para buscar, assistir e baixar animes,
 filmes e séries em português e inglês. Ele pesquisa em várias fontes ao mesmo
 tempo, reproduz o episódio escolhido no [mpv](https://mpv.io/) e guarda o
