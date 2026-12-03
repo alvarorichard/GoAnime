@@ -110,7 +110,7 @@ func (c *Client) ResolveRedeflix(ctx context.Context, serverURL string, want Aud
 		return Stream{}, fmt.Errorf("pobreflix: player page: %w", err)
 	}
 	if status < http.StatusOK || status >= http.StatusMultipleChoices {
-		return Stream{}, fmt.Errorf("pobreflix: player page answered HTTP %d", status)
+		return Stream{}, playerStatusError("player page", status)
 	}
 	m := redeflixTicketRe.FindSubmatch(body)
 	if m == nil {

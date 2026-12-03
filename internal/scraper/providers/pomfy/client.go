@@ -68,6 +68,14 @@ const (
 
 	maxBodyBytes = 4 << 20
 
+	// seasonAPITimeout bounds the partner season API, retries included, so
+	// that one that never answers still leaves time for the watch site's own
+	// season list inside the caller's budget.
+	seasonAPITimeout = 8 * time.Second
+
+	// maxSeasonEpisodes rejects an absurd count from the serie page.
+	maxSeasonEpisodes = 5000
+
 	// catalogTTL is how long the catalogo-ids answer stays trusted; the
 	// catalog rotates slowly.
 	catalogTTL = 6 * time.Hour
@@ -594,13 +602,20 @@ type SeasonRet struct {
 }
 
 // Season reads one season's episodes from the partner API of the catalog.
-// It answers keyless, unlike TMDB itself.
+// It answers keyless, unlike TMDB itself. When that API does not answer (it
+// hung on every request on 2026-12-03 while playback worked), the season is
+// listed from the episode count on the watch site's serie page instead.
 func (c *Client) Season(ctx context.Context, tmdbID int64, season int) (*SeasonRet, error) {
 	q := url.Values{}
 	q.Set("id", strconv.FormatInt(tmdbID, 10))
 	q.Set("s", strconv.Itoa(season))
-	body, err := c.get(ctx, c.catalogBase+"/api/tmdb-season?"+q.Encode(), nil)
+	apiCtx, cancel := context.WithTimeout(ctx, seasonAPITimeout)
+	body, err := c.get(apiCtx, c.catalogBase+"/api/tmdb-season?"+q.Encode(), nil)
+	cancel()
 	if err != nil {
+		if ret := c.seasonFromShowInfo(ctx, tmdbID, season); ret != nil {
+			return ret, nil
+		}
 		return nil, err
 	}
 	var parsed struct {
@@ -640,6 +655,29 @@ func (c *Client) Season(ctx context.Context, tmdbID int64, season int) (*SeasonR
 		return nil, fmt.Errorf("%w: season %d has no episodes on the catalog", ErrNoEpisodeSource, season)
 	}
 	return ret, nil
+}
+
+// seasonFromShowInfo numbers a season's episodes from the count the serie page
+// carries, or returns nil when the page cannot tell. The count is TMDB's, so it
+// does not say which episodes have a player: one without fails when picked.
+func (c *Client) seasonFromShowInfo(ctx context.Context, tmdbID int64, season int) *SeasonRet {
+	info, err := c.ShowInfo(ctx, tmdbID)
+	if err != nil {
+		return nil
+	}
+	for _, s := range info.Seasons {
+		if s.Number != season || s.EpisodeCount <= 0 || s.EpisodeCount > maxSeasonEpisodes {
+			continue
+		}
+		ret := &SeasonRet{Season: season}
+		for n := 1; n <= s.EpisodeCount; n++ {
+			ret.EpisodeNums = append(ret.EpisodeNums, n)
+			ret.AvailableNums = append(ret.AvailableNums, n)
+			ret.Episodes = append(ret.Episodes, SeasonEpisode{Number: n})
+		}
+		return ret
+	}
+	return nil
 }
 
 // --- text search: TMDB keywords filtered through the catalog ---

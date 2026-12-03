@@ -1,5 +1,7 @@
 # GoAnime Release Notes - Version 2.0.5
 
+Release date: 2026-12-03
+
 ## Terminal interface
 
 - The dragon animation plays on the first compatible interactive launch. Press `Esc` to skip it.
@@ -18,6 +20,35 @@
 
 - Skip the loading animation when terminal input or output is unavailable to avoid a Windows console hang.
 - Honor canceled Pluto TV segment requests even when the segment finishes at the same time. Other callers can still use the shared download.
+
+## Pomfy
+
+- Series open again when the season API (`api.pomfy.stream`) does not answer, as on 2026-12-03: after 8 seconds the season is listed from the episode count on the title's `pomfy.my` page. Episodes are then named by number only, and one the count includes but that has no player yet fails when picked. A live check listed Dexter's first season and resolved its first episode.
+
+## Pobreflix
+
+- When the player refuses the request with HTTP 403, GoAnime now says so, stops asking that host and goes on to the next server or the fallback. If nothing else plays, the error names the refusal and suggests another source.
+
+## cfsolve
+
+- The committed `cfsolve.lock` and browser profile move to upstream [74cab943c1c3](https://github.com/chris124567/cfsolve/commit/74cab943c1c37a65acf4d4853ce3bd10017cdb90) ("fix for new build", 2026-12-03), so `go test`, local builds and `get-cfsolve.sh --build` use it. Release builds keep following upstream's latest commit.
+
+## Dependencies
+
+- `charm.land/bubbletea/v2` v2.1.1 to v2.2.0, no longer held back, with `github.com/charmbracelet/x/ansi` v0.12.0 and `ultraviolet` to 9eea7fdaf975.
+- `github.com/lrstanley/go-ytdlp` v1.5.7 to v1.6.0.
+- Indirect: `github.com/ulikunitz/xz` v0.5.18 and `golang.org/x/exp` to 769317750722.
+
+## CI
+
+- The source mutation guards run in their own job.
+
+## Known Limitations
+
+Seen in live tests on 2026-12-03 from a Brazilian residential connection:
+
+- **Goyabu** (off by default) does not play: its Cloudflare challenge is not cleared by cfsolve 74cab943c1c3, nor by the previous pin 3d2f67ed56df (three attempts each).
+- **Pobreflix**'s RedeFlixApi player answers HTTP 403 or its Turnstile is not solved. Titles with another server, or covered by the fallback, still play; the others do not.
 
 # GoAnime Release Notes - Version 2.0.4
 

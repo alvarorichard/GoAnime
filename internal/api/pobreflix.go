@@ -466,7 +466,21 @@ func ResolvePobreflixStream(media *models.Anime, episode *models.Episode, qualit
 			util.Debug("Pobreflix direct playback failed, falling back to the panel", "err", err)
 		}
 	}
-	return ResolveStartFlixStream(media, episode, quality)
+	stream, fallbackErr := ResolveStartFlixStream(media, episode, quality)
+	return stream, pobreflixFallbackErr(err, fallbackErr)
+}
+
+// pobreflixFallbackErr says why a title did not play when its player refused
+// the request and the fallback could not save it either. A user backing out,
+// or declining the other audio, keeps its own error.
+func pobreflixFallbackErr(direct, fallback error) error {
+	if fallback == nil || !errors.Is(direct, pobreflix.ErrPlayerRefused) ||
+		errors.Is(fallback, ErrBackToSearch) || errors.Is(fallback, ErrAudioUnavailable) {
+		return fallback
+	}
+	return &friendlyError{cause: errors.Join(direct, fallback), msg: tui.UIText(
+		"Pobreflix's player refused the request (HTTP 403) and no other server worked. Try this title on StartFlix or another source.",
+		"O player do Pobreflix recusou o acesso (HTTP 403) e nenhum outro servidor funcionou. Tente este título no StartFlix ou em outra fonte.")}
 }
 
 // pobreflixDirectMovieURL returns a movie's file, from the page's own servers
@@ -525,9 +539,14 @@ func pobreflixResolveGate(ctx context.Context, media *models.Anime, servers []po
 	var stream pobreflix.Stream
 	var failure error
 	resolved := false
+	refused := map[string]bool{} // player hosts that answered 403
 	for _, server := range rankPobreflixGatedServers(servers, want, quality) {
 		if err := ctx.Err(); err != nil {
 			return source.Stream{}, err
+		}
+		host := pobreflixPlayerHost(server.URL)
+		if host != "" && refused[host] {
+			continue
 		}
 		s, err := resolvePobreflixPlayer(ctx, server, target, want)
 		if errors.Is(err, errPobreflixGated) {
@@ -535,6 +554,9 @@ func pobreflixResolveGate(ctx context.Context, media *models.Anime, servers []po
 		}
 		if err != nil {
 			failure = err
+			if errors.Is(err, pobreflix.ErrPlayerRefused) {
+				refused[host] = true
+			}
 			util.Debug("Pobreflix player did not resolve; trying the next one", "player", server.Name, "err", err)
 			continue
 		}
@@ -543,6 +565,10 @@ func pobreflixResolveGate(ctx context.Context, media *models.Anime, servers []po
 	}
 	if !resolved {
 		if failure != nil {
+			if errors.Is(failure, pobreflix.ErrPlayerRefused) {
+				util.Warn(tui.UIText("Pobreflix's player refused the request (HTTP 403). Trying another server.",
+					"O player do Pobreflix recusou o acesso (HTTP 403). Tentando outro servidor."))
+			}
 			return source.Stream{}, failure
 		}
 		return source.Stream{}, errPobreflixGated

@@ -130,10 +130,16 @@ func TestLivePobreflixTodoPoderosoPlays(t *testing.T) {
 	resp, err := http.DefaultClient.Do(req)
 	require.NoError(t, err, "media request")
 	defer func() { _ = resp.Body.Close() }()
-	n, _ := io.Copy(io.Discard, resp.Body)
-	t.Logf("media: HTTP %d, %d bytes, %s", resp.StatusCode, n, resp.Header.Get("Content-Type"))
+	media, err := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
+	require.NoError(t, err, "media body")
+	t.Logf("media: HTTP %d, %d bytes, %s", resp.StatusCode, len(media), resp.Header.Get("Content-Type"))
+	// The player hands out a ranged MP4, the fallback an HLS playlist.
+	if resp.StatusCode == http.StatusOK {
+		require.True(t, strings.HasPrefix(string(media), "#EXTM3U"), "an HTTP 200 answer must be a playlist")
+		return
+	}
 	require.Equal(t, http.StatusPartialContent, resp.StatusCode)
-	require.EqualValues(t, 65536, n)
+	require.Len(t, media, 65536)
 }
 
 func head(s string, limit int) string {

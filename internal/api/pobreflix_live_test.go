@@ -34,7 +34,7 @@ func TestLivePobreflixPlays(t *testing.T) {
 		kind         pobreflix.MediaKind
 	}{
 		{"stranger things", "Stranger Things", pobreflix.KindSeries},
-		{"interestelar", "Interestelar (2014)", pobreflix.KindMovie},
+		{"interestelar", "Interestelar", pobreflix.KindMovie},
 	}
 	for _, tt := range tests {
 		t.Run(tt.title, func(t *testing.T) {
@@ -70,11 +70,11 @@ func TestLivePobreflixPlays(t *testing.T) {
 			}
 			t.Logf("%s: tmdb %d imdb %q official %q, %d episode(s), first %q at %s",
 				anime.Name, anime.TMDBID, anime.IMDBID, anime.OfficialTitle(), len(eps), eps[0].Title.English, eps[0].URL)
-			if tt.kind == pobreflix.KindSeries && !strings.Contains(eps[0].URL, "/assistir/") {
-				t.Errorf("series episode URL = %q, want a Pobreflix /assistir/ page", eps[0].URL)
+			if tt.kind == pobreflix.KindSeries && !pobreflix.IsEpisodePage(eps[0].URL) {
+				t.Errorf("series episode URL = %q, want a Pobreflix episode page", eps[0].URL)
 			}
-			if tt.kind == pobreflix.KindMovie && !strings.Contains(eps[0].URL, "/filme/") {
-				t.Errorf("movie episode URL = %q, want its Pobreflix /filme/ page", eps[0].URL)
+			if tt.kind == pobreflix.KindMovie && eps[0].URL != anime.URL {
+				t.Errorf("movie episode URL = %q, want its title page %q", eps[0].URL, anime.URL)
 			}
 
 			streamURL, err := GetPobreflixStreamURL(anime, &eps[0], "best")
