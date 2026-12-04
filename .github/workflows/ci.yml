@@ -289,9 +289,10 @@ jobs:
           exit 0
 
       - name: Warm the race build cache
-        if: matrix.shard == 'rest'
+        # The playback and rest shards hold mutants marked race: true.
+        if: matrix.shard != 'plutotv'
         shell: bash
-        # One mutant is checked under -race. In the test job the race run
+        # Those mutants are checked under -race. In the test job the race run
         # before it has built the instrumented dependencies; here nothing has,
         # and building them inside the mutant's five minutes is not enough.
         run: go test -race -count=1 -run '^$' ./internal/player
