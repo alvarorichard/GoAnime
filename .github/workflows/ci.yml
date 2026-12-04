@@ -236,11 +236,24 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+  # The slowest job by far, so it runs in parallel shards. "rest" skips what
+  # the other two name instead of listing its own tests, so a new guard runs
+  # there without anyone editing this file.
   mutation:
-    name: Mutation guards
+    name: Mutation guards (${{ matrix.shard }})
     needs: quality
     runs-on: ubuntu-24.04
     timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - shard: plutotv
+            select: -run '^TestPlutoTVGuardKillsMutants$'
+          - shard: playback
+            select: -run '^(TestIssue229GuardKillsMutants|TestForgetHistoryGuardKillsMutants|TestForgetHistoryFunctionsAreFullyCovered|TestStartFlixRelayGuardKillsMutants|TestStartFlixRelayFunctionsAreFullyCovered|TestPlutoTVFunctionsAreFullyCovered)$'
+          - shard: rest
+            select: -run 'KillsMutants$|FullyCovered$' -skip '^(TestPlutoTVGuardKillsMutants|TestIssue229GuardKillsMutants|TestForgetHistoryGuardKillsMutants|TestForgetHistoryFunctionsAreFullyCovered|TestStartFlixRelayGuardKillsMutants|TestStartFlixRelayFunctionsAreFullyCovered|TestPlutoTVFunctionsAreFullyCovered)$'
     steps:
       - name: Check out code
         uses: actions/checkout@v7
@@ -276,6 +289,7 @@ jobs:
           exit 0
 
       - name: Warm the race build cache
+        if: matrix.shard == 'rest'
         shell: bash
         # One mutant is checked under -race. In the test job the race run
         # before it has built the instrumented dependencies; here nothing has,
@@ -289,9 +303,12 @@ jobs:
         # guards measure the packages. The race/coverage run skips them
         # (-short): one test binary per mutant is too slow for three operating
         # systems, so this job runs beside the tests instead of after them.
-        run: |
-          go test -count=1 -timeout 55m ./internal/api -run 'KillsMutants$|FullyCovered$'
-          go test -count=1 -timeout 20m ./internal/sourcesguard -run '^TestSourcesGuardKillsMutants$'
+        run: go test -count=1 -timeout 55m ./internal/api ${{ matrix.select }}
+
+      - name: Source guards
+        if: matrix.shard == 'rest'
+        shell: bash
+        run: go test -count=1 -timeout 20m ./internal/sourcesguard -run '^TestSourcesGuardKillsMutants$'
 
   # The binaries below bundle cfsolve built from upstream's latest commit, as a
   # release does. The cache keeps each platform's binary until upstream moves,
@@ -361,15 +378,35 @@ jobs:
           name: challenge-${{ matrix.goos }}-${{ matrix.goarch }}${{ matrix.goos == 'windows' && '.exe' || '' }}
           path: internal/scraper/cfsolver/embedded
 
+      # Like release.yml: progress tracking is SQLite, which needs CGO.
+      - name: Install GCC (Windows)
+        if: matrix.goos == 'windows'
+        id: msys2
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-pkg-config
+
+      - name: Put GCC on the PATH (Windows)
+        if: matrix.goos == 'windows'
+        shell: pwsh
+        env:
+          UCRT_BIN: ${{ steps.msys2.outputs.msys2-location }}\ucrt64\bin
+        run: $env:UCRT_BIN | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
       - name: Build binary
         shell: bash
         env:
-          CGO_ENABLED: 0
+          CGO_ENABLED: 1
+          CC: ${{ matrix.goos == 'darwin' && 'clang' || 'gcc' }}
           GOOS: ${{ matrix.goos }}
           GOARCH: ${{ matrix.goarch }}
         run: |
           mkdir -p dist
           go build -o dist/${{ matrix.binary_name }} -ldflags="-s -w" -trimpath ./cmd/goanime
+          go version -m dist/${{ matrix.binary_name }} | grep -q 'CGO_ENABLED=1' \
+            || { echo "::error::${{ matrix.binary_name }} was built without CGO: no progress tracking"; exit 1; }
 
       - name: Install Rosetta
         if: matrix.goos == 'darwin' && matrix.goarch == 'amd64'

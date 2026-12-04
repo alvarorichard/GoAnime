@@ -37,14 +37,18 @@ jobs:
           cache: true
 
       - name: Download and verify dependencies
+        id: deps
         run: |
           go mod download
           go mod verify
 
+      # Each diagnostic below runs even after an earlier one failed, so one
+      # broken source does not hide the state of the others.
       - name: Run live diagnostics
         run: go test -tags sourcehealth -run TestSourceHealthLive -count=1 -v ./internal/scraper
 
       - name: Run Pobreflix canaries
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         env:
           GOANIME_LIVE: '1'
         run: >
@@ -54,6 +58,7 @@ jobs:
           ./internal/scraper/providers/pobreflix
 
       - name: Run Pobreflix playback canaries (no solver)
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         env:
           GOANIME_LIVE: '1'
         run: >
@@ -63,6 +68,7 @@ jobs:
           ./internal/scraper/providers/pobreflix
 
       - name: Run Blogger extraction and Goyabu playback diagnostics
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         run: >
           go test -tags live
           -run '^(TestExtractBloggerGoogleVideoURL|TestGoyabuBlackCloverEpisode3Live)$'
@@ -70,6 +76,7 @@ jobs:
           ./internal/player
 
       - name: Run public SDK integration tests
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         run: go test -run Integration -count=1 -v ./pkg/goanime
 
   # Manual only (Actions > Source Health > Run workflow). Daily it would build

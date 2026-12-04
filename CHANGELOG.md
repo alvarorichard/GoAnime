@@ -41,7 +41,10 @@ Release date: 2026-12-03
 
 ## CI
 
-- The source mutation guards run in their own job.
+- The mutation guards run in their own job, split into three parallel shards.
+- A newer push no longer cancels the CI run of an earlier one; only pull request runs are replaced.
+- CI binaries are built with CGO, so they track watch progress like release binaries; the build fails if one comes out without it.
+- The source health workflow runs every diagnostic even after one failed.
 
 ## Known Limitations
 
