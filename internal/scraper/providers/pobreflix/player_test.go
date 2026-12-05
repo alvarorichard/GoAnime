@@ -95,7 +95,9 @@ func TestResolvePlayerClearsTheTurnstileAndKeepsTheProofAsReferer(t *testing.T) 
 		switch r.URL.Path {
 		case "/filme/310":
 			gateHits.Add(1)
-			if r.URL.Query().Get("tsv") == "" {
+			// Like the live host, the proof alone gets the gate again: the
+			// reload must also name the page the widget was answered on.
+			if r.URL.Query().Get("tsv") == "" || r.URL.Query().Get("er") != "http://"+r.Host+"/filme/310" {
 				fmt.Fprintf(w, `<!doctype html><html><body>
 <div class="cf-turnstile" data-sitekey="%s" data-action="embed" data-cdata="cd-1"></div>
 </body></html>`, testSiteKey)
@@ -124,7 +126,7 @@ func TestResolvePlayerClearsTheTurnstileAndKeepsTheProofAsReferer(t *testing.T) 
 
 	require.NoError(t, err)
 	assert.Equal(t, srv.URL+proxy, stream.URL)
-	assert.Equal(t, srv.URL+"/filme/310?tsv="+testProof, stream.Referer)
+	assert.Equal(t, srv.URL+"/filme/310?er="+url.QueryEscape(srv.URL+"/filme/310")+"&tsv="+testProof, stream.Referer)
 	assert.Equal(t, AudioDubbed, stream.Audio)
 	assert.Equal(t, int32(2), gateHits.Load(), "the gate page is fetched once, then once with the proof")
 

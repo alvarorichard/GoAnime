@@ -563,6 +563,18 @@ func pobreflixResolveGate(ctx context.Context, media *models.Anime, servers []po
 		stream, resolved = s, true
 		break
 	}
+	if !resolved && ctx.Err() == nil {
+		s, tried, err := resolvePobreflixPlayerHost(ctx, servers, target, want)
+		switch {
+		case tried && err == nil:
+			stream, resolved = s, true
+		case tried:
+			util.Debug("Pobreflix player host did not resolve the title either", "err", err)
+			if failure == nil {
+				failure = err
+			}
+		}
+	}
 	if !resolved {
 		if failure != nil {
 			if errors.Is(failure, pobreflix.ErrPlayerRefused) {
@@ -619,6 +631,28 @@ func resolvePobreflixPlayer(ctx context.Context, server pobreflix.Server, target
 		return pobreflix.Stream{}, errPobreflixGated
 	}
 	return pb.ResolvePlayer(ctx, server.URL, target, want)
+}
+
+// resolvePobreflixPlayerHost is the last candidate: the player host's own page
+// for the title's TMDB id, for when every listed player failed (the catalog can
+// keep listing a domain that no longer exists). It is not tried without a
+// solver, nor when a listed player was already on that host.
+func resolvePobreflixPlayerHost(ctx context.Context, servers []pobreflix.Server, target pobreflix.PlayerTarget, want pobreflix.Audio) (stream pobreflix.Stream, tried bool, err error) {
+	if !netx.TurnstileSolverAvailable() {
+		return pobreflix.Stream{}, false, nil
+	}
+	pb := pbClientFn()
+	host := pobreflixPlayerHost(pb.PlayerHostPage(target))
+	if host == "" {
+		return pobreflix.Stream{}, false, nil
+	}
+	for _, s := range pobreflix.GatedServers(servers) {
+		if pobreflixPlayerHost(s.URL) == host {
+			return pobreflix.Stream{}, false, nil
+		}
+	}
+	stream, err = pb.ResolvePlayer(ctx, "", target, want)
+	return stream, true, err
 }
 
 // rankPobreflixGatedServers lists the player pages most likely to carry want

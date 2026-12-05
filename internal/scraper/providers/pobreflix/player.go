@@ -125,6 +125,12 @@ func (c *Client) playerURL(target PlayerTarget) string {
 	return fmt.Sprintf("%s/filme/%d", base, target.TMDBID)
 }
 
+// PlayerHostPage returns the player host's own page for target, or "" when the
+// target carries no usable id.
+func (c *Client) PlayerHostPage(target PlayerTarget) string {
+	return c.playerURL(target)
+}
+
 // ResolvePlayer clears the Turnstile on serverURL's page and returns the media
 // URL behind it, preferring the source whose label matches want.
 //
@@ -206,7 +212,11 @@ func (c *Client) ResolvePlayer(ctx context.Context, serverURL string, target Pla
 	if err != nil {
 		return Stream{}, err
 	}
-	solvedURL := setQueryParam(finalURL, "tsv", proof)
+	// Since December 2026 the proof alone is not enough: the reload also has to
+	// say which page the widget was answered on ("er", the page's own script
+	// sends its document.referrer there), or the gate is served again. The
+	// player's own address is what a browser sends; no other site is named.
+	solvedURL := setQueryParam(setQueryParam(finalURL, "tsv", proof), "er", finalURL)
 	body, finalURL, status, err = c.fetchPlayerPage(ctx, hc, solvedURL, finalURL)
 	if err != nil {
 		return Stream{}, fmt.Errorf("pobreflix: solved player page: %w", err)
