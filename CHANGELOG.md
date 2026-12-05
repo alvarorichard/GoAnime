@@ -1,6 +1,8 @@
 # GoAnime Release Notes - Version 2.0.5
 
-Release date: 2026-12-03
+Release date: 2026-12-05
+
+Goyabu and Pobreflix's gated player work again, the terminal interface can be used in Brazilian Portuguese, and Pluto TV returns more results and seeks faster.
 
 ## Terminal interface
 
@@ -27,17 +29,19 @@ Release date: 2026-12-03
 
 ## Pobreflix
 
+- **The Turnstile-gated player plays again.** After the widget is answered, the player host now serves its gate once more unless the reload also names, in `er`, the page the widget was answered on. GoAnime sends the player's own address, as a browser does.
+- **A dead listed player no longer ends the title.** The catalog still lists `redeflixapi.click`, which stopped resolving. When every listed player fails and cfsolve is available, GoAnime now tries the player host's page for the title's TMDB id before the StartFlix fallback.
 - When the player refuses the request with HTTP 403, GoAnime now says so, stops asking that host and goes on to the next server or the fallback. If nothing else plays, the error names the refusal and suggests another source.
 
 ## cfsolve
 
-- The committed `cfsolve.lock` and browser profile move to upstream [74cab943c1c3](https://github.com/chris124567/cfsolve/commit/74cab943c1c37a65acf4d4853ce3bd10017cdb90) ("fix for new build", 2026-12-03), so `go test`, local builds and `get-cfsolve.sh --build` use it. Release builds keep following upstream's latest commit.
+- **Goyabu clears its Cloudflare challenge again.** The committed `cfsolve.lock` and browser profile move to upstream [bf03ab6d8493](https://github.com/chris124567/cfsolve/commit/bf03ab6d8493a7c5fdfce5b713f2f1c5ae2f872a) ("fix for new build", 2026-12-04), so `go test`, local builds and `get-cfsolve.sh --build` use it. The previous commit got HTTP 403. Release builds keep following upstream's latest commit.
 
 ## Dependencies
 
-- `charm.land/bubbletea/v2` v2.1.1 to v2.2.0, no longer held back, with `github.com/charmbracelet/x/ansi` v0.12.0 and `ultraviolet` to 9eea7fdaf975.
-- `github.com/lrstanley/go-ytdlp` v1.5.7 to v1.6.0.
-- Indirect: `github.com/ulikunitz/xz` v0.5.18 and `golang.org/x/exp` to 769317750722.
+- `charm.land/bubbletea/v2` v2.1.1 to v2.2.0, no longer held back, with `github.com/charmbracelet/x/ansi` v0.12.0 and `ultraviolet` to 39a299002c94.
+- `github.com/lrstanley/go-ytdlp` v1.5.7 to v1.6.1 and `golang.org/x/crypto` v0.59.0 to v0.60.0.
+- Indirect: `github.com/ulikunitz/xz` v0.5.18 and `golang.org/x/exp` to 32bfc6760be1.
 
 ## CI
 
@@ -48,10 +52,10 @@ Release date: 2026-12-03
 
 ## Known Limitations
 
-Seen in live tests on 2026-12-03 from a Brazilian residential connection:
+Seen in live tests on 2026-12-05 from a Brazilian residential connection:
 
-- **Goyabu** (off by default) does not play: its Cloudflare challenge is not cleared by cfsolve 74cab943c1c3, nor by the previous pin 3d2f67ed56df (three attempts each).
-- **Pobreflix**'s RedeFlixApi player answers HTTP 403 or its Turnstile is not solved. Titles with another server, or covered by the fallback, still play; the others do not.
+- **Goyabu** stays off by default. Enable it on the sources screen or with `GOANIME_ENABLED_SOURCES=goyabu`.
+- **Pobreflix**'s RedeFlixApi player is down: `redeflixapi.click` does not resolve, and the earlier `redeflixapi.bar` redirects to a host that answers HTTP 520. Gated titles play through the other player, which needs cfsolve.
 
 # GoAnime Release Notes - Version 2.0.4
 
