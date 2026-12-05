@@ -19,8 +19,8 @@ var (
 		return tui.PickLabels(labels, tui.PickOptions{
 			Breadcrumb:   "AnimesROLL > Você quer assistir legendado ou dublado?",
 			WindowTitle:  "GoAnime - AnimesROLL",
-			ItemSingular: "option",
-			ItemPlural:   "options",
+			ItemSingular: tui.UIText("option", "opção"),
+			ItemPlural:   tui.UIText("options", "opções"),
 		})
 	}
 )

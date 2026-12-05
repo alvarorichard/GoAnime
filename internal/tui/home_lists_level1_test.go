@@ -337,7 +337,7 @@ func TestFooterOnAUserListOffersDeleteAndRename(t *testing.T) {
 			assert.True(t, h.Essential, h.Key)
 		}
 	}
-	assert.Equal(t, []string{"enter", "↑↓", "tab", "x", "r", "n", "?", "ctrl+c"}, hlHintOrder(m))
+	assert.Equal(t, []string{"enter", "↑↓", "tab", "x", "r", "n", "f1", "f2", "ctrl+c"}, hlHintOrder(m))
 }
 
 func TestFooterOnTheAutomaticListOffersNeitherDeleteNorRename(t *testing.T) {
@@ -403,7 +403,7 @@ func TestEnterOnCreateOpensTheNameEntryBelowTheTabs(t *testing.T) {
 	assert.Less(t, indexOf(view, "Name your list"), indexOf(view, "YOUR LISTS  4"))
 	assert.Equal(t, homeListNameLimit, m.lists.name.CharLimit)
 	assert.False(t, m.input.Focused(), "the filter box does not keep a caret beside the entry")
-	assert.Equal(t, []string{"enter", "esc", "ctrl+c"}, hlHintOrder(m))
+	assert.Equal(t, []string{"enter", "esc", "ctrl+c", "f1"}, hlHintOrder(m))
 	assert.Equal(t, "create", hlHintDescs(m)["enter"])
 	assert.Equal(t, "cancel", hlHintDescs(m)["esc"])
 }
@@ -777,7 +777,7 @@ func TestXAsksBeforeDeletingAndNamesTheCount(t *testing.T) {
 		assert.Empty(t, f.calls(), "%s: nothing is deleted before the answer", name)
 		assert.Equal(t, "delete", hlHintDescs(m)["y"])
 		assert.Equal(t, "keep", hlHintDescs(m)["n"])
-		assert.Equal(t, []string{"y", "n", "ctrl+c"}, hlHintOrder(m))
+		assert.Equal(t, []string{"y", "n", "ctrl+c", "f1"}, hlHintOrder(m))
 	}
 }
 

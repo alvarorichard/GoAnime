@@ -57,7 +57,7 @@ type FavoriteLists interface {
 func friendly(err error) string {
 	text := singleLine(err.Error())
 	if text == "" {
-		return "Something went wrong."
+		return uiText("Something went wrong.", "Ocorreu um erro.")
 	}
 	if rest, ok := strings.CutPrefix(strings.ToLower(text), "favorites: "); ok {
 		return fileProblemSentence(rest)
@@ -75,13 +75,13 @@ func friendly(err error) string {
 func fileProblemSentence(reason string) string {
 	switch {
 	case strings.Contains(reason, "newer goanime"):
-		return "Your saved lists were written by a newer GoAnime, so this one leaves them alone. Update GoAnime to change them."
+		return uiText("Your saved lists were written by a newer GoAnime, so this one leaves them alone. Update GoAnime to change them.", "Uma versão mais recente do GoAnime gravou suas listas. Atualize o GoAnime para alterá-las.")
 	case strings.Contains(reason, "damaged"):
-		return "Your saved lists file is damaged and could not be moved aside, so nothing was changed."
+		return uiText("Your saved lists file is damaged and could not be moved aside, so nothing was changed.", "O arquivo de listas está danificado. Não foi possível movê-lo e nenhuma alteração foi feita.")
 	case strings.Contains(reason, "permission denied"), strings.Contains(reason, "read-only"):
-		return "GoAnime could not save your lists: it is not allowed to write to its data folder. Check that the folder is not read-only."
+		return uiText("GoAnime could not save your lists: it is not allowed to write to its data folder. Check that the folder is not read-only.", "O GoAnime não tem permissão para salvar as listas. Confira se a pasta de dados permite gravação.")
 	case strings.Contains(reason, "no space left"):
-		return "GoAnime could not save your lists: the disk is full."
+		return uiText("GoAnime could not save your lists: the disk is full.", "O GoAnime não pôde salvar suas listas porque o disco está cheio.")
 	}
-	return "GoAnime could not save your lists (" + reason + ")."
+	return uiText("GoAnime could not save your lists (", "O GoAnime não pôde salvar suas listas (") + reason + ")."
 }

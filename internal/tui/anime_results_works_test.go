@@ -116,3 +116,33 @@ func TestResultsScreenPicksTheRemake(t *testing.T) {
 	assert.Same(t, revival, m.selected)
 	assert.Equal(t, "tc/serie/icarly", m.selected.URL)
 }
+
+func TestGroupShaftMovieEditions(t *testing.T) {
+	for _, year := range []string{"2000", ""} {
+		t.Run("PlutoTV-"+year, func(t *testing.T) {
+			pluto := tcResult("Shaft", "pluto/shaft", "PlutoTV", year, models.MediaTypeMovie)
+			catalog := []*models.Anime{}
+			for _, y := range []string{"1971", "2000", "2019"} {
+				catalog = append(catalog, tcResult("Shaft", "tc/"+y, "TopCine", y, models.MediaTypeMovie))
+			}
+			for _, order := range [][]*models.Anime{append([]*models.Anime{pluto}, catalog...), append(catalog, pluto)} {
+				groups := groupAnimeResults(order)
+				rows := map[string][]string{}
+				for _, g := range groups {
+					for _, v := range g.versions {
+						rows[g.year] = append(rows[g.year], v.anime.Source)
+					}
+				}
+				require.Len(t, rows["1971"], 1)
+				require.Len(t, rows["2019"], 1)
+				if year == "" {
+					assert.Len(t, groups, 4)
+					assert.Equal(t, []string{"PlutoTV"}, rows[""])
+				} else {
+					assert.Len(t, groups, 3)
+					assert.ElementsMatch(t, []string{"PlutoTV", "TopCine"}, rows["2000"])
+				}
+			}
+		})
+	}
+}

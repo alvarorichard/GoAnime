@@ -209,6 +209,9 @@ episodes, `x` removes it), Favorites lists the works you marked with
 `ctrl+f` and Recent repeats a past search with its result count. `tab`
 switches between ALL, PT-BR, ENGLISH, MOVIES/TV and FAVORITES.
 From a result, choose a version with `←` `→` and, for a series, an episode.
+Press `F1` for keyboard shortcuts, even while typing a search or filtering a list.
+Press `Esc` or `F1` to return to the same field.
+
 You can also pass the name directly:
 
 ```bash
@@ -395,8 +398,10 @@ common needs:
 | `GOANIME_ENABLED_SOURCES`     | Comma-separated sources to enable, such as `goyabu`                      |
 | `GOANIME_DISABLED_SOURCES`    | Comma-separated sources to skip                                          |
 | `GOANIME_THEME`               | `dark`, `light` or `auto` (default): `auto` asks the terminal once for its background |
+| `GOANIME_LANG`                | `pt-BR` enables Portuguese throughout the interactive interface, from search and episode selection to playback and downloads. The default is English. |
 | `GOANIME_TERMINAL`            | `conhost` keeps Windows GoAnime in the classic console instead of reopening it in Windows Terminal |
 | `GOANIME_PLAIN`               | Set to `1` for the plain interface: no colors, no Japanese glosses, ASCII only (same as `--plain`, `NO_COLOR` or `TERM=dumb`) |
+| `GOANIME_SKIP_INTRO`          | Set to `1` to open search immediately and skip the first-launch dragon animation. |
 | `GOANIME_JAPANESE`            | `1` always shows the Japanese glosses, `0` always hides them; unset, GoAnime shows them where the terminal has a font for them |
 | `GOANIME_HIANIME_AUDIO`       | HiAnime audio: `sub` (default) or `dub`                                  |
 | `GOANIME_MIRURO_AUDIO`        | Miruro audio: `sub` (default) or `dub`                                   |
@@ -411,6 +416,8 @@ common needs:
 | `GOANIME_POMFY_URL`           | Address of Pomfy (`https://pomfy.my`)                                    |
 | `TMDB_API_KEY`                | A [TMDB](https://www.themoviedb.org/settings/api) key for movie, TV and season details |
 | `OMDB_API_KEY`                | An [OMDb](https://www.omdbapi.com/apikey.aspx) key to use instead of the shared demo key |
+
+Press `F2` on the search home screen to choose the interface language. Use the arrow keys and press `Enter` to apply and save your choice. A supported `GOANIME_LANG` value takes priority when GoAnime starts.
 
 The address variables point a source at a new domain when its site moves,
 without waiting for a new release.
@@ -546,8 +553,12 @@ and the rest of the workflow.
 
 ## Community
 
-- [Discord](https://discord.gg/FbQuf78D9G) for questions, feedback and release
-  announcements.
+<p align="center">
+  <a href="https://matrix.to/#/#goanime:matrix.org"><img src="https://img.shields.io/badge/Join_us_on-Matrix-000000?style=for-the-badge&logo=matrix&logoColor=white" alt="Join the GoAnime community on Matrix"></a>
+</p>
+
+- [Matrix](https://matrix.to/#/#goanime:matrix.org) (`#goanime:matrix.org`), the recommended place for
+  questions, feedback and release announcements.
 - [GoAnime Mobile](https://github.com/alvarorichard/goanime-mobile), the
   Android version.
 - [goanime.online](https://goanime.online/), the project website, with an

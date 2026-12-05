@@ -421,6 +421,6 @@ statement lists inside one-line closures.
 
 - Check the other documents in `docs/`.
 - Search the [issues](https://github.com/alvarorichard/GoAnime/issues).
-- Ask on [Discord](https://discord.gg/FbQuf78D9G) or in
+- Ask on [Matrix](https://matrix.to/#/#goanime:matrix.org) or in
   [Discussions](https://github.com/alvarorichard/GoAnime/discussions).
 - Ask for help during review whenever something is unclear.

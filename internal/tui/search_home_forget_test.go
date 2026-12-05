@@ -432,7 +432,7 @@ func TestTheQuestionHasItsOwnFooter(t *testing.T) {
 		keys = append(keys, h.Key)
 	}
 
-	assert.Equal(t, []string{"y", "n", "ctrl+c"}, keys)
+	assert.Equal(t, []string{"y", "n", "ctrl+c", "f1"}, keys)
 }
 
 func TestTheFooterOffersRemoveAndClearOnlyOverARow(t *testing.T) {

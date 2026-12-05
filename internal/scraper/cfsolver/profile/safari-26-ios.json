@@ -243,8 +243,10 @@
     },
     "navigation": {
       "request": 0,
-      "response": 0.9
+      "response": 1,
+      "load_ms": 46
     },
+    "request_lead_ms": 1,
     "sizes_exposed": false
   },
   "second": {

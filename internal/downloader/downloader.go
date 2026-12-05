@@ -2,6 +2,7 @@ package downloader
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -306,7 +307,7 @@ func (d *EpisodeDownloader) downloadConcurrentWithProgress(episodeNums []int) er
 	}
 
 	// Create progress model for overall progress
-	m := newProgressModel(d.animeTitle(), fmt.Sprintf("%d episodes", len(episodeNums)))
+	m := newProgressModel(d.animeTitle(), fmt.Sprintf(tui.UIText("%d episodes", "%d episódios"), len(episodeNums)))
 
 	// Calculate total bytes for all episodes
 	var totalBytes int64
@@ -372,9 +373,9 @@ func (d *EpisodeDownloader) downloadConcurrentWithProgress(episodeNums []int) er
 			m.mu.Unlock()
 			d.sleepFn(500 * time.Millisecond)
 			if err != nil {
-				p.Send(statusMsg("Some downloads failed"))
+				p.Send(statusMsg(tui.UIText("Some downloads failed", "Alguns downloads falharam")))
 			} else {
-				p.Send(statusMsg("All downloads complete"))
+				p.Send(statusMsg(tui.UIText("All downloads complete", "Todos os downloads foram concluídos")))
 			}
 			d.sleepFn(200 * time.Millisecond)
 			p.Quit()
@@ -432,7 +433,7 @@ func (d *EpisodeDownloader) downloadMultipleWithProgress(episodeNums []int, epis
 			sem <- struct{}{}        // Acquire semaphore
 			defer func() { <-sem }() // Release semaphore
 
-			program.Send(statusMsg(fmt.Sprintf("Downloading episode %d...", episodeNum)))
+			program.Send(statusMsg(fmt.Sprintf(tui.UIText("Downloading episode %d...", "Baixando episódio %d…"), episodeNum)))
 
 			// Create a simple download progress tracker
 			episodeReceived := int64(0)
@@ -443,7 +444,7 @@ func (d *EpisodeDownloader) downloadMultipleWithProgress(episodeNums []int, epis
 				return
 			}
 
-			program.Send(statusMsg(fmt.Sprintf("Episode %d completed!", episodeNum)))
+			program.Send(statusMsg(fmt.Sprintf(tui.UIText("Episode %d completed!", "Episódio %d concluído!"), episodeNum)))
 		}(epNum, info)
 	}
 
@@ -452,17 +453,17 @@ func (d *EpisodeDownloader) downloadMultipleWithProgress(episodeNums []int, epis
 	close(errChan)
 
 	// Check for errors
-	var errors []error
+	var failures []error
 	for err := range errChan {
-		errors = append(errors, err)
+		failures = append(failures, err)
 	}
 
-	if len(errors) > 0 {
-		fmt.Printf("Some downloads failed:\n")
-		for _, err := range errors {
+	if len(failures) > 0 {
+		fmt.Println(tui.UIText("Some downloads failed:", "Alguns downloads falharam:"))
+		for _, err := range failures {
 			fmt.Printf("  - %v\n", err)
 		}
-		return fmt.Errorf("%d download(s) failed", len(errors))
+		return fmt.Errorf(tui.UIText("%d download(s) failed", "Falha em %d download(s)"), len(failures))
 	}
 
 	return nil
@@ -759,7 +760,7 @@ func (d *EpisodeDownloader) downloadWithProgress(videoURL, episodePath string, e
 	if err := os.MkdirAll(filepath.Dir(episodePath), 0o700); err != nil {
 		return fmt.Errorf("failed to create output directory: %w", err)
 	}
-	m := newProgressModel(d.animeTitle(), fmt.Sprintf("Episode %d", episodeNum))
+	m := newProgressModel(d.animeTitle(), fmt.Sprintf(tui.UIText("Episode %d", "Episódio %d"), episodeNum))
 
 	contentLength, err := d.getContentLength(videoURL)
 	if err != nil {
@@ -782,13 +783,13 @@ func (d *EpisodeDownloader) runDownloadWithProgress(videoURL, episodePath string
 	go func() {
 		err := d.downloadEpisodeWithProgress(videoURL, episodePath, m, p)
 		if err == nil && !d.fileExists(episodePath) {
-			err = fmt.Errorf("download failed: file was not created")
+			err = errors.New(tui.UIText("download failed: file was not created", "falha no download: o arquivo não foi criado"))
 		}
 		// The outcome goes into the model together with done, so the
 		// frame drawn when the screen quits already says how it ended.
-		status, linger := "Download complete", 1*time.Second
+		status, linger := tui.UIText("Download complete", "Download concluído"), 1*time.Second
 		if err != nil {
-			status, linger = fmt.Sprintf("Download failed: %v", err), 500*time.Millisecond
+			status, linger = fmt.Sprintf(tui.UIText("Download failed: %v", "Falha no download: %v"), err), 500*time.Millisecond
 		}
 		m.mu.Lock()
 		m.done = true
@@ -978,7 +979,7 @@ func (d *EpisodeDownloader) downloadHTTPWithProgress(videoURL, destPath string, 
 // downloadM3U8WithYtDlp downloads m3u8/HLS streams using go-ytdlp library.
 // Progress sender is injectable via downloaderOptions for testing.
 func (d *EpisodeDownloader) downloadM3U8WithYtDlp(videoURL, destPath string, progressModel *progressModel, program progressSender) error {
-	program.Send(statusMsg("Starting yt-dlp download (using go-ytdlp library)..."))
+	program.Send(statusMsg(tui.UIText("Starting yt-dlp download (using go-ytdlp library)...", "Iniciando download com yt-dlp…")))
 
 	// Create directory if it doesn't exist
 	if err := os.MkdirAll(filepath.Dir(destPath), 0o700); err != nil {
@@ -1009,7 +1010,7 @@ func (d *EpisodeDownloader) downloadM3U8WithYtDlp(videoURL, destPath string, pro
 				})
 
 				if i%10 == 0 { // Update status every 3 seconds
-					program.Send(statusMsg(fmt.Sprintf("Downloading with yt-dlp... %d%%", i)))
+					program.Send(statusMsg(fmt.Sprintf(tui.UIText("Downloading with yt-dlp... %d%%", "Baixando com yt-dlp… %d%%"), i)))
 				}
 			}
 		}
@@ -1067,7 +1068,7 @@ func (d *EpisodeDownloader) downloadM3U8WithYtDlp(videoURL, destPath string, pro
 		totalBytes: progressModel.totalBytes,
 	})
 
-	program.Send(statusMsg("yt-dlp download completed successfully!"))
+	program.Send(statusMsg(tui.UIText("yt-dlp download completed successfully!", "Download com yt-dlp concluído!")))
 	fmt.Printf("Download completed successfully: %s\n", destPath)
 
 	return nil

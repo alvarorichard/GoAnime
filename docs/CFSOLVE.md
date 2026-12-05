@@ -47,14 +47,16 @@ widget is answered:
 2. cfsolve returns a token without loading the page, so the request keeps the
    session that fetched the widget.
 3. GoAnime posts the token to `/api/turnstile-verify`, reloads the page with the
-   proof in `?tsv=`, and reads `window.__PLAYER_PARAMS__`.
+   proof in `?tsv=` and the page's own address in `?er=` (without `er` the gate
+   is served again), and reads `window.__PLAYER_PARAMS__`.
 4. The media proxy is requested with that proof-bearing page as `Referer`; it
    refuses the URL otherwise.
 
 With cfsolve installed, a page that already carries `__PLAYER_PARAMS__` is
 played without invoking it, and a title with its own MP4 never needs the player.
 Without cfsolve, GoAnime makes no gate requests at all: direct MP4s still play
-and the rest takes the previous panel fallback. A catalog
+and the rest takes the previous panel fallback. When every listed player fails,
+the player host's page for the TMDB id is tried before that fallback. A catalog
 `/api/player?id=<tmdb>` that answers 404 is rebuilt from the TMDB id.
 `GOANIME_POBREFLIX_PLAYER_URL` repoints the player host without a release.
 

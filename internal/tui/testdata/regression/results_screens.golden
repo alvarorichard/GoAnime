@@ -38,7 +38,7 @@
 |
 |
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search    ?  help    q  quit|
+ enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search    f1  help    q  quit|
 === rich 100x30 fresh ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果                                               "frieren"|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -69,7 +69,7 @@
 |
 |
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search    ?  help|
+ enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search    f1  help|
 === rich 80x24 fresh ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果                           "frieren"|
 ────────────────────────────────────────────────────────────────────────────────|
@@ -94,7 +94,7 @@
 |
 |
 ────────────────────────────────────────────────────────────────────────────────|
- enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search|
+ enter  open    ←→  version    ctrl+f  favorite    esc  edit search    f1  help|
 === rich 60x20 fresh ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果       "frieren"|
 ────────────────────────────────────────────────────────────|
@@ -115,7 +115,7 @@
 |
    ●○|
 ────────────────────────────────────────────────────────────|
- enter  open    ←→  version    esc  edit search|
+ enter  open    ←→  version    esc  edit search    f1  help|
 === rich 140x40 fresh without a query ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -156,7 +156,7 @@
 |
 |
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search    ?  help    q  quit|
+ enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search    f1  help    q  quit|
 === rich 100x30 fresh without a query ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -187,7 +187,7 @@
 |
 |
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search    ?  help|
+ enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search    f1  help|
 === rich 80x24 fresh without a query ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────────────────────────|
@@ -212,7 +212,7 @@
 |
 |
 ────────────────────────────────────────────────────────────────────────────────|
- enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search|
+ enter  open    ←→  version    ctrl+f  favorite    esc  edit search    f1  help|
 === rich 60x20 fresh without a query ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────|
@@ -233,7 +233,7 @@
 |
    ●○|
 ────────────────────────────────────────────────────────────|
- enter  open    ←→  version    esc  edit search|
+ enter  open    ←→  version    esc  edit search    f1  help|
 === rich 140x40 second row, a movie ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -274,7 +274,7 @@
 |
 |
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search    ?  help    q  quit|
+ enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search    f1  help    q  quit|
 === rich 100x30 second row, a movie ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -305,7 +305,7 @@
 |
 |
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search    ?  help|
+ enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search    f1  help|
 === rich 80x24 second row, a movie ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────────────────────────|
@@ -330,7 +330,7 @@
 |
 |
 ────────────────────────────────────────────────────────────────────────────────|
- enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search|
+ enter  open    ←→  version    ctrl+f  favorite    esc  edit search    f1  help|
 === rich 60x20 second row, a movie ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────|
@@ -351,7 +351,7 @@
 |
    ●○|
 ────────────────────────────────────────────────────────────|
- enter  open    ←→  version    esc  edit search|
+ enter  open    ←→  version    esc  edit search    f1  help|
 === rich 140x40 third row, TV with an audio word ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -392,7 +392,7 @@
 |
 |
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search    ?  help    q  quit|
+ enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search    f1  help    q  quit|
 === rich 100x30 third row, TV with an audio word ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -423,7 +423,7 @@
 |
 |
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search    ?  help|
+ enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search    f1  help|
 === rich 80x24 third row, TV with an audio word ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────────────────────────|
@@ -448,7 +448,7 @@
 |
 |
 ────────────────────────────────────────────────────────────────────────────────|
- enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search|
+ enter  open    ←→  version    ctrl+f  favorite    esc  edit search    f1  help|
 === rich 60x20 third row, TV with an audio word ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────|
@@ -469,7 +469,7 @@
 |
    ●○|
 ────────────────────────────────────────────────────────────|
- enter  open    ←→  version    esc  edit search|
+ enter  open    ←→  version    esc  edit search    f1  help|
 === rich 140x40 fourth row, no year and no type ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -510,7 +510,7 @@
 |
 |
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search    ?  help    q  quit|
+ enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search    f1  help    q  quit|
 === rich 100x30 fourth row, no year and no type ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -541,7 +541,7 @@
 |
 |
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search    ?  help|
+ enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search    f1  help|
 === rich 80x24 fourth row, no year and no type ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────────────────────────|
@@ -566,7 +566,7 @@
 |
 |
 ────────────────────────────────────────────────────────────────────────────────|
- enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search|
+ enter  open    ←→  version    ctrl+f  favorite    esc  edit search    f1  help|
 === rich 60x20 fourth row, no year and no type ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────|
@@ -587,7 +587,7 @@
 |
    ●○|
 ────────────────────────────────────────────────────────────|
- enter  open    ←→  version    esc  edit search|
+ enter  open    ←→  version    esc  edit search    f1  help|
 === rich 140x40 last row ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -628,7 +628,7 @@
 |
 |
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search    ?  help    q  quit|
+ enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search    f1  help    q  quit|
 === rich 100x30 last row ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -659,7 +659,7 @@
 |
 |
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search    ?  help|
+ enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search    f1  help|
 === rich 80x24 last row ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────────────────────────|
@@ -684,7 +684,7 @@
 |
 |
 ────────────────────────────────────────────────────────────────────────────────|
- enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search|
+ enter  open    ←→  version    ctrl+f  favorite    esc  edit search    f1  help|
 === rich 60x20 last row ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────|
@@ -705,7 +705,7 @@
 |
    ○●|
 ────────────────────────────────────────────────────────────|
- enter  open    ←→  version    esc  edit search|
+ enter  open    ←→  version    esc  edit search    f1  help|
 === rich 140x40 version right ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -746,7 +746,7 @@
 |
 |
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search    ?  help    q  quit|
+ enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search    f1  help    q  quit|
 === rich 100x30 version right ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -777,7 +777,7 @@
 |
 |
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search    ?  help|
+ enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search    f1  help|
 === rich 80x24 version right ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────────────────────────|
@@ -802,7 +802,7 @@
 |
 |
 ────────────────────────────────────────────────────────────────────────────────|
- enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search|
+ enter  open    ←→  version    ctrl+f  favorite    esc  edit search    f1  help|
 === rich 60x20 version right ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────|
@@ -823,7 +823,7 @@
 |
    ●○|
 ────────────────────────────────────────────────────────────|
- enter  open    ←→  version    esc  edit search|
+ enter  open    ←→  version    esc  edit search    f1  help|
 === rich 140x40 version right twice wraps ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -864,7 +864,7 @@
 |
 |
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search    ?  help    q  quit|
+ enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search    f1  help    q  quit|
 === rich 100x30 version right twice wraps ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -895,7 +895,7 @@
 |
 |
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search    ?  help|
+ enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search    f1  help|
 === rich 80x24 version right twice wraps ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────────────────────────|
@@ -920,7 +920,7 @@
 |
 |
 ────────────────────────────────────────────────────────────────────────────────|
- enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search|
+ enter  open    ←→  version    ctrl+f  favorite    esc  edit search    f1  help|
 === rich 60x20 version right twice wraps ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────|
@@ -941,7 +941,7 @@
 |
    ●○|
 ────────────────────────────────────────────────────────────|
- enter  open    ←→  version    esc  edit search|
+ enter  open    ←→  version    esc  edit search    f1  help|
 === rich 140x40 version left wraps ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -982,7 +982,7 @@
 |
 |
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search    ?  help    q  quit|
+ enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search    f1  help    q  quit|
 === rich 100x30 version left wraps ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -1013,7 +1013,7 @@
 |
 |
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search    ?  help|
+ enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search    f1  help|
 === rich 80x24 version left wraps ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────────────────────────|
@@ -1038,7 +1038,7 @@
 |
 |
 ────────────────────────────────────────────────────────────────────────────────|
- enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search|
+ enter  open    ←→  version    ctrl+f  favorite    esc  edit search    f1  help|
 === rich 60x20 version left wraps ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────|
@@ -1059,7 +1059,7 @@
 |
    ●○|
 ────────────────────────────────────────────────────────────|
- enter  open    ←→  version    esc  edit search|
+ enter  open    ←→  version    esc  edit search    f1  help|
 === rich 140x40 single version ignores right ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -1100,7 +1100,7 @@
 |
 |
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search    ?  help    q  quit|
+ enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search    f1  help    q  quit|
 === rich 100x30 single version ignores right ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -1131,7 +1131,7 @@
 |
 |
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search    ?  help|
+ enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search    f1  help|
 === rich 80x24 single version ignores right ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────────────────────────|
@@ -1156,7 +1156,7 @@
 |
 |
 ────────────────────────────────────────────────────────────────────────────────|
- enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search|
+ enter  open    ←→  version    ctrl+f  favorite    esc  edit search    f1  help|
 === rich 60x20 single version ignores right ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────|
@@ -1177,7 +1177,7 @@
 |
    ○●|
 ────────────────────────────────────────────────────────────|
- enter  open    ←→  version    esc  edit search|
+ enter  open    ←→  version    esc  edit search    f1  help|
 === rich 140x40 favorite ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -1218,7 +1218,7 @@
 |
 |
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    ←→  version    ctrl+f  unfavorite    ↑↓  move    esc  edit search    ?  help    q  quit|
+ enter  open    ←→  version    ctrl+f  unfavorite    ↑↓  move    esc  edit search    f1  help    q  quit|
 === rich 100x30 favorite ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -1249,7 +1249,7 @@
 |
 |
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    ←→  version    ctrl+f  unfavorite    ↑↓  move    esc  edit search    ?  help|
+ enter  open    ←→  version    ctrl+f  unfavorite    ↑↓  move    esc  edit search    f1  help|
 === rich 80x24 favorite ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────────────────────────|
@@ -1274,7 +1274,7 @@
 |
 |
 ────────────────────────────────────────────────────────────────────────────────|
- enter  open    ←→  version    ctrl+f  unfavorite    esc  edit search|
+ enter  open    ←→  version    esc  edit search    f1  help|
 === rich 60x20 favorite ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────|
@@ -1295,7 +1295,7 @@
 |
    ●○|
 ────────────────────────────────────────────────────────────|
- enter  open    ←→  version    esc  edit search|
+ enter  open    ←→  version    esc  edit search    f1  help|
 === rich 140x40 favorite then second row ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -1336,7 +1336,7 @@
 |
 |
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search    ?  help    q  quit|
+ enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search    f1  help    q  quit|
 === rich 100x30 favorite then second row ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -1367,7 +1367,7 @@
 |
 |
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search    ?  help|
+ enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search    f1  help|
 === rich 80x24 favorite then second row ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────────────────────────|
@@ -1392,7 +1392,7 @@
 |
 |
 ────────────────────────────────────────────────────────────────────────────────|
- enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search|
+ enter  open    ←→  version    ctrl+f  favorite    esc  edit search    f1  help|
 === rich 60x20 favorite then second row ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────|
@@ -1413,7 +1413,7 @@
 |
    ●○|
 ────────────────────────────────────────────────────────────|
- enter  open    ←→  version    esc  edit search|
+ enter  open    ←→  version    esc  edit search    f1  help|
 === rich 140x40 favorite on the second version ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -1454,7 +1454,7 @@
 |
 |
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    ←→  version    ctrl+f  unfavorite    ↑↓  move    esc  edit search    ?  help    q  quit|
+ enter  open    ←→  version    ctrl+f  unfavorite    ↑↓  move    esc  edit search    f1  help    q  quit|
 === rich 100x30 favorite on the second version ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -1485,7 +1485,7 @@
 |
 |
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    ←→  version    ctrl+f  unfavorite    ↑↓  move    esc  edit search    ?  help|
+ enter  open    ←→  version    ctrl+f  unfavorite    ↑↓  move    esc  edit search    f1  help|
 === rich 80x24 favorite on the second version ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────────────────────────|
@@ -1510,7 +1510,7 @@
 |
 |
 ────────────────────────────────────────────────────────────────────────────────|
- enter  open    ←→  version    ctrl+f  unfavorite    esc  edit search|
+ enter  open    ←→  version    esc  edit search    f1  help|
 === rich 60x20 favorite on the second version ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────|
@@ -1531,7 +1531,7 @@
 |
    ●○|
 ────────────────────────────────────────────────────────────|
- enter  open    ←→  version    esc  edit search|
+ enter  open    ←→  version    esc  edit search    f1  help|
 === rich 140x40 favorite then off ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -1572,7 +1572,7 @@
 |
 |
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search    ?  help    q  quit|
+ enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search    f1  help    q  quit|
 === rich 100x30 favorite then off ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -1603,7 +1603,7 @@
 |
 |
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search    ?  help|
+ enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search    f1  help|
 === rich 80x24 favorite then off ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────────────────────────|
@@ -1628,7 +1628,7 @@
 |
 |
 ────────────────────────────────────────────────────────────────────────────────|
- enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search|
+ enter  open    ←→  version    ctrl+f  favorite    esc  edit search    f1  help|
 === rich 60x20 favorite then off ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────|
@@ -1649,7 +1649,7 @@
 |
    ●○|
 ────────────────────────────────────────────────────────────|
- enter  open    ←→  version    esc  edit search|
+ enter  open    ←→  version    esc  edit search    f1  help|
 === rich 140x40 already a favorite on open ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -1690,7 +1690,7 @@
 |
 |
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    ←→  version    ctrl+f  unfavorite    ↑↓  move    esc  edit search    ?  help    q  quit|
+ enter  open    ←→  version    ctrl+f  unfavorite    ↑↓  move    esc  edit search    f1  help    q  quit|
 === rich 100x30 already a favorite on open ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -1721,7 +1721,7 @@
 |
 |
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    ←→  version    ctrl+f  unfavorite    ↑↓  move    esc  edit search    ?  help|
+ enter  open    ←→  version    ctrl+f  unfavorite    ↑↓  move    esc  edit search    f1  help|
 === rich 80x24 already a favorite on open ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────────────────────────|
@@ -1746,7 +1746,7 @@
 |
 |
 ────────────────────────────────────────────────────────────────────────────────|
- enter  open    ←→  version    ctrl+f  unfavorite    esc  edit search|
+ enter  open    ←→  version    esc  edit search    f1  help|
 === rich 60x20 already a favorite on open ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────|
@@ -1767,7 +1767,7 @@
 |
    ●○|
 ────────────────────────────────────────────────────────────|
- enter  open    ←→  version    esc  edit search|
+ enter  open    ←→  version    esc  edit search    f1  help|
 === rich 140x40 already a favorite, second row ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -1808,7 +1808,7 @@
 |
 |
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    ←→  version    ctrl+f  unfavorite    ↑↓  move    esc  edit search    ?  help    q  quit|
+ enter  open    ←→  version    ctrl+f  unfavorite    ↑↓  move    esc  edit search    f1  help    q  quit|
 === rich 100x30 already a favorite, second row ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -1839,7 +1839,7 @@
 |
 |
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    ←→  version    ctrl+f  unfavorite    ↑↓  move    esc  edit search    ?  help|
+ enter  open    ←→  version    ctrl+f  unfavorite    ↑↓  move    esc  edit search    f1  help|
 === rich 80x24 already a favorite, second row ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────────────────────────|
@@ -1864,7 +1864,7 @@
 |
 |
 ────────────────────────────────────────────────────────────────────────────────|
- enter  open    ←→  version    ctrl+f  unfavorite    esc  edit search|
+ enter  open    ←→  version    esc  edit search    f1  help|
 === rich 60x20 already a favorite, second row ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────|
@@ -1885,7 +1885,7 @@
 |
    ●○|
 ────────────────────────────────────────────────────────────|
- enter  open    ←→  version    esc  edit search|
+ enter  open    ←→  version    esc  edit search    f1  help|
 === rich 140x40 no favorites available ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果                                                                                       "frieren"|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -1926,7 +1926,7 @@
 |
 |
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search    ?  help    q  quit|
+ enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search    f1  help    q  quit|
 === rich 100x30 no favorites available ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果                                               "frieren"|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -1957,7 +1957,7 @@
 |
 |
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search    ?  help|
+ enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search    f1  help|
 === rich 80x24 no favorites available ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果                           "frieren"|
 ────────────────────────────────────────────────────────────────────────────────|
@@ -1982,7 +1982,7 @@
 |
 |
 ────────────────────────────────────────────────────────────────────────────────|
- enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search|
+ enter  open    ←→  version    ctrl+f  favorite    esc  edit search    f1  help|
 === rich 60x20 no favorites available ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果       "frieren"|
 ────────────────────────────────────────────────────────────|
@@ -2003,7 +2003,7 @@
 |
    ●○|
 ────────────────────────────────────────────────────────────|
- enter  open    ←→  version    esc  edit search|
+ enter  open    ←→  version    esc  edit search    f1  help|
 === rich 140x40 no favorites available, ctrl+f ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -2044,7 +2044,7 @@
 |
 |
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search    ?  help    q  quit|
+ enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search    f1  help    q  quit|
 === rich 100x30 no favorites available, ctrl+f ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -2075,7 +2075,7 @@
 |
 |
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search    ?  help|
+ enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search    f1  help|
 === rich 80x24 no favorites available, ctrl+f ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────────────────────────|
@@ -2100,7 +2100,7 @@
 |
 |
 ────────────────────────────────────────────────────────────────────────────────|
- enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search|
+ enter  open    ←→  version    ctrl+f  favorite    esc  edit search    f1  help|
 === rich 60x20 no favorites available, ctrl+f ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────|
@@ -2121,7 +2121,7 @@
 |
    ●○|
 ────────────────────────────────────────────────────────────|
- enter  open    ←→  version    esc  edit search|
+ enter  open    ←→  version    esc  edit search    f1  help|
 === rich 140x40 favorite cannot be saved ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -2162,7 +2162,7 @@
 |
 |
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search    ?  help    q  quit|
+ enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search    f1  help    q  quit|
 === rich 100x30 favorite cannot be saved ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -2193,7 +2193,7 @@
 |
 |
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search    ?  help|
+ enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search    f1  help|
 === rich 80x24 favorite cannot be saved ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────────────────────────|
@@ -2218,7 +2218,7 @@
 |
    ●○|
 ────────────────────────────────────────────────────────────────────────────────|
- enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search|
+ enter  open    ←→  version    ctrl+f  favorite    esc  edit search    f1  help|
 === rich 60x20 favorite cannot be saved ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────|
@@ -2239,7 +2239,7 @@
 |
    ●○|
 ────────────────────────────────────────────────────────────|
- enter  open    ←→  version    esc  edit search|
+ enter  open    ←→  version    esc  edit search    f1  help|
 === rich 140x40 favorite cannot be saved, moving on ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -2280,7 +2280,7 @@
 |
 |
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search    ?  help    q  quit|
+ enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search    f1  help    q  quit|
 === rich 100x30 favorite cannot be saved, moving on ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -2311,7 +2311,7 @@
 |
 |
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search    ?  help|
+ enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search    f1  help|
 === rich 80x24 favorite cannot be saved, moving on ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────────────────────────|
@@ -2336,7 +2336,7 @@
 |
    ●○|
 ────────────────────────────────────────────────────────────────────────────────|
- enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search|
+ enter  open    ←→  version    ctrl+f  favorite    esc  edit search    f1  help|
 === rich 60x20 favorite cannot be saved, moving on ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────|
@@ -2357,7 +2357,7 @@
 |
    ●○|
 ────────────────────────────────────────────────────────────|
- enter  open    ←→  version    esc  edit search|
+ enter  open    ←→  version    esc  edit search    f1  help|
 === rich 140x40 help ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -2369,7 +2369,7 @@
   enter open, play, resume ctrl+f add to or remove from FAVORITES                                                                          █|
   esc one step back esc edit the search                                                                                                    █|
   ctrl+c quit GoAnime q quit                                                                                                               █|
-  ? this help                                                                                                                              █|
+  f1 this help                                                                                                                             █|
                                                                                                                                            █|
   LISTS                                                                                                                                    █|
   type filter the list                                                                                                                     █|
@@ -2380,7 +2380,7 @@
                                                                                                                                            █|
  ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- ?  close    esc  close|
+ f1  close    esc  close|
 === rich 100x30 help ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -2392,7 +2392,7 @@
   enter open, play, resume ctrl+f add to or remove from FAVORITES                                  █|
   esc one step back esc edit the search                                                            █|
   ctrl+c quit GoAnime q quit                                                                       █|
-  ? this help                                                                                      █|
+  f1 this help                                                                                     █|
                                                                                                    █|
   LISTS                                                                                            █|
   type filter the list                                                                             █|
@@ -2403,7 +2403,7 @@
                                                                                                    █|
  ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- ?  close    esc  close|
+ f1  close    esc  close|
 === rich 80x24 help ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────────────────────────|
@@ -2415,7 +2415,7 @@
   enter open, play, resume ctrl+f add to or remove from FAVORITES              █|
   esc one step back esc edit the search                                        █|
   ctrl+c quit GoAnime q quit                                                   █|
-  ? this help                                                                  █|
+  f1 this help                                                                 █|
                                                                                █|
   LISTS                                                                        █|
   type filter the list                                                         █|
@@ -2426,7 +2426,7 @@
                                                                                █|
  ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀|
 ────────────────────────────────────────────────────────────────────────────────|
- ?  close    esc  close|
+ f1  close    esc  close|
 === rich 60x20 help ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────|
@@ -2435,7 +2435,7 @@ EVERY SCREEN    THIS SCREEN · RESULTS|
  enter       open, play, resume     ctrl+f   add to or remov|
  esc         one step back     esc      edit the search|
  ctrl+c      quit GoAnime     q        quit|
- ?           this help|
+ f1          this help|
 |
 LISTS|
  type        filter the list|
@@ -2444,7 +2444,7 @@ LISTS|
 |
 esc never quits. ctrl+c always does.|
 ────────────────────────────────────────────────────────────|
- ?  close    esc  close|
+ f1  close    esc  close|
 === rich 140x40 help with a favorite ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -2456,7 +2456,7 @@ esc never quits. ctrl+c always does.|
   enter open, play, resume ctrl+f add to or remove from FAVORITES                                                                          █|
   esc one step back esc edit the search                                                                                                    █|
   ctrl+c quit GoAnime q quit                                                                                                               █|
-  ? this help                                                                                                                              █|
+  f1 this help                                                                                                                             █|
                                                                                                                                            █|
   LISTS                                                                                                                                    █|
   type filter the list                                                                                                                     █|
@@ -2467,7 +2467,7 @@ esc never quits. ctrl+c always does.|
                                                                                                                                            █|
  ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- ?  close    esc  close|
+ f1  close    esc  close|
 === rich 100x30 help with a favorite ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -2479,7 +2479,7 @@ esc never quits. ctrl+c always does.|
   enter open, play, resume ctrl+f add to or remove from FAVORITES                                  █|
   esc one step back esc edit the search                                                            █|
   ctrl+c quit GoAnime q quit                                                                       █|
-  ? this help                                                                                      █|
+  f1 this help                                                                                     █|
                                                                                                    █|
   LISTS                                                                                            █|
   type filter the list                                                                             █|
@@ -2490,7 +2490,7 @@ esc never quits. ctrl+c always does.|
                                                                                                    █|
  ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- ?  close    esc  close|
+ f1  close    esc  close|
 === rich 80x24 help with a favorite ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────────────────────────|
@@ -2502,7 +2502,7 @@ esc never quits. ctrl+c always does.|
   enter open, play, resume ctrl+f add to or remove from FAVORITES              █|
   esc one step back esc edit the search                                        █|
   ctrl+c quit GoAnime q quit                                                   █|
-  ? this help                                                                  █|
+  f1 this help                                                                 █|
                                                                                █|
   LISTS                                                                        █|
   type filter the list                                                         █|
@@ -2513,7 +2513,7 @@ esc never quits. ctrl+c always does.|
                                                                                █|
  ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀|
 ────────────────────────────────────────────────────────────────────────────────|
- ?  close    esc  close|
+ f1  close    esc  close|
 === rich 60x20 help with a favorite ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────|
@@ -2522,7 +2522,7 @@ EVERY SCREEN    THIS SCREEN · RESULTS|
  enter       open, play, resume     ctrl+f   add to or remov|
  esc         one step back     esc      edit the search|
  ctrl+c      quit GoAnime     q        quit|
- ?           this help|
+ f1          this help|
 |
 LISTS|
  type        filter the list|
@@ -2531,7 +2531,7 @@ LISTS|
 |
 esc never quits. ctrl+c always does.|
 ────────────────────────────────────────────────────────────|
- ?  close    esc  close|
+ f1  close    esc  close|
 === rich 140x40 help closed again ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -2572,7 +2572,7 @@ esc never quits. ctrl+c always does.|
 |
 |
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search    ?  help    q  quit|
+ enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search    f1  help    q  quit|
 === rich 100x30 help closed again ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -2603,7 +2603,7 @@ esc never quits. ctrl+c always does.|
 |
 |
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search    ?  help|
+ enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search    f1  help|
 === rich 80x24 help closed again ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────────────────────────|
@@ -2628,7 +2628,7 @@ esc never quits. ctrl+c always does.|
 |
 |
 ────────────────────────────────────────────────────────────────────────────────|
- enter  open    ←→  version    ctrl+f  favorite    ↑↓  move    esc  edit search|
+ enter  open    ←→  version    ctrl+f  favorite    esc  edit search    f1  help|
 === rich 60x20 help closed again ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────|
@@ -2649,7 +2649,7 @@ esc never quits. ctrl+c always does.|
 |
    ●○|
 ────────────────────────────────────────────────────────────|
- enter  open    ←→  version    esc  edit search|
+ enter  open    ←→  version    esc  edit search    f1  help|
 === rich 140x40 filter being typed ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -2690,7 +2690,7 @@ esc never quits. ctrl+c always does.|
 |
 |
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- ↑↓  move    enter  open    esc  clear filter|
+ ↑↓  move    enter  open    esc  clear filter    f1  help|
 === rich 100x30 filter being typed ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -2721,7 +2721,7 @@ esc never quits. ctrl+c always does.|
 |
 |
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- ↑↓  move    enter  open    esc  clear filter|
+ ↑↓  move    enter  open    esc  clear filter    f1  help|
 === rich 80x24 filter being typed ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────────────────────────|
@@ -2746,7 +2746,7 @@ esc never quits. ctrl+c always does.|
 |
 |
 ────────────────────────────────────────────────────────────────────────────────|
- ↑↓  move    enter  open    esc  clear filter|
+ ↑↓  move    enter  open    esc  clear filter    f1  help|
 === rich 60x20 filter being typed ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────|
@@ -2767,7 +2767,7 @@ esc never quits. ctrl+c always does.|
 |
    ●○|
 ────────────────────────────────────────────────────────────|
- ↑↓  move    enter  open    esc  clear filter|
+ ↑↓  move    enter  open    esc  clear filter    f1  help|
 === rich 140x40 filter applied ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -2808,7 +2808,7 @@ esc never quits. ctrl+c always does.|
 |
 |
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- ↑↓  move    enter  open    esc  clear filter|
+ ↑↓  move    enter  open    esc  clear filter    f1  help|
 === rich 100x30 filter applied ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -2839,7 +2839,7 @@ esc never quits. ctrl+c always does.|
 |
 |
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- ↑↓  move    enter  open    esc  clear filter|
+ ↑↓  move    enter  open    esc  clear filter    f1  help|
 === rich 80x24 filter applied ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────────────────────────|
@@ -2864,7 +2864,7 @@ esc never quits. ctrl+c always does.|
 |
 |
 ────────────────────────────────────────────────────────────────────────────────|
- ↑↓  move    enter  open    esc  clear filter|
+ ↑↓  move    enter  open    esc  clear filter    f1  help|
 === rich 60x20 filter applied ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────|
@@ -2885,7 +2885,7 @@ esc never quits. ctrl+c always does.|
 |
 |
 ────────────────────────────────────────────────────────────|
- ↑↓  move    enter  open    esc  clear filter|
+ ↑↓  move    enter  open    esc  clear filter    f1  help|
 === rich 140x40 filter with no match ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -2926,7 +2926,7 @@ esc never quits. ctrl+c always does.|
 |
 |
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- ↑↓  move    enter  open    esc  clear filter|
+ ↑↓  move    enter  open    esc  clear filter    f1  help|
 === rich 100x30 filter with no match ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -2957,7 +2957,7 @@ filtered                                                                        
 |
 |
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- ↑↓  move    enter  open    esc  clear filter|
+ ↑↓  move    enter  open    esc  clear filter    f1  help|
 === rich 80x24 filter with no match ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────────────────────────|
@@ -2982,7 +2982,7 @@ filtered                                                                        
 |
 |
 ────────────────────────────────────────────────────────────────────────────────|
- ↑↓  move    enter  open    esc  clear filter|
+ ↑↓  move    enter  open    esc  clear filter    f1  help|
 === rich 60x20 filter with no match ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────|
@@ -3003,7 +3003,7 @@ filtered                                                                        
 |
 |
 ────────────────────────────────────────────────────────────|
- ↑↓  move    enter  open    esc  clear filter|
+ ↑↓  move    enter  open    esc  clear filter    f1  help|
 === rich 140x40 filter applied on a favorite ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -3044,7 +3044,7 @@ filtered                                                                        
 |
 |
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- ↑↓  move    enter  open    esc  clear filter|
+ ↑↓  move    enter  open    esc  clear filter    f1  help|
 === rich 100x30 filter applied on a favorite ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -3075,7 +3075,7 @@ filtered                                                                        
 |
 |
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- ↑↓  move    enter  open    esc  clear filter|
+ ↑↓  move    enter  open    esc  clear filter    f1  help|
 === rich 80x24 filter applied on a favorite ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────────────────────────|
@@ -3100,7 +3100,7 @@ filtered                                                                        
 |
 |
 ────────────────────────────────────────────────────────────────────────────────|
- ↑↓  move    enter  open    esc  clear filter|
+ ↑↓  move    enter  open    esc  clear filter    f1  help|
 === rich 60x20 filter applied on a favorite ===
  GOANIME  ゴーアニメ  SEARCH › RESULTS  結果|
 ────────────────────────────────────────────────────────────|
@@ -3121,7 +3121,7 @@ filtered                                                                        
 |
 |
 ────────────────────────────────────────────────────────────|
- ↑↓  move    enter  open    esc  clear filter|
+ ↑↓  move    enter  open    esc  clear filter    f1  help|
 === plain 140x40 fresh ===
  GOANIME   SEARCH > RESULTS                                                                                                        "frieren"|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -3162,7 +3162,7 @@ HiAnime English · Sub|
 enter opens it on AnimeFire|
 ctrl+f adds it to FAVORITES|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    <->  version    ctrl+f  favorite    up/dn  move    esc  edit search    ?  help    q  quit|
+ enter  open    <->  version    ctrl+f  favorite    up/dn  move    esc  edit search    f1  help    q  quit|
 === plain 100x30 fresh ===
  GOANIME   SEARCH > RESULTS                                                                "frieren"|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -3193,7 +3193,7 @@ HiAnime English · Sub|
 enter opens it on AnimeFire|
 ctrl+f adds it to FAVORITES|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    <->  version    ctrl+f  favorite    up/dn  move    esc  edit search    ?  help|
+ enter  open    <->  version    ctrl+f  favorite    up/dn  move    esc  edit search    f1  help|
 === plain 80x24 fresh ===
  GOANIME   SEARCH > RESULTS                                            "frieren"|
 ────────────────────────────────────────────────────────────────────────────────|
@@ -3218,7 +3218,7 @@ HiAnime English · Sub|
 enter opens it on AnimeFire|
 ctrl+f adds it to FAVORITES|
 ────────────────────────────────────────────────────────────────────────────────|
- enter  open    <->  version    ctrl+f  favorite    esc  edit search|
+ enter  open    <->  version    ctrl+f  favorite    esc  edit search    f1  help|
 === plain 60x20 fresh ===
  GOANIME   SEARCH > RESULTS                        "frieren"|
 ────────────────────────────────────────────────────────────|
@@ -3239,7 +3239,7 @@ VERSIONS 2 · left/right to choose|
 HiAnime English · Sub|
 |
 ────────────────────────────────────────────────────────────|
- enter  open    <->  version    esc  edit search|
+ enter  open    <->  version    esc  edit search    f1  help|
 === plain 140x40 fresh without a query ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -3280,7 +3280,7 @@ HiAnime English · Sub|
 enter opens it on AnimeFire|
 ctrl+f adds it to FAVORITES|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    <->  version    ctrl+f  favorite    up/dn  move    esc  edit search    ?  help    q  quit|
+ enter  open    <->  version    ctrl+f  favorite    up/dn  move    esc  edit search    f1  help    q  quit|
 === plain 100x30 fresh without a query ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -3311,7 +3311,7 @@ HiAnime English · Sub|
 enter opens it on AnimeFire|
 ctrl+f adds it to FAVORITES|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    <->  version    ctrl+f  favorite    up/dn  move    esc  edit search    ?  help|
+ enter  open    <->  version    ctrl+f  favorite    up/dn  move    esc  edit search    f1  help|
 === plain 80x24 fresh without a query ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────────────────────────|
@@ -3336,7 +3336,7 @@ HiAnime English · Sub|
 enter opens it on AnimeFire|
 ctrl+f adds it to FAVORITES|
 ────────────────────────────────────────────────────────────────────────────────|
- enter  open    <->  version    ctrl+f  favorite    esc  edit search|
+ enter  open    <->  version    ctrl+f  favorite    esc  edit search    f1  help|
 === plain 60x20 fresh without a query ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────|
@@ -3357,7 +3357,7 @@ VERSIONS 2 · left/right to choose|
 HiAnime English · Sub|
 |
 ────────────────────────────────────────────────────────────|
- enter  open    <->  version    esc  edit search|
+ enter  open    <->  version    esc  edit search    f1  help|
 === plain 140x40 second row, a movie ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -3398,7 +3398,7 @@ VERSIONS 1|
 enter opens it on StartFlix|
 ctrl+f adds it to FAVORITES|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    <->  version    ctrl+f  favorite    up/dn  move    esc  edit search    ?  help    q  quit|
+ enter  open    <->  version    ctrl+f  favorite    up/dn  move    esc  edit search    f1  help    q  quit|
 === plain 100x30 second row, a movie ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -3429,7 +3429,7 @@ VERSIONS 1|
 enter opens it on StartFlix|
 ctrl+f adds it to FAVORITES|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    <->  version    ctrl+f  favorite    up/dn  move    esc  edit search    ?  help|
+ enter  open    <->  version    ctrl+f  favorite    up/dn  move    esc  edit search    f1  help|
 === plain 80x24 second row, a movie ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────────────────────────|
@@ -3454,7 +3454,7 @@ VERSIONS 1|
 enter opens it on StartFlix|
 ctrl+f adds it to FAVORITES|
 ────────────────────────────────────────────────────────────────────────────────|
- enter  open    <->  version    ctrl+f  favorite    esc  edit search|
+ enter  open    <->  version    ctrl+f  favorite    esc  edit search    f1  help|
 === plain 60x20 second row, a movie ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────|
@@ -3475,7 +3475,7 @@ VERSIONS 1|
 |
 enter opens it on StartFlix|
 ────────────────────────────────────────────────────────────|
- enter  open    <->  version    esc  edit search|
+ enter  open    <->  version    esc  edit search    f1  help|
 === plain 140x40 third row, TV with an audio word ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -3516,7 +3516,7 @@ VERSIONS 1|
 enter opens it on Pobreflix|
 ctrl+f adds it to FAVORITES|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    <->  version    ctrl+f  favorite    up/dn  move    esc  edit search    ?  help    q  quit|
+ enter  open    <->  version    ctrl+f  favorite    up/dn  move    esc  edit search    f1  help    q  quit|
 === plain 100x30 third row, TV with an audio word ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -3547,7 +3547,7 @@ VERSIONS 1|
 enter opens it on Pobreflix|
 ctrl+f adds it to FAVORITES|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    <->  version    ctrl+f  favorite    up/dn  move    esc  edit search    ?  help|
+ enter  open    <->  version    ctrl+f  favorite    up/dn  move    esc  edit search    f1  help|
 === plain 80x24 third row, TV with an audio word ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────────────────────────|
@@ -3572,7 +3572,7 @@ VERSIONS 1|
 enter opens it on Pobreflix|
 ctrl+f adds it to FAVORITES|
 ────────────────────────────────────────────────────────────────────────────────|
- enter  open    <->  version    ctrl+f  favorite    esc  edit search|
+ enter  open    <->  version    ctrl+f  favorite    esc  edit search    f1  help|
 === plain 60x20 third row, TV with an audio word ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────|
@@ -3593,7 +3593,7 @@ VERSIONS 1|
 |
 enter opens it on Pobreflix|
 ────────────────────────────────────────────────────────────|
- enter  open    <->  version    esc  edit search|
+ enter  open    <->  version    esc  edit search    f1  help|
 === plain 140x40 fourth row, no year and no type ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -3634,7 +3634,7 @@ VERSIONS 1|
 enter opens it on Goyabu|
 ctrl+f adds it to FAVORITES|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    <->  version    ctrl+f  favorite    up/dn  move    esc  edit search    ?  help    q  quit|
+ enter  open    <->  version    ctrl+f  favorite    up/dn  move    esc  edit search    f1  help    q  quit|
 === plain 100x30 fourth row, no year and no type ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -3665,7 +3665,7 @@ VERSIONS 1|
 enter opens it on Goyabu|
 ctrl+f adds it to FAVORITES|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    <->  version    ctrl+f  favorite    up/dn  move    esc  edit search    ?  help|
+ enter  open    <->  version    ctrl+f  favorite    up/dn  move    esc  edit search    f1  help|
 === plain 80x24 fourth row, no year and no type ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────────────────────────|
@@ -3690,7 +3690,7 @@ VERSIONS 1|
 enter opens it on Goyabu|
 ctrl+f adds it to FAVORITES|
 ────────────────────────────────────────────────────────────────────────────────|
- enter  open    <->  version    ctrl+f  favorite    esc  edit search|
+ enter  open    <->  version    ctrl+f  favorite    esc  edit search    f1  help|
 === plain 60x20 fourth row, no year and no type ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────|
@@ -3711,7 +3711,7 @@ VERSIONS 1|
 enter opens it on Goyabu|
 ctrl+f adds it to FAVORITES|
 ────────────────────────────────────────────────────────────|
- enter  open    <->  version    esc  edit search|
+ enter  open    <->  version    esc  edit search    f1  help|
 === plain 140x40 last row ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -3752,7 +3752,7 @@ VERSIONS 1|
 enter opens it on AnimeFire|
 ctrl+f adds it to FAVORITES|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    <->  version    ctrl+f  favorite    up/dn  move    esc  edit search    ?  help    q  quit|
+ enter  open    <->  version    ctrl+f  favorite    up/dn  move    esc  edit search    f1  help    q  quit|
 === plain 100x30 last row ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -3783,7 +3783,7 @@ VERSIONS 1|
 enter opens it on AnimeFire|
 ctrl+f adds it to FAVORITES|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    <->  version    ctrl+f  favorite    up/dn  move    esc  edit search    ?  help|
+ enter  open    <->  version    ctrl+f  favorite    up/dn  move    esc  edit search    f1  help|
 === plain 80x24 last row ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────────────────────────|
@@ -3808,7 +3808,7 @@ VERSIONS 1|
 enter opens it on AnimeFire|
 ctrl+f adds it to FAVORITES|
 ────────────────────────────────────────────────────────────────────────────────|
- enter  open    <->  version    ctrl+f  favorite    esc  edit search|
+ enter  open    <->  version    ctrl+f  favorite    esc  edit search    f1  help|
 === plain 60x20 last row ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────|
@@ -3829,7 +3829,7 @@ VERSIONS 1|
 |
 enter opens it on AnimeFire|
 ────────────────────────────────────────────────────────────|
- enter  open    <->  version    esc  edit search|
+ enter  open    <->  version    esc  edit search    f1  help|
 === plain 140x40 version right ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -3870,7 +3870,7 @@ AnimeFire PT-BR · Legendado|
 enter opens it on HiAnime|
 ctrl+f adds it to FAVORITES|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    <->  version    ctrl+f  favorite    up/dn  move    esc  edit search    ?  help    q  quit|
+ enter  open    <->  version    ctrl+f  favorite    up/dn  move    esc  edit search    f1  help    q  quit|
 === plain 100x30 version right ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -3901,7 +3901,7 @@ AnimeFire PT-BR · Legendado|
 enter opens it on HiAnime|
 ctrl+f adds it to FAVORITES|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    <->  version    ctrl+f  favorite    up/dn  move    esc  edit search    ?  help|
+ enter  open    <->  version    ctrl+f  favorite    up/dn  move    esc  edit search    f1  help|
 === plain 80x24 version right ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────────────────────────|
@@ -3926,7 +3926,7 @@ AnimeFire PT-BR · Legendado|
 enter opens it on HiAnime|
 ctrl+f adds it to FAVORITES|
 ────────────────────────────────────────────────────────────────────────────────|
- enter  open    <->  version    ctrl+f  favorite    esc  edit search|
+ enter  open    <->  version    ctrl+f  favorite    esc  edit search    f1  help|
 === plain 60x20 version right ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────|
@@ -3947,7 +3947,7 @@ AnimeFire PT-BR · Legendado|
 > HiAnime English · Sub|
 |
 ────────────────────────────────────────────────────────────|
- enter  open    <->  version    esc  edit search|
+ enter  open    <->  version    esc  edit search    f1  help|
 === plain 140x40 version right twice wraps ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -3988,7 +3988,7 @@ HiAnime English · Sub|
 enter opens it on AnimeFire|
 ctrl+f adds it to FAVORITES|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    <->  version    ctrl+f  favorite    up/dn  move    esc  edit search    ?  help    q  quit|
+ enter  open    <->  version    ctrl+f  favorite    up/dn  move    esc  edit search    f1  help    q  quit|
 === plain 100x30 version right twice wraps ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -4019,7 +4019,7 @@ HiAnime English · Sub|
 enter opens it on AnimeFire|
 ctrl+f adds it to FAVORITES|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    <->  version    ctrl+f  favorite    up/dn  move    esc  edit search    ?  help|
+ enter  open    <->  version    ctrl+f  favorite    up/dn  move    esc  edit search    f1  help|
 === plain 80x24 version right twice wraps ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────────────────────────|
@@ -4044,7 +4044,7 @@ HiAnime English · Sub|
 enter opens it on AnimeFire|
 ctrl+f adds it to FAVORITES|
 ────────────────────────────────────────────────────────────────────────────────|
- enter  open    <->  version    ctrl+f  favorite    esc  edit search|
+ enter  open    <->  version    ctrl+f  favorite    esc  edit search    f1  help|
 === plain 60x20 version right twice wraps ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────|
@@ -4065,7 +4065,7 @@ VERSIONS 2 · left/right to choose|
 HiAnime English · Sub|
 |
 ────────────────────────────────────────────────────────────|
- enter  open    <->  version    esc  edit search|
+ enter  open    <->  version    esc  edit search    f1  help|
 === plain 140x40 version left wraps ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -4106,7 +4106,7 @@ AnimeFire PT-BR · Legendado|
 enter opens it on HiAnime|
 ctrl+f adds it to FAVORITES|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    <->  version    ctrl+f  favorite    up/dn  move    esc  edit search    ?  help    q  quit|
+ enter  open    <->  version    ctrl+f  favorite    up/dn  move    esc  edit search    f1  help    q  quit|
 === plain 100x30 version left wraps ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -4137,7 +4137,7 @@ AnimeFire PT-BR · Legendado|
 enter opens it on HiAnime|
 ctrl+f adds it to FAVORITES|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    <->  version    ctrl+f  favorite    up/dn  move    esc  edit search    ?  help|
+ enter  open    <->  version    ctrl+f  favorite    up/dn  move    esc  edit search    f1  help|
 === plain 80x24 version left wraps ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────────────────────────|
@@ -4162,7 +4162,7 @@ AnimeFire PT-BR · Legendado|
 enter opens it on HiAnime|
 ctrl+f adds it to FAVORITES|
 ────────────────────────────────────────────────────────────────────────────────|
- enter  open    <->  version    ctrl+f  favorite    esc  edit search|
+ enter  open    <->  version    ctrl+f  favorite    esc  edit search    f1  help|
 === plain 60x20 version left wraps ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────|
@@ -4183,7 +4183,7 @@ AnimeFire PT-BR · Legendado|
 > HiAnime English · Sub|
 |
 ────────────────────────────────────────────────────────────|
- enter  open    <->  version    esc  edit search|
+ enter  open    <->  version    esc  edit search    f1  help|
 === plain 140x40 single version ignores right ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -4224,7 +4224,7 @@ VERSIONS 1|
 enter opens it on StartFlix|
 ctrl+f adds it to FAVORITES|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    <->  version    ctrl+f  favorite    up/dn  move    esc  edit search    ?  help    q  quit|
+ enter  open    <->  version    ctrl+f  favorite    up/dn  move    esc  edit search    f1  help    q  quit|
 === plain 100x30 single version ignores right ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -4255,7 +4255,7 @@ VERSIONS 1|
 enter opens it on AnimeFire|
 ctrl+f adds it to FAVORITES|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    <->  version    ctrl+f  favorite    up/dn  move    esc  edit search    ?  help|
+ enter  open    <->  version    ctrl+f  favorite    up/dn  move    esc  edit search    f1  help|
 === plain 80x24 single version ignores right ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────────────────────────|
@@ -4280,7 +4280,7 @@ VERSIONS 1|
 enter opens it on Pobreflix|
 ctrl+f adds it to FAVORITES|
 ────────────────────────────────────────────────────────────────────────────────|
- enter  open    <->  version    ctrl+f  favorite    esc  edit search|
+ enter  open    <->  version    ctrl+f  favorite    esc  edit search    f1  help|
 === plain 60x20 single version ignores right ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────|
@@ -4301,7 +4301,7 @@ VERSIONS 1|
 |
 enter opens it on Pobreflix|
 ────────────────────────────────────────────────────────────|
- enter  open    <->  version    esc  edit search|
+ enter  open    <->  version    esc  edit search    f1  help|
 === plain 140x40 favorite ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -4342,7 +4342,7 @@ HiAnime English · Sub|
 enter opens it on AnimeFire|
 ctrl+f takes it off FAVORITES|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    <->  version    ctrl+f  unfavorite    up/dn  move    esc  edit search    ?  help    q  quit|
+ enter  open    <->  version    ctrl+f  unfavorite    up/dn  move    esc  edit search    f1  help    q  quit|
 === plain 100x30 favorite ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -4373,7 +4373,7 @@ HiAnime English · Sub|
 enter opens it on AnimeFire|
 ctrl+f takes it off FAVORITES|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    <->  version    ctrl+f  unfavorite    up/dn  move    esc  edit search    ?  help|
+ enter  open    <->  version    ctrl+f  unfavorite    up/dn  move    esc  edit search    f1  help|
 === plain 80x24 favorite ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────────────────────────|
@@ -4398,7 +4398,7 @@ HiAnime English · Sub|
 enter opens it on AnimeFire|
 ctrl+f takes it off FAVORITES|
 ────────────────────────────────────────────────────────────────────────────────|
- enter  open    <->  version    ctrl+f  unfavorite    esc  edit search|
+ enter  open    <->  version    esc  edit search    f1  help|
 === plain 60x20 favorite ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────|
@@ -4419,7 +4419,7 @@ VERSIONS 2 · left/right to choose|
 HiAnime English · Sub|
 |
 ────────────────────────────────────────────────────────────|
- enter  open    <->  version    esc  edit search|
+ enter  open    <->  version    esc  edit search    f1  help|
 === plain 140x40 favorite then second row ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -4460,7 +4460,7 @@ VERSIONS 1|
 enter opens it on StartFlix|
 ctrl+f adds it to FAVORITES|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    <->  version    ctrl+f  favorite    up/dn  move    esc  edit search    ?  help    q  quit|
+ enter  open    <->  version    ctrl+f  favorite    up/dn  move    esc  edit search    f1  help    q  quit|
 === plain 100x30 favorite then second row ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -4491,7 +4491,7 @@ VERSIONS 1|
 enter opens it on StartFlix|
 ctrl+f adds it to FAVORITES|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    <->  version    ctrl+f  favorite    up/dn  move    esc  edit search    ?  help|
+ enter  open    <->  version    ctrl+f  favorite    up/dn  move    esc  edit search    f1  help|
 === plain 80x24 favorite then second row ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────────────────────────|
@@ -4516,7 +4516,7 @@ VERSIONS 1|
 enter opens it on StartFlix|
 ctrl+f adds it to FAVORITES|
 ────────────────────────────────────────────────────────────────────────────────|
- enter  open    <->  version    ctrl+f  favorite    esc  edit search|
+ enter  open    <->  version    ctrl+f  favorite    esc  edit search    f1  help|
 === plain 60x20 favorite then second row ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────|
@@ -4537,7 +4537,7 @@ VERSIONS 1|
 |
 enter opens it on StartFlix|
 ────────────────────────────────────────────────────────────|
- enter  open    <->  version    esc  edit search|
+ enter  open    <->  version    esc  edit search    f1  help|
 === plain 140x40 favorite on the second version ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -4578,7 +4578,7 @@ AnimeFire PT-BR · Legendado|
 enter opens it on HiAnime|
 ctrl+f takes it off FAVORITES|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    <->  version    ctrl+f  unfavorite    up/dn  move    esc  edit search    ?  help    q  quit|
+ enter  open    <->  version    ctrl+f  unfavorite    up/dn  move    esc  edit search    f1  help    q  quit|
 === plain 100x30 favorite on the second version ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -4609,7 +4609,7 @@ AnimeFire PT-BR · Legendado|
 enter opens it on HiAnime|
 ctrl+f takes it off FAVORITES|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    <->  version    ctrl+f  unfavorite    up/dn  move    esc  edit search    ?  help|
+ enter  open    <->  version    ctrl+f  unfavorite    up/dn  move    esc  edit search    f1  help|
 === plain 80x24 favorite on the second version ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────────────────────────|
@@ -4634,7 +4634,7 @@ AnimeFire PT-BR · Legendado|
 enter opens it on HiAnime|
 ctrl+f takes it off FAVORITES|
 ────────────────────────────────────────────────────────────────────────────────|
- enter  open    <->  version    ctrl+f  unfavorite    esc  edit search|
+ enter  open    <->  version    esc  edit search    f1  help|
 === plain 60x20 favorite on the second version ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────|
@@ -4655,7 +4655,7 @@ AnimeFire PT-BR · Legendado|
 > HiAnime English · Sub|
 |
 ────────────────────────────────────────────────────────────|
- enter  open    <->  version    esc  edit search|
+ enter  open    <->  version    esc  edit search    f1  help|
 === plain 140x40 favorite then off ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -4696,7 +4696,7 @@ HiAnime English · Sub|
 enter opens it on AnimeFire|
 ctrl+f adds it to FAVORITES|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    <->  version    ctrl+f  favorite    up/dn  move    esc  edit search    ?  help    q  quit|
+ enter  open    <->  version    ctrl+f  favorite    up/dn  move    esc  edit search    f1  help    q  quit|
 === plain 100x30 favorite then off ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -4727,7 +4727,7 @@ HiAnime English · Sub|
 enter opens it on AnimeFire|
 ctrl+f adds it to FAVORITES|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    <->  version    ctrl+f  favorite    up/dn  move    esc  edit search    ?  help|
+ enter  open    <->  version    ctrl+f  favorite    up/dn  move    esc  edit search    f1  help|
 === plain 80x24 favorite then off ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────────────────────────|
@@ -4752,7 +4752,7 @@ HiAnime English · Sub|
 enter opens it on AnimeFire|
 ctrl+f adds it to FAVORITES|
 ────────────────────────────────────────────────────────────────────────────────|
- enter  open    <->  version    ctrl+f  favorite    esc  edit search|
+ enter  open    <->  version    ctrl+f  favorite    esc  edit search    f1  help|
 === plain 60x20 favorite then off ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────|
@@ -4773,7 +4773,7 @@ VERSIONS 2 · left/right to choose|
 HiAnime English · Sub|
 |
 ────────────────────────────────────────────────────────────|
- enter  open    <->  version    esc  edit search|
+ enter  open    <->  version    esc  edit search    f1  help|
 === plain 140x40 already a favorite on open ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -4814,7 +4814,7 @@ HiAnime English · Sub|
 enter opens it on AnimeFire|
 ctrl+f takes it off FAVORITES|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    <->  version    ctrl+f  unfavorite    up/dn  move    esc  edit search    ?  help    q  quit|
+ enter  open    <->  version    ctrl+f  unfavorite    up/dn  move    esc  edit search    f1  help    q  quit|
 === plain 100x30 already a favorite on open ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -4845,7 +4845,7 @@ HiAnime English · Sub|
 enter opens it on AnimeFire|
 ctrl+f takes it off FAVORITES|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    <->  version    ctrl+f  unfavorite    up/dn  move    esc  edit search    ?  help|
+ enter  open    <->  version    ctrl+f  unfavorite    up/dn  move    esc  edit search    f1  help|
 === plain 80x24 already a favorite on open ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────────────────────────|
@@ -4870,7 +4870,7 @@ HiAnime English · Sub|
 enter opens it on AnimeFire|
 ctrl+f takes it off FAVORITES|
 ────────────────────────────────────────────────────────────────────────────────|
- enter  open    <->  version    ctrl+f  unfavorite    esc  edit search|
+ enter  open    <->  version    esc  edit search    f1  help|
 === plain 60x20 already a favorite on open ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────|
@@ -4891,7 +4891,7 @@ VERSIONS 2 · left/right to choose|
 HiAnime English · Sub|
 |
 ────────────────────────────────────────────────────────────|
- enter  open    <->  version    esc  edit search|
+ enter  open    <->  version    esc  edit search    f1  help|
 === plain 140x40 already a favorite, second row ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -4932,7 +4932,7 @@ VERSIONS 1|
 enter opens it on StartFlix|
 ctrl+f takes it off FAVORITES|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    <->  version    ctrl+f  unfavorite    up/dn  move    esc  edit search    ?  help    q  quit|
+ enter  open    <->  version    ctrl+f  unfavorite    up/dn  move    esc  edit search    f1  help    q  quit|
 === plain 100x30 already a favorite, second row ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -4963,7 +4963,7 @@ VERSIONS 1|
 enter opens it on StartFlix|
 ctrl+f takes it off FAVORITES|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    <->  version    ctrl+f  unfavorite    up/dn  move    esc  edit search    ?  help|
+ enter  open    <->  version    ctrl+f  unfavorite    up/dn  move    esc  edit search    f1  help|
 === plain 80x24 already a favorite, second row ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────────────────────────|
@@ -4988,7 +4988,7 @@ VERSIONS 1|
 enter opens it on StartFlix|
 ctrl+f takes it off FAVORITES|
 ────────────────────────────────────────────────────────────────────────────────|
- enter  open    <->  version    ctrl+f  unfavorite    esc  edit search|
+ enter  open    <->  version    esc  edit search    f1  help|
 === plain 60x20 already a favorite, second row ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────|
@@ -5009,7 +5009,7 @@ VERSIONS 1|
 |
 enter opens it on StartFlix|
 ────────────────────────────────────────────────────────────|
- enter  open    <->  version    esc  edit search|
+ enter  open    <->  version    esc  edit search    f1  help|
 === plain 140x40 no favorites available ===
  GOANIME   SEARCH > RESULTS                                                                                                        "frieren"|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -5050,7 +5050,7 @@ HiAnime English · Sub|
 |
 enter opens it on AnimeFire|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    <->  version    ctrl+f  favorite    up/dn  move    esc  edit search    ?  help    q  quit|
+ enter  open    <->  version    ctrl+f  favorite    up/dn  move    esc  edit search    f1  help    q  quit|
 === plain 100x30 no favorites available ===
  GOANIME   SEARCH > RESULTS                                                                "frieren"|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -5081,7 +5081,7 @@ HiAnime English · Sub|
 |
 enter opens it on AnimeFire|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    <->  version    ctrl+f  favorite    up/dn  move    esc  edit search    ?  help|
+ enter  open    <->  version    ctrl+f  favorite    up/dn  move    esc  edit search    f1  help|
 === plain 80x24 no favorites available ===
  GOANIME   SEARCH > RESULTS                                            "frieren"|
 ────────────────────────────────────────────────────────────────────────────────|
@@ -5106,7 +5106,7 @@ HiAnime English · Sub|
 |
 enter opens it on AnimeFire|
 ────────────────────────────────────────────────────────────────────────────────|
- enter  open    <->  version    ctrl+f  favorite    esc  edit search|
+ enter  open    <->  version    ctrl+f  favorite    esc  edit search    f1  help|
 === plain 60x20 no favorites available ===
  GOANIME   SEARCH > RESULTS                        "frieren"|
 ────────────────────────────────────────────────────────────|
@@ -5127,7 +5127,7 @@ VERSIONS 2 · left/right to choose|
 HiAnime English · Sub|
 |
 ────────────────────────────────────────────────────────────|
- enter  open    <->  version    esc  edit search|
+ enter  open    <->  version    esc  edit search    f1  help|
 === plain 140x40 no favorites available, ctrl+f ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -5168,7 +5168,7 @@ HiAnime English · Sub|
 |
 enter opens it on AnimeFire|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    <->  version    ctrl+f  favorite    up/dn  move    esc  edit search    ?  help    q  quit|
+ enter  open    <->  version    ctrl+f  favorite    up/dn  move    esc  edit search    f1  help    q  quit|
 === plain 100x30 no favorites available, ctrl+f ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -5199,7 +5199,7 @@ HiAnime English · Sub|
 |
 enter opens it on AnimeFire|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    <->  version    ctrl+f  favorite    up/dn  move    esc  edit search    ?  help|
+ enter  open    <->  version    ctrl+f  favorite    up/dn  move    esc  edit search    f1  help|
 === plain 80x24 no favorites available, ctrl+f ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────────────────────────|
@@ -5224,7 +5224,7 @@ HiAnime English · Sub|
 |
 enter opens it on AnimeFire|
 ────────────────────────────────────────────────────────────────────────────────|
- enter  open    <->  version    ctrl+f  favorite    esc  edit search|
+ enter  open    <->  version    ctrl+f  favorite    esc  edit search    f1  help|
 === plain 60x20 no favorites available, ctrl+f ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────|
@@ -5245,7 +5245,7 @@ VERSIONS 2 · left/right to choose|
 HiAnime English · Sub|
 |
 ────────────────────────────────────────────────────────────|
- enter  open    <->  version    esc  edit search|
+ enter  open    <->  version    esc  edit search    f1  help|
 === plain 140x40 favorite cannot be saved ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -5286,7 +5286,7 @@ HiAnime English · Sub|
 enter opens it on AnimeFire|
 ctrl+f adds it to FAVORITES|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    <->  version    ctrl+f  favorite    up/dn  move    esc  edit search    ?  help    q  quit|
+ enter  open    <->  version    ctrl+f  favorite    up/dn  move    esc  edit search    f1  help    q  quit|
 === plain 100x30 favorite cannot be saved ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -5317,7 +5317,7 @@ HiAnime English · Sub|
 enter opens it on AnimeFire|
 ctrl+f adds it to FAVORITES|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    <->  version    ctrl+f  favorite    up/dn  move    esc  edit search    ?  help|
+ enter  open    <->  version    ctrl+f  favorite    up/dn  move    esc  edit search    f1  help|
 === plain 80x24 favorite cannot be saved ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────────────────────────|
@@ -5342,7 +5342,7 @@ HiAnime English · Sub|
 enter opens it on AnimeFire|
 ctrl+f adds it to FAVORITES|
 ────────────────────────────────────────────────────────────────────────────────|
- enter  open    <->  version    ctrl+f  favorite    esc  edit search|
+ enter  open    <->  version    ctrl+f  favorite    esc  edit search    f1  help|
 === plain 60x20 favorite cannot be saved ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────|
@@ -5363,7 +5363,7 @@ VERSIONS 2 · left/right to choose|
 |
 > AnimeFire PT-BR · Legendado|
 ────────────────────────────────────────────────────────────|
- enter  open    <->  version    esc  edit search|
+ enter  open    <->  version    esc  edit search    f1  help|
 === plain 140x40 favorite cannot be saved, moving on ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -5404,7 +5404,7 @@ VERSIONS 1|
 enter opens it on StartFlix|
 ctrl+f adds it to FAVORITES|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    <->  version    ctrl+f  favorite    up/dn  move    esc  edit search    ?  help    q  quit|
+ enter  open    <->  version    ctrl+f  favorite    up/dn  move    esc  edit search    f1  help    q  quit|
 === plain 100x30 favorite cannot be saved, moving on ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -5435,7 +5435,7 @@ VERSIONS 1|
 enter opens it on StartFlix|
 ctrl+f adds it to FAVORITES|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    <->  version    ctrl+f  favorite    up/dn  move    esc  edit search    ?  help|
+ enter  open    <->  version    ctrl+f  favorite    up/dn  move    esc  edit search    f1  help|
 === plain 80x24 favorite cannot be saved, moving on ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────────────────────────|
@@ -5460,7 +5460,7 @@ VERSIONS 1|
 enter opens it on StartFlix|
 ctrl+f adds it to FAVORITES|
 ────────────────────────────────────────────────────────────────────────────────|
- enter  open    <->  version    ctrl+f  favorite    esc  edit search|
+ enter  open    <->  version    ctrl+f  favorite    esc  edit search    f1  help|
 === plain 60x20 favorite cannot be saved, moving on ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────|
@@ -5481,7 +5481,7 @@ VERSIONS 1|
 |
 > StartFlix PT-BR|
 ────────────────────────────────────────────────────────────|
- enter  open    <->  version    esc  edit search|
+ enter  open    <->  version    esc  edit search    f1  help|
 === plain 140x40 help ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -5492,7 +5492,7 @@ EVERY SCREEN    THIS SCREEN - RESULTS|
  enter       open, play, resume     ctrl+f       add to or remove from FAVORITES|
  esc         one step back     esc          edit the search|
  ctrl+c      quit GoAnime     q            quit|
- ?           this help|
+ f1          this help|
 |
 LISTS|
  type        filter the list|
@@ -5501,7 +5501,7 @@ LISTS|
 |
 esc never quits. ctrl+c always does.|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- ?  close    esc  close|
+ f1  close    esc  close|
 === plain 100x30 help ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -5512,7 +5512,7 @@ EVERY SCREEN    THIS SCREEN - RESULTS|
  enter       open, play, resume     ctrl+f       add to or remove from FAVORITES|
  esc         one step back     esc          edit the search|
  ctrl+c      quit GoAnime     q            quit|
- ?           this help|
+ f1          this help|
 |
 LISTS|
  type        filter the list|
@@ -5521,7 +5521,7 @@ LISTS|
 |
 esc never quits. ctrl+c always does.|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- ?  close    esc  close|
+ f1  close    esc  close|
 === plain 80x24 help ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────────────────────────|
@@ -5532,7 +5532,7 @@ EVERY SCREEN    THIS SCREEN - RESULTS|
  enter       open, play, resume     ctrl+f       add to or remove from FAVORITES|
  esc         one step back     esc          edit the search|
  ctrl+c      quit GoAnime     q            quit|
- ?           this help|
+ f1          this help|
 |
 LISTS|
  type        filter the list|
@@ -5541,7 +5541,7 @@ LISTS|
 |
 esc never quits. ctrl+c always does.|
 ────────────────────────────────────────────────────────────────────────────────|
- ?  close    esc  close|
+ f1  close    esc  close|
 === plain 60x20 help ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────|
@@ -5552,7 +5552,7 @@ EVERY SCREEN    THIS SCREEN - RESULTS|
  enter       open, play, resume     ctrl+f       add to or r|
  esc         one step back     esc          edit the search|
  ctrl+c      quit GoAnime     q            quit|
- ?           this help|
+ f1          this help|
 |
 LISTS|
  type        filter the list|
@@ -5561,7 +5561,7 @@ LISTS|
 |
 esc never quits. ctrl+c always does.|
 ────────────────────────────────────────────────────────────|
- ?  close    esc  close|
+ f1  close    esc  close|
 === plain 140x40 help with a favorite ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -5572,7 +5572,7 @@ EVERY SCREEN    THIS SCREEN - RESULTS|
  enter       open, play, resume     ctrl+f       add to or remove from FAVORITES|
  esc         one step back     esc          edit the search|
  ctrl+c      quit GoAnime     q            quit|
- ?           this help|
+ f1          this help|
 |
 LISTS|
  type        filter the list|
@@ -5581,7 +5581,7 @@ LISTS|
 |
 esc never quits. ctrl+c always does.|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- ?  close    esc  close|
+ f1  close    esc  close|
 === plain 100x30 help with a favorite ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -5592,7 +5592,7 @@ EVERY SCREEN    THIS SCREEN - RESULTS|
  enter       open, play, resume     ctrl+f       add to or remove from FAVORITES|
  esc         one step back     esc          edit the search|
  ctrl+c      quit GoAnime     q            quit|
- ?           this help|
+ f1          this help|
 |
 LISTS|
  type        filter the list|
@@ -5601,7 +5601,7 @@ LISTS|
 |
 esc never quits. ctrl+c always does.|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- ?  close    esc  close|
+ f1  close    esc  close|
 === plain 80x24 help with a favorite ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────────────────────────|
@@ -5612,7 +5612,7 @@ EVERY SCREEN    THIS SCREEN - RESULTS|
  enter       open, play, resume     ctrl+f       add to or remove from FAVORITES|
  esc         one step back     esc          edit the search|
  ctrl+c      quit GoAnime     q            quit|
- ?           this help|
+ f1          this help|
 |
 LISTS|
  type        filter the list|
@@ -5621,7 +5621,7 @@ LISTS|
 |
 esc never quits. ctrl+c always does.|
 ────────────────────────────────────────────────────────────────────────────────|
- ?  close    esc  close|
+ f1  close    esc  close|
 === plain 60x20 help with a favorite ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────|
@@ -5632,7 +5632,7 @@ EVERY SCREEN    THIS SCREEN - RESULTS|
  enter       open, play, resume     ctrl+f       add to or r|
  esc         one step back     esc          edit the search|
  ctrl+c      quit GoAnime     q            quit|
- ?           this help|
+ f1          this help|
 |
 LISTS|
  type        filter the list|
@@ -5641,7 +5641,7 @@ LISTS|
 |
 esc never quits. ctrl+c always does.|
 ────────────────────────────────────────────────────────────|
- ?  close    esc  close|
+ f1  close    esc  close|
 === plain 140x40 help closed again ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -5682,7 +5682,7 @@ HiAnime English · Sub|
 enter opens it on AnimeFire|
 ctrl+f adds it to FAVORITES|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    <->  version    ctrl+f  favorite    up/dn  move    esc  edit search    ?  help    q  quit|
+ enter  open    <->  version    ctrl+f  favorite    up/dn  move    esc  edit search    f1  help    q  quit|
 === plain 100x30 help closed again ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -5713,7 +5713,7 @@ HiAnime English · Sub|
 enter opens it on AnimeFire|
 ctrl+f adds it to FAVORITES|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open    <->  version    ctrl+f  favorite    up/dn  move    esc  edit search    ?  help|
+ enter  open    <->  version    ctrl+f  favorite    up/dn  move    esc  edit search    f1  help|
 === plain 80x24 help closed again ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────────────────────────|
@@ -5738,7 +5738,7 @@ HiAnime English · Sub|
 enter opens it on AnimeFire|
 ctrl+f adds it to FAVORITES|
 ────────────────────────────────────────────────────────────────────────────────|
- enter  open    <->  version    ctrl+f  favorite    esc  edit search|
+ enter  open    <->  version    ctrl+f  favorite    esc  edit search    f1  help|
 === plain 60x20 help closed again ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────|
@@ -5759,7 +5759,7 @@ VERSIONS 2 · left/right to choose|
 HiAnime English · Sub|
 |
 ────────────────────────────────────────────────────────────|
- enter  open    <->  version    esc  edit search|
+ enter  open    <->  version    esc  edit search    f1  help|
 === plain 140x40 filter being typed ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -5800,7 +5800,7 @@ HiAnime English · Sub|
 enter opens it on AnimeFire|
 ctrl+f adds it to FAVORITES|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- up/dn  move    enter  open    esc  clear filter|
+ up/dn  move    enter  open    esc  clear filter    f1  help|
 === plain 100x30 filter being typed ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -5831,7 +5831,7 @@ HiAnime English · Sub|
 enter opens it on AnimeFire|
 ctrl+f adds it to FAVORITES|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- up/dn  move    enter  open    esc  clear filter|
+ up/dn  move    enter  open    esc  clear filter    f1  help|
 === plain 80x24 filter being typed ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────────────────────────|
@@ -5856,7 +5856,7 @@ HiAnime English · Sub|
 enter opens it on AnimeFire|
 ctrl+f adds it to FAVORITES|
 ────────────────────────────────────────────────────────────────────────────────|
- up/dn  move    enter  open    esc  clear filter|
+ up/dn  move    enter  open    esc  clear filter    f1  help|
 === plain 60x20 filter being typed ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────|
@@ -5877,7 +5877,7 @@ VERSIONS 2 · left/right to choose|
 > AnimeFire PT-BR · Legendado|
 HiAnime English · Sub|
 ────────────────────────────────────────────────────────────|
- up/dn  move    enter  open    esc  clear filter|
+ up/dn  move    enter  open    esc  clear filter    f1  help|
 === plain 140x40 filter applied ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -5918,7 +5918,7 @@ VERSIONS 1|
 enter opens it on StartFlix|
 ctrl+f adds it to FAVORITES|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- up/dn  move    enter  open    esc  clear filter|
+ up/dn  move    enter  open    esc  clear filter    f1  help|
 === plain 100x30 filter applied ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -5949,7 +5949,7 @@ VERSIONS 1|
 enter opens it on StartFlix|
 ctrl+f adds it to FAVORITES|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- up/dn  move    enter  open    esc  clear filter|
+ up/dn  move    enter  open    esc  clear filter    f1  help|
 === plain 80x24 filter applied ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────────────────────────|
@@ -5974,7 +5974,7 @@ VERSIONS 1|
 enter opens it on StartFlix|
 ctrl+f adds it to FAVORITES|
 ────────────────────────────────────────────────────────────────────────────────|
- up/dn  move    enter  open    esc  clear filter|
+ up/dn  move    enter  open    esc  clear filter    f1  help|
 === plain 60x20 filter applied ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────|
@@ -5995,7 +5995,7 @@ VERSIONS 1|
 |
 enter opens it on StartFlix|
 ────────────────────────────────────────────────────────────|
- up/dn  move    enter  open    esc  clear filter|
+ up/dn  move    enter  open    esc  clear filter    f1  help|
 === plain 140x40 filter with no match ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -6036,7 +6036,7 @@ enter opens it on StartFlix|
 DETAILS|
 No result selected|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- up/dn  move    enter  open    esc  clear filter|
+ up/dn  move    enter  open    esc  clear filter    f1  help|
 === plain 100x30 filter with no match ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -6067,7 +6067,7 @@ No result selected|
 DETAILS|
 No result selected|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- up/dn  move    enter  open    esc  clear filter|
+ up/dn  move    enter  open    esc  clear filter    f1  help|
 === plain 80x24 filter with no match ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────────────────────────|
@@ -6092,7 +6092,7 @@ No result selected|
 DETAILS|
 No result selected|
 ────────────────────────────────────────────────────────────────────────────────|
- up/dn  move    enter  open    esc  clear filter|
+ up/dn  move    enter  open    esc  clear filter    f1  help|
 === plain 60x20 filter with no match ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────|
@@ -6113,7 +6113,7 @@ No result selected|
 DETAILS|
 No result selected|
 ────────────────────────────────────────────────────────────|
- up/dn  move    enter  open    esc  clear filter|
+ up/dn  move    enter  open    esc  clear filter    f1  help|
 === plain 140x40 filter applied on a favorite ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -6154,7 +6154,7 @@ VERSIONS 1|
 enter opens it on StartFlix|
 ctrl+f takes it off FAVORITES|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- up/dn  move    enter  open    esc  clear filter|
+ up/dn  move    enter  open    esc  clear filter    f1  help|
 === plain 100x30 filter applied on a favorite ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -6185,7 +6185,7 @@ VERSIONS 1|
 enter opens it on StartFlix|
 ctrl+f takes it off FAVORITES|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- up/dn  move    enter  open    esc  clear filter|
+ up/dn  move    enter  open    esc  clear filter    f1  help|
 === plain 80x24 filter applied on a favorite ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────────────────────────|
@@ -6210,7 +6210,7 @@ VERSIONS 1|
 enter opens it on StartFlix|
 ctrl+f takes it off FAVORITES|
 ────────────────────────────────────────────────────────────────────────────────|
- up/dn  move    enter  open    esc  clear filter|
+ up/dn  move    enter  open    esc  clear filter    f1  help|
 === plain 60x20 filter applied on a favorite ===
  GOANIME   SEARCH > RESULTS|
 ────────────────────────────────────────────────────────────|
@@ -6231,4 +6231,4 @@ VERSIONS 1|
 |
 enter opens it on StartFlix|
 ────────────────────────────────────────────────────────────|
- up/dn  move    enter  open    esc  clear filter|
+ up/dn  move    enter  open    esc  clear filter    f1  help|

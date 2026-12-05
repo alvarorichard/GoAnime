@@ -558,7 +558,7 @@ func (m *upscaleProgressModel) View() tea.View {
 		percent = float64(completed) / float64(m.totalFrames)
 	}
 	t := tui.Transfer{
-		Label:   "Upscale",
+		Label:   tui.UIText("Upscale", "Aumento de resolução"),
 		Gloss:   "アップスケール",
 		Title:   m.title,
 		Detail:  "Anime4K",
@@ -569,8 +569,8 @@ func (m *upscaleProgressModel) View() tea.View {
 	if m.done {
 		t.State = tui.TransferDone
 		t.Bar, t.Percent = m.progress.ViewAs(1.0), 1
-		t.Stats = tui.FormatCount(int64(m.totalFrames)) + " frames in " + tui.FormatClock(time.Since(m.started).Seconds())
-		t.Status = "Upscale complete"
+		t.Stats = tui.FormatCount(int64(m.totalFrames)) + tui.UIText(" frames in ", " quadros em ") + tui.FormatClock(time.Since(m.started).Seconds())
+		t.Status = tui.UIText("Upscale complete", "Upscale concluído")
 	}
 	return tea.NewView(tui.RenderTransfer(&t, m.width))
 }

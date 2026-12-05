@@ -96,7 +96,7 @@ func applyEpisodeProgress(items []tui.PickItem, opts *tui.PickOptions, episodes 
 			continue
 		}
 		items[i].Status = tui.PickInProgress
-		items[i].Note = "stopped at " + tui.FormatClock(float64(w.position))
+		items[i].Note = tui.UIText("stopped at ", "parou em ") + tui.FormatClock(float64(w.position))
 	}
 
 	last, ok := lastWatched(watched)
@@ -112,10 +112,10 @@ func applyEpisodeProgress(items []tui.PickItem, opts *tui.PickOptions, episodes 
 	}
 	opts.InitialIndex = last
 	opts.Panel = &tui.PickPanel{
-		Label: "Continue",
+		Label: tui.UIText("Continue", "Continuar"),
 		Gloss: "続き",
 		Title: episodeLabel(episodes[last]),
-		Lines: []string{"Playing it again offers to resume from where it stopped."},
+		Lines: []string{tui.UIText("Playing it again offers to resume from where it stopped.", "Ao reproduzir de novo, você pode retomar de onde parou.")},
 		Progress: func() (position, duration float64, ok bool) {
 			return float64(w.position), float64(w.duration), true
 		},

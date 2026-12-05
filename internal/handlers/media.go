@@ -3,6 +3,7 @@ package handlers
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"strings"
 
@@ -101,10 +102,10 @@ func (mh *MediaHandler) SearchMedia(query string, contentType models.MediaType) 
 
 // SelectMediaType prompts user to select media type
 func (mh *MediaHandler) SelectMediaType() (models.MediaType, error) {
-	items := []string{"Anime", "Search All"}
+	items := []string{"Anime", tui.UIText("Search All", "Buscar tudo")}
 	idx, err := findFn(items, func(i int) string {
 		return items[i]
-	}, fuzzyfinder.WithPromptString("Select content type: "))
+	}, fuzzyfinder.WithPromptString(tui.UIText("Select content type: ", "Escolha o tipo de conteúdo: ")))
 	if err != nil {
 		return "", err
 	}
@@ -128,7 +129,7 @@ func (mh *MediaHandler) SelectMedia(results []*models.Anime) (*models.Anime, err
 		typeTag := ""
 		switch r.MediaType {
 		case models.MediaTypeMovie:
-			typeTag = "[Movie]"
+			typeTag = tui.UIText("[Movie]", "[Filme]")
 		case models.MediaTypeTV:
 			typeTag = "[TV]"
 		case models.MediaTypeAnime:
@@ -139,7 +140,7 @@ func (mh *MediaHandler) SelectMedia(results []*models.Anime) (*models.Anime, err
 			year = fmt.Sprintf(" (%s)", r.Year)
 		}
 		return fmt.Sprintf("%s %s%s - %s", typeTag, r.Name, year, r.Source)
-	}, fuzzyfinder.WithPromptString("Select media: "))
+	}, fuzzyfinder.WithPromptString(tui.UIText("Select media: ", "Escolha um título: ")))
 	if err != nil {
 		return nil, err
 	}
@@ -166,9 +167,9 @@ func (mh *MediaHandler) InteractiveMediaFlow(query string) (*PlaybackInfo, error
 	if query == "" {
 		var searchQuery string
 		prompt := huh.NewInput().
-			Title("Search").
+			Title(tui.UIText("Search", "Buscar")).
 			Value(&searchQuery)
-		if err := runFormFn(prompt.WithTheme(tui.FormTheme()).Run); err != nil {
+		if err := runFormFn(tui.SingleFieldForm(prompt).Run); err != nil {
 			return nil, err
 		}
 		query = searchQuery
@@ -199,26 +200,26 @@ func (mh *MediaHandler) InteractiveMediaFlow(query string) (*PlaybackInfo, error
 func (mh *MediaHandler) handleAnimePlayback(anime *models.Anime, info *PlaybackInfo) (*PlaybackInfo, error) {
 	var episodeNum string
 	prompt := huh.NewInput().
-		Title("Episode number").
+		Title(tui.UIText("Episode number", "Número do episódio")).
 		Value(&episodeNum).
 		Validate(func(v string) error {
 			if v == "" {
-				return fmt.Errorf("episode number is required")
+				return errors.New(tui.UIText("episode number is required", "informe o número do episódio"))
 			}
 			return nil
 		})
 
-	if err := runFormFn(prompt.WithTheme(tui.FormTheme()).Run); err != nil {
+	if err := runFormFn(tui.SingleFieldForm(prompt).Run); err != nil {
 		return nil, err
 	}
 	if episodeNum == "" {
 		episodeNum = "1"
 	}
 
-	modeItems := []string{"Sub (Subtitled)", "Dub (English Dubbed)"}
+	modeItems := []string{tui.UIText("Sub (Subtitled)", "Legendado"), tui.UIText("Dub (English Dubbed)", "Dublado em inglês")}
 	modeIdx, err := findFn(modeItems, func(i int) string {
 		return modeItems[i]
-	}, fuzzyfinder.WithPromptString("Select audio: "))
+	}, fuzzyfinder.WithPromptString(tui.UIText("Select audio: ", "Escolha o áudio: ")))
 	if err != nil {
 		return nil, err
 	}

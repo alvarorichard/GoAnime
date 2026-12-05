@@ -121,12 +121,12 @@ var forgetHistoryMutants = []mutant{
 	},
 	{
 		name:  "a RECENT row that fails to go is dropped anyway",
-		edits: []codeEdit{{fhHomeFile, "m.failed(\"remove the search\", err)\n\t\treturn\n", "m.failed(\"remove the search\", err)\n"}},
+		edits: []codeEdit{{fhHomeFile, "m.failed(uiText(\"remove the search\", \"remover a busca\"), err)\n\t\treturn\n", "m.failed(uiText(\"remove the search\", \"remover a busca\"), err)\n"}},
 		kills: map[string][]string{tuiPkg: {"TestARecentSearchThatFailsToGoStaysAndTheScreenSaysWhy"}},
 	},
 	{
 		name:  "a CONTINUE row that fails to go is dropped anyway",
-		edits: []codeEdit{{fhHomeFile, "m.failed(\"remove the episode\", err)\n\t\treturn\n", "m.failed(\"remove the episode\", err)\n"}},
+		edits: []codeEdit{{fhHomeFile, "m.failed(uiText(\"remove the episode\", \"remover o episódio\"), err)\n\t\treturn\n", "m.failed(uiText(\"remove the episode\", \"remover o episódio\"), err)\n"}},
 		kills: map[string][]string{tuiPkg: {"TestAnEpisodeThatFailsToGoStaysAndTheScreenSaysWhy"}},
 	},
 	{
@@ -196,12 +196,12 @@ var forgetHistoryMutants = []mutant{
 	},
 	{
 		name:  "CONTINUE stays when its clear fails: not kept",
-		edits: []codeEdit{{fhHomeFile, "m.failed(\"clear CONTINUE\", err)\n\t\t\treturn\n", "m.failed(\"clear CONTINUE\", err)\n"}},
+		edits: []codeEdit{{fhHomeFile, "m.failed(uiText(\"clear CONTINUE\", \"limpar CONTINUAR\"), err)\n\t\t\treturn\n", "m.failed(uiText(\"clear CONTINUE\", \"limpar CONTINUAR\"), err)\n"}},
 		kills: map[string][]string{tuiPkg: {"TestAListThatFailsToClearStaysAndTheScreenSaysWhy"}},
 	},
 	{
 		name:  "RECENT is emptied although its clear failed",
-		edits: []codeEdit{{fhHomeFile, "m.failed(\"clear RECENT\", err)\n\t\t\treturn\n", "m.failed(\"clear RECENT\", err)\n"}},
+		edits: []codeEdit{{fhHomeFile, "m.failed(uiText(\"clear RECENT\", \"limpar RECENTES\"), err)\n\t\t\treturn\n", "m.failed(uiText(\"clear RECENT\", \"limpar RECENTES\"), err)\n"}},
 		kills: map[string][]string{tuiPkg: {"TestAListThatFailsToClearStaysAndTheScreenSaysWhy"}},
 	},
 	{
@@ -236,12 +236,12 @@ var forgetHistoryMutants = []mutant{
 	},
 	{
 		name:  "the question counts every list as plural",
-		edits: []codeEdit{{fhHomeFile, "countOf(len(m.continueAll), \"episode\", \"episodes\")", "countOf(len(m.continueAll), \"episodes\", \"episodes\")"}},
+		edits: []codeEdit{{fhHomeFile, "countOf(len(m.continueAll), uiText(\"episode\", \"episódio\"), uiText(\"episodes\", \"episódios\"))", "countOf(len(m.continueAll), uiText(\"episodes\", \"episódios\"), uiText(\"episodes\", \"episódios\"))"}},
 		kills: map[string][]string{tuiPkg: {"TestTheQuestionSaysOneInTheSingular"}},
 	},
 	{
 		name:  "one search is \"1 searchs\"",
-		edits: []codeEdit{{fhHomeFile, "countOf(len(m.recentAll), \"search\", \"searches\")", "countOf(len(m.recentAll), \"search\", \"searchs\")"}},
+		edits: []codeEdit{{fhHomeFile, "countOf(len(m.recentAll), uiText(\"search\", \"busca\"), uiText(\"searches\", \"buscas\"))", "countOf(len(m.recentAll), uiText(\"search\", \"busca\"), uiText(\"searchs\", \"buscas\"))"}},
 		kills: map[string][]string{tuiPkg: {"TestXOnARecentRowAsksAboutRecent"}},
 	},
 	{
@@ -251,12 +251,12 @@ var forgetHistoryMutants = []mutant{
 	},
 	{
 		name:  "the question has no footer",
-		edits: []codeEdit{{fhHomeFile, "{Key: \"y\", Desc: \"clear all\", Essential: true},\n", ""}},
+		edits: []codeEdit{{fhHomeFile, "{Key: \"y\", Desc: uiText(\"clear all\", \"limpar tudo\"), Essential: true},\n", ""}},
 		kills: map[string][]string{tuiPkg: {"TestTheQuestionHasItsOwnFooter"}},
 	},
 	{
 		name:  "the footer never offers x and X",
-		edits: []codeEdit{{fhHomeFile, "\tif !m.focusInput {\n\t\thints = append(hints[:3], append([]Hint{{Key: \"x\", Desc: \"remove\", Essential: true}", "\tif false {\n\t\thints = append(hints[:3], append([]Hint{{Key: \"x\", Desc: \"remove\", Essential: true}"}},
+		edits: []codeEdit{{fhHomeFile, "\tif !m.focusInput {\n\t\thints = append(hints[:3], append([]Hint{{Key: \"x\", Desc: uiText(\"remove\", \"remover\"), Essential: true}", "\tif false {\n\t\thints = append(hints[:3], append([]Hint{{Key: \"x\", Desc: uiText(\"remove\", \"remover\"), Essential: true}"}},
 		kills: map[string][]string{tuiPkg: {"TestTheFooterOffersRemoveAndClearOnlyOverARow"}},
 	},
 	{
@@ -271,7 +271,7 @@ var forgetHistoryMutants = []mutant{
 	},
 	{
 		name:  "the help does not mention clearing",
-		edits: []codeEdit{{fhHomeFile, "\t\t{Key: \"X\", Desc: \"clear the list\"},\n", ""}},
+		edits: []codeEdit{{fhHomeFile, "\t\t{Key: \"X\", Desc: uiText(\"clear the list\", \"limpar a lista\")},\n", ""}},
 		kills: map[string][]string{tuiPkg: {"TestTheHelpScreenListsClearTheList"}},
 	},
 	{
@@ -291,7 +291,7 @@ var forgetHistoryMutants = []mutant{
 	},
 	{
 		name:  "the question is not drawn",
-		edits: []codeEdit{{fhHomeFile, "\tif question := m.questionView(width); question != \"\" {\n\t\tsections = append(sections, question)\n\t}\n", ""}},
+		edits: []codeEdit{{fhHomeFile, "\tquestion := m.questionView(width)\n", "\tquestion := \"\"\n"}},
 		kills: map[string][]string{tuiPkg: {"TestXOnAContinueRowAsksBeforeClearingAnything"}},
 	},
 	{

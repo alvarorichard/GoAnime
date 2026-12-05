@@ -48,6 +48,7 @@ func main() {
 	if tui.RelaunchInWindowsTerminal() {
 		return
 	}
+	tui.LoadInterfaceLanguage()
 
 	// Finish housekeeping from a previous --update: remove the backup and
 	// staged files only after this binary has started and its digest matches

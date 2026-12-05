@@ -1,3 +1,62 @@
+# GoAnime Release Notes - Version 2.0.5
+
+Release date: 2026-12-05
+
+Goyabu and Pobreflix's gated player work again, the terminal interface can be used in Brazilian Portuguese, and Pluto TV returns more results and seeks faster.
+
+## Terminal interface
+
+- The dragon animation plays on the first compatible interactive launch. Press `Esc` to skip it.
+- Set `GOANIME_SKIP_INTRO=1` to skip the first-launch dragon animation and open search directly with the usual colors and theme.
+- Press `F2` on the search screen to select and save English or Brazilian Portuguese. The language applies to search, favorites, episode selection, playback menus and download screens.
+
+- Press `F1` for contextual help, including while editing a search. The search screen shows the focused action and explains how many characters are needed to search.
+
+## Pluto TV
+
+- Search asks the catalog for up to 100 mixed results instead of 60, so movies and series appearing later in busy searches are included. A Brazilian catalog check of the query `amor` returned 89 playable titles, including titles beyond the former cutoff.
+- Movie editions use a release year from Pluto TV's record when it matches an edition found by the other catalogs. When its date does not identify a known edition, the result remains available in its own row.
+- Seeking within a Pluto TV movie or series reuses downloaded segments and keys from a shared 64 MiB memory cache. In a local 720p test of *Shaft*, four seeks resumed in 33–59 ms after their segments were cached.
+
+## Fixes
+
+- Skip the loading animation when terminal input or output is unavailable to avoid a Windows console hang.
+- Honor canceled Pluto TV segment requests even when the segment finishes at the same time. Other callers can still use the shared download.
+
+## Pomfy
+
+- Series open again when the season API (`api.pomfy.stream`) does not answer, as on 2026-12-03: after 8 seconds the season is listed from the episode count on the title's `pomfy.my` page. Episodes are then named by number only, and one the count includes but that has no player yet fails when picked. A live check listed Dexter's first season and resolved its first episode.
+
+## Pobreflix
+
+- **The Turnstile-gated player plays again.** After the widget is answered, the player host now serves its gate once more unless the reload also names, in `er`, the page the widget was answered on. GoAnime sends the player's own address, as a browser does.
+- **A dead listed player no longer ends the title.** The catalog still lists `redeflixapi.click`, which stopped resolving. When every listed player fails and cfsolve is available, GoAnime now tries the player host's page for the title's TMDB id before the StartFlix fallback.
+- When the player refuses the request with HTTP 403, GoAnime now says so, stops asking that host and goes on to the next server or the fallback. If nothing else plays, the error names the refusal and suggests another source.
+
+## cfsolve
+
+- **Goyabu clears its Cloudflare challenge again.** The committed `cfsolve.lock` and browser profile move to upstream [bf03ab6d8493](https://github.com/chris124567/cfsolve/commit/bf03ab6d8493a7c5fdfce5b713f2f1c5ae2f872a) ("fix for new build", 2026-12-04), so `go test`, local builds and `get-cfsolve.sh --build` use it. The previous commit got HTTP 403. Release builds keep following upstream's latest commit.
+
+## Dependencies
+
+- `charm.land/bubbletea/v2` v2.1.1 to v2.2.0, no longer held back, with `github.com/charmbracelet/x/ansi` v0.12.0 and `ultraviolet` to 39a299002c94.
+- `github.com/lrstanley/go-ytdlp` v1.5.7 to v1.6.1 and `golang.org/x/crypto` v0.59.0 to v0.60.0.
+- Indirect: `github.com/ulikunitz/xz` v0.5.18 and `golang.org/x/exp` to 32bfc6760be1.
+
+## CI
+
+- The mutation guards run in their own job, split into three parallel shards.
+- A newer push no longer cancels the CI run of an earlier one; only pull request runs are replaced.
+- CI binaries are built with CGO, so they track watch progress like release binaries; the build fails if one comes out without it.
+- The source health workflow runs every diagnostic even after one failed.
+
+## Known Limitations
+
+Seen in live tests on 2026-12-05 from a Brazilian residential connection:
+
+- **Goyabu** stays off by default. Enable it on the sources screen or with `GOANIME_ENABLED_SOURCES=goyabu`.
+- **Pobreflix**'s RedeFlixApi player is down: `redeflixapi.click` does not resolve, and the earlier `redeflixapi.bar` redirects to a host that answers HTTP 520. Gated titles play through the other player, which needs cfsolve.
+
 # GoAnime Release Notes - Version 2.0.4
 
 Release date: 2026-11-27

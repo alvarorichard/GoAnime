@@ -12,13 +12,14 @@ import (
 	"github.com/alvarorichard/Goanime/v2/internal/appflow"
 	"github.com/alvarorichard/Goanime/v2/internal/models"
 	"github.com/alvarorichard/Goanime/v2/internal/player"
+	"github.com/alvarorichard/Goanime/v2/internal/tui"
 	"github.com/alvarorichard/Goanime/v2/internal/util"
 )
 
 // printEpisodeNotFoundMsg prints a user-friendly warning when the selected
 // episode doesn't exist on the current source.
 func printEpisodeNotFoundMsg() {
-	util.Warnf("This episode does not exist in this source. Try another episode.")
+	util.Warn(tui.UIText("This episode does not exist in this source. Try another episode.", "Esta fonte não tem o episódio selecionado. Escolha outro episódio."))
 }
 
 func HandleSeries(ctx context.Context, anime *models.Anime, episodes []models.Episode, totalEpisodes int, discordEnabled bool) error {
@@ -30,9 +31,9 @@ func runSeries(env flowEnv, ctx context.Context, anime *models.Anime, episodes [
 	env.resetTerminal()
 	env.setEpisodeListCtx(anime.Name, anime.Source, anime.Audio)
 	if anime.IsTV() {
-		fmt.Printf("The selected TV show has %d episodes.\n", totalEpisodes)
+		fmt.Printf(tui.UIText("The selected TV show has %d episodes.\n", "A série selecionada tem %d episódios.\n"), totalEpisodes)
 	} else {
-		fmt.Printf("The selected anime is a series with %d episodes.\n", totalEpisodes)
+		fmt.Printf(tui.UIText("The selected anime is a series with %d episodes.\n", "O anime selecionado tem %d episódios.\n"), totalEpisodes)
 	}
 	animeMutex := sync.Mutex{}
 	isPaused := false
@@ -109,7 +110,7 @@ func runSeries(env flowEnv, ctx context.Context, anime *models.Anime, episodes [
 					return player.ErrBackToAnimeSelection
 				}
 				sel = next
-				fmt.Printf("Switched to anime: %s with %d episodes.\n", anime.Name, totalEpisodes)
+				fmt.Printf(tui.UIText("Switched to anime: %s with %d episodes.\n", "Anime selecionado: %s, com %d episódios.\n"), anime.Name, totalEpisodes)
 			}
 
 		case seriesNavigate:
@@ -283,7 +284,7 @@ func selectFirstEpisode(episodes []models.Episode) (episodeSel, error) {
 		}
 		lastErr = err
 		printEpisodeNotFoundMsg()
-		util.Warnf("Episode selection failed (attempt %d/%d): %v", attempt+1, maxEpisodeRetries, err)
+		util.Warnf(tui.UIText("Episode selection failed (attempt %d/%d): %v", "Falha ao selecionar episódio (tentativa %d de %d): %v"), attempt+1, maxEpisodeRetries, err)
 	}
 	return episodeSel{}, fmt.Errorf("episode selection failed after %d attempts: %w", maxEpisodeRetries, lastErr)
 }

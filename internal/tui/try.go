@@ -83,6 +83,7 @@ func newTryModelWithOptions(opts TryOptions) *tryModel {
 	shell.Context = singleLine(opts.SourcesLine)
 
 	input := textinput.New()
+	input.Placeholder = queryLengthHint("") + uiText(" of a title", " do título")
 	input.Prompt = drawGlyph("❯ ", "> ")
 	styles := textinput.DefaultStyles(themeIsDark())
 	styles.Focused.Text = theme.Text
@@ -152,18 +153,14 @@ func (m *tryModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.sizeInput()
 		return m, nil
 
-	case tea.KeyPressMsg:
+	case tea.PasteMsg:
 		if m.showHelp {
-			switch msg.String() {
-			case "?", "esc":
-				m.showHelp = false
-				return m, nil
-			case "ctrl+c":
-				m.err = ErrSelectionCancelled
-				return m, tea.Quit
-			default:
-				return m, nil
-			}
+			return m, nil
+		}
+
+	case tea.KeyPressMsg:
+		if handleHelpKey(msg.String(), &m.showHelp) {
+			return m, nil
 		}
 		switch msg.String() {
 		case "ctrl+c":
@@ -257,7 +254,7 @@ func (m *tryModel) move(delta int) {
 func (m *tryModel) confirm() (TryDecision, bool) {
 	if m.focusBox {
 		query := strings.TrimSpace(m.input.Value())
-		if len([]rune(query)) < minHomeQuery {
+		if queryCharsNeeded(query) > 0 {
 			return TryDecision{}, false
 		}
 		return TryDecision{Query: query, Scope: m.scopeValue()}, true
@@ -275,34 +272,35 @@ func (m *tryModel) confirm() (TryDecision, bool) {
 // hints lists the footer keys (tela 4).
 func (m *tryModel) hints() []Hint {
 	if m.showHelp {
-		return []Hint{
-			{Key: "?", Desc: "close", Essential: true},
-			{Key: "esc", Desc: "close", Essential: true},
-		}
+		return closeHelpHints()
 	}
-	tab := Hint{Key: "tab", Desc: "sources"}
+	tab := Hint{Key: "tab", Desc: uiText("sources", "fontes")}
 	if name := scopeTabName(m.scopeIdx); name != "ALL" {
-		tab.Desc = "sources: " + name
+		tab.Desc = uiText("sources: ", "fontes: ") + scopeLabel(name)
 	}
 	move := "↓"
 	if Plain() {
-		move = "dn"
+		move = uiText("dn", "baixo")
 	}
 	// esc names what it does now: clear what was typed, or go back.
-	esc := Hint{Key: "esc", Desc: "back"}
+	esc := Hint{Key: "esc", Desc: uiText("back", "voltar")}
 	if !m.focusBox {
-		esc.Desc = "edit"
+		esc.Desc = uiText("edit", "editar")
 	} else if m.input.Value() != "" {
-		esc.Desc = "clear"
+		esc.Desc = uiText("clear", "limpar")
 	}
-	return []Hint{
-		{Key: "enter", Desc: "search", Essential: true},
-		{Key: move, Desc: "suggestions"},
+	hints := []Hint{
+		{Key: "enter", Desc: uiText("search", "buscar"), Essential: true},
+		{Key: move, Desc: uiText("suggestions", "sugestões")},
 		tab,
 		esc,
-		{Key: "?", Desc: "help"},
-		{Key: "ctrl+c", Desc: "quit", Essential: true},
+		helpHint(),
+		{Key: "ctrl+c", Desc: uiText("quit", "sair"), Essential: true},
 	}
+	if _, ok := m.confirm(); !ok {
+		return hints[1:]
+	}
+	return hints
 }
 
 // scopeTabName is the scope tab's name.
@@ -318,19 +316,17 @@ func (m *tryModel) View() tea.View {
 	width, height := m.shell.ContentSize()
 	var body string
 	if m.showHelp {
-		if help := RenderHelp(&m.theme, "No results", []HelpRow{
-			{Key: "enter", Desc: "search"},
-			{Key: "esc", Desc: "clear; on an empty box, back to search"},
-			{Key: "tab", Desc: "sources"},
-		}, nil, width, height); help != "" {
-			body = help
-		}
+		body = RenderHelp(&m.theme, uiText("No results", "Sem resultados"), []HelpRow{
+			{Key: "enter", Desc: uiText("search", "buscar")},
+			{Key: "esc", Desc: uiText("clear; on an empty box, back to search", "limpar ou voltar com o campo vazio")},
+			{Key: "tab", Desc: uiText("sources", "fontes")},
+		}, nil, width, height)
 	} else {
 		body = m.tryView(width)
 	}
 	view := tea.NewView(m.shell.Render(body, m.hints()))
 	view.AltScreen = true
-	view.WindowTitle = "GoAnime - No results"
+	view.WindowTitle = uiText("GoAnime - No results", "GoAnime - Sem resultados")
 	return view
 }
 
@@ -354,7 +350,7 @@ func (m *tryModel) tryView(width int) string {
 
 // tryLists renders the TRY header, rows and note at listW cells wide.
 func (m *tryModel) tryLists(listW int) string {
-	lists := m.sectionHeader("TRY", "試す") + "\n" + m.suggestView(listW)
+	lists := m.sectionHeader(uiText("TRY", "TENTE"), "試す") + "\n" + m.suggestView(listW)
 	if m.note != "" {
 		lists += "\n"
 		for line := range strings.SplitSeq(ansi.Wrap(m.note, listW, ""), "\n") {
@@ -368,16 +364,16 @@ func (m *tryModel) tryLists(listW int) string {
 func (m *tryModel) tryBox(width int) string {
 	content := m.input.View()
 	if !m.replaced && m.input.Value() == m.initial && m.initial != "" {
-		hint := "kept from the last search, type to replace it"
+		hint := uiText("kept from the last search, type to replace it", "busca anterior. Digite para substituir")
 		if Plain() {
-			hint = "kept from the last search"
+			hint = uiText("kept from the last search", "busca anterior")
 		}
 		content += m.theme.Muted.Render("  " + hint)
 	}
-	border := lipgloss.NormalBorder()
-	style := lipgloss.NewStyle().Border(border, true).Width(max(width-2, 8))
-	style = style.BorderForeground(m.theme.Primary.GetForeground())
-	box := style.Render(content)
+	box := renderQueryBox(&m.theme, content, width, m.focusBox)
+	if m.focusBox {
+		box += queryHintLine(&m.theme, m.input.Value(), width)
+	}
 	if name := scopeTabName(m.scopeIdx); name != "ALL" {
 		box += "\n" + renderScopeTabs(&m.theme, m.scopeIdx)
 	}
@@ -394,7 +390,7 @@ func (m *tryModel) suggestView(width int) string {
 		items = append(items, homeRowItem{title: singleLine(s.Label), note: singleLine(s.Hint)})
 	}
 	selected := -1
-	if len(items) > 0 {
+	if !m.focusBox {
 		selected = min(max(m.cursor, 0), len(items)-1)
 	}
 	return renderHomeRows(&m.theme, items, selected, width)
@@ -431,12 +427,12 @@ func (m *tryModel) summary() string { return m.searchSummary }
 // renderScopeTabs draws the "in ALL PT-BR ENGLISH MOVIES/TV" row.
 func renderScopeTabs(theme *Theme, idx int) string {
 	var sb strings.Builder
-	sb.WriteString(theme.Muted.Render("in "))
+	sb.WriteString(theme.Muted.Render(uiText("in ", "em ")))
 	for i, scope := range searchScopes {
 		if i == idx {
-			sb.WriteString(theme.Tag.Render(scope.Name))
+			sb.WriteString(theme.Tag.Render(scopeLabel(scope.Name)))
 		} else {
-			sb.WriteString(theme.Muted.Render(scope.Name))
+			sb.WriteString(theme.Muted.Render(scopeLabel(scope.Name)))
 		}
 		if i < len(searchScopes)-1 {
 			sb.WriteString("   ")

@@ -35,9 +35,9 @@ const (
 	appVersion    = "9.0.0"
 	deviceVersion = "126.0.0"
 
-	// searchLimit is how many hits one search asks for. Channels and timelines
-	// share the list with movies and series, so it is larger than what is shown.
-	searchLimit = 60
+	// The search API accepts at most 100 mixed hits and returns no cursor.
+	// Channels and schedules use slots even though only on-demand titles play.
+	searchLimit = 100
 
 	// A long-running series lists every episode of every season in one answer
 	// (about 1.4KB each), and a two-hour movie's playlist is close to 1MB.
@@ -247,7 +247,9 @@ func (t Title) Year() string {
 	if t.Kind != KindMovie {
 		return ""
 	}
-	if m := slugYearRe.FindStringSubmatch(t.Slug); m != nil {
+	// The catalog uses 1969 in slugs for titles without a usable date,
+	// including Shaft and K-19: The Widowmaker. Leave those years unset.
+	if m := slugYearRe.FindStringSubmatch(t.Slug); len(m) == 2 && m[1] != "1969" {
 		return m[1]
 	}
 	return ""
@@ -495,6 +497,52 @@ func (c *Client) Search(ctx context.Context, query string) ([]Title, error) {
 		titles = append(titles, Title{ID: hit.ID, Name: name, Slug: hit.Slug, Language: hit.Language, Kind: kind})
 	}
 	return titles, nil
+}
+
+// MovieReleaseYears reads the clip's original release date for each movie page.
+// The search index sometimes puts a placeholder year in the slug. Request all
+// disputed editions together and match the response by catalog ID.
+func (c *Client) MovieReleaseYears(ctx context.Context, pages []string) (map[string]string, error) {
+	var ids []string
+	pagesByID := make(map[string][]string)
+	for _, page := range pages {
+		ref, err := parsePageURL(page)
+		if err != nil || ref.kind != KindMovie {
+			continue
+		}
+		if len(pagesByID[ref.id]) == 0 {
+			ids = append(ids, ref.id)
+		}
+		pagesByID[ref.id] = append(pagesByID[ref.id], page)
+	}
+	if len(ids) == 0 {
+		return nil, nil
+	}
+	var rows []struct {
+		ID   string `json:"_id"`
+		Clip struct {
+			ReleaseDate string `json:"originalReleaseDate"`
+		} `json:"clip"`
+	}
+	err := c.withSession(ctx, func(s *session) (int, error) {
+		q := url.Values{"ids": {strings.Join(ids, ",")}}
+		return c.getJSON(ctx, s.vod+"/v4/vod/items?"+q.Encode(), s.token, "movie details", &rows)
+	})
+	if err != nil {
+		return nil, err
+	}
+	years := make(map[string]string)
+	for _, row := range rows {
+		date, err := time.Parse(time.RFC3339, row.Clip.ReleaseDate)
+		// Pluto repeats this exact timestamp on unrelated library acquisitions.
+		if err != nil || row.Clip.ReleaseDate == "2016-02-19T00:00:00Z" {
+			continue
+		}
+		for _, page := range pagesByID[row.ID] {
+			years[page] = date.Format("2006")
+		}
+	}
+	return years, nil
 }
 
 // Country is the two-letter code of the country whose catalog the current

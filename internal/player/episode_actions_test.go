@@ -159,7 +159,6 @@ func TestEpisodePickOptionsContract(t *testing.T) {
 	assert.Equal(t, "AnimeFire · Legendado", opts.Context)
 	assert.Equal(t, "resume", opts.Action)
 	assert.Equal(t, "results", opts.BackDesc)
-	assert.True(t, opts.HelpHint)
 	assert.Equal(t, "type a number to jump, / to search titles", opts.FilterPlaceholder)
 	assert.Equal(t, "episodes · 1 watched", opts.ItemPlural)
 	require.Len(t, opts.Actions, 5)

@@ -16,6 +16,7 @@ import (
 	"github.com/alvarorichard/Goanime/v2/internal/discord"
 	"github.com/alvarorichard/Goanime/v2/internal/models"
 	"github.com/alvarorichard/Goanime/v2/internal/player"
+	"github.com/alvarorichard/Goanime/v2/internal/tui"
 	"github.com/alvarorichard/Goanime/v2/internal/util"
 	"golang.org/x/term"
 )
@@ -64,7 +65,7 @@ func runMovie(env flowEnv, ctx context.Context, anime *models.Anime, episodes []
 
 		// Use static log instead of spinner while fetching video URL
 		// to avoid terminal UI contention if a quality picker opens.
-		util.Infof("Loading video stream...")
+		util.Info(tui.UIText("Loading video stream...", "Carregando vídeo…"))
 		videoURL, videoErr := env.streamURL(ctx, current, anime)
 
 		// Keep the metadata only if it is already here; playback never waits
@@ -120,6 +121,14 @@ func runMovie(env flowEnv, ctx context.Context, anime *models.Anime, episodes []
 			updater.Stop()
 		}
 
+		if errors.Is(playErr, player.ErrStreamNotLoaded) {
+			env.reportStreamFailed(anime, api.Friendly(playErr, tui.UIText(
+				"The player closed before the movie started. Try again or choose another source.",
+				"O reprodutor fechou antes de iniciar o filme. Tente novamente ou escolha outra fonte.",
+			)))
+			return player.ErrBackToAnimeSelection
+		}
+
 		action := movieActionAfterPlayback(playErr)
 		if action == movieAskUser {
 			if playErr != nil {
@@ -153,7 +162,7 @@ func runMovie(env flowEnv, ctx context.Context, anime *models.Anime, episodes []
 				return nil
 			case changeToMovie:
 				anime, episodes = change.anime, change.episodes
-				fmt.Printf("Switched to movie: %s\n", anime.Name)
+				fmt.Printf(tui.UIText("Switched to movie: %s\n", "Filme selecionado: %s\n"), anime.Name)
 				pick = true // a new title: its screen opens before it plays
 				continue    // Continue with new movie
 			}
@@ -191,7 +200,7 @@ func pickMovieItem(episodes []models.Episode) (int, error) {
 	case errors.Is(err, player.ErrBackRequested):
 		return 0, player.ErrBackToAnimeSelection
 	default:
-		util.Warnf("Could not open the options screen, playing directly: %v", err)
+		util.Warnf(tui.UIText("Could not open the options screen, playing directly: %v", "Não foi possível abrir as opções. Iniciando a reprodução: %v"), err)
 		player.ClearEpisodeMenu() // whatever it left half-chosen is not a choice
 		return 0, nil
 	}

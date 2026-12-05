@@ -19,7 +19,7 @@ const (
 var ambiguousYearMutants = []mutant{
 	{
 		name:  "pre-fix: the search never resolves a yearless copy",
-		edits: []codeEdit{{enhancedGo, "\t\tresolveAmbiguousYears(validAnimes)\n", ""}},
+		edits: []codeEdit{{enhancedGo, "\t\tresolveAmbiguousYears(searchCtx, validAnimes)\n", ""}},
 		kills: map[string][]string{apiPkg: {"TestSearchPipelineResolvesYearlessCopies"}},
 	},
 	{

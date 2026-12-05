@@ -175,13 +175,16 @@ func TestTheWindowMathIsExact(t *testing.T) {
 func TestOneRowAboveOrBelowIsStillCounted(t *testing.T) {
 	m := homeListsScreen(t, hlManyLists(6), 100, 40)
 	items := []homeRowItem{{title: "a"}, {title: "b"}}
-	view := ansi.Strip(m.windowLines("HEAD", items, rowWindow{start: 1, end: 3, arrows: true}, 80))
+	view, _ := m.windowLines("HEAD", items, rowWindow{start: 1, end: 3, arrows: true}, 80)
+	view = ansi.Strip(view)
 	assert.Contains(t, view, "↑ 1 more above")
 	assert.Contains(t, view, "more below")
-	flat := ansi.Strip(m.windowLines("HEAD", items, rowWindow{start: 0, end: len(m.rows), arrows: true}, 80))
+	flat, _ := m.windowLines("HEAD", items, rowWindow{start: 0, end: len(m.rows), arrows: true}, 80)
+	flat = ansi.Strip(flat)
 	assert.NotContains(t, flat, "more above")
 	assert.NotContains(t, flat, "more below")
-	hidden := ansi.Strip(m.windowLines("HEAD", items, rowWindow{start: 2, end: 4, arrows: false}, 80))
+	hidden, _ := m.windowLines("HEAD", items, rowWindow{start: 2, end: 4, arrows: false}, 80)
+	hidden = ansi.Strip(hidden)
 	assert.NotContains(t, hidden, "more", "no arrows when there was no room for them")
 }
 
@@ -189,9 +192,13 @@ func TestNoRowIsMarkedWhileTheBoxHasTheFocus(t *testing.T) {
 	m := homeListsScreen(t, hlThreeLists(), 100, 40)
 	items := []homeRowItem{{title: "a"}, {title: "b"}}
 	m.focusInput = false
-	assert.Contains(t, ansi.Strip(m.windowLines("HEAD", items, rowWindow{start: 0, end: 2}, 80)), "▶")
+	view, row := m.windowLines("HEAD", items, rowWindow{start: 0, end: 2}, 80)
+	assert.Contains(t, ansi.Strip(view), "▶")
+	assert.GreaterOrEqual(t, row, 1)
 	m.focusInput = true
-	assert.NotContains(t, ansi.Strip(m.windowLines("HEAD", items, rowWindow{start: 0, end: 2}, 80)), "▶")
+	view, row = m.windowLines("HEAD", items, rowWindow{start: 0, end: 2}, 80)
+	assert.NotContains(t, ansi.Strip(view), "▶")
+	assert.Equal(t, -1, row)
 }
 
 func TestTheNameEntryFollowsTheTerminalWhenItIsResized(t *testing.T) {

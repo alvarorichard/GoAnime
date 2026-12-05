@@ -2,7 +2,7 @@
  GOANIME  ゴーアニメ  SEARCH  検索                                                                                 6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
 ┌────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐|
-│❯ title, or ↓ to pick from the lists below                                                                                              │|
+│❯ Type at least 2 characters of a title, or ↓ to browse                                                                                 │|
 └────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘|
 in  ALL    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
@@ -36,12 +36,12 @@ RECENT  最近|
      namakura gatana                                                                                                               5 results|
      momotarou                                                                                                                      1 result|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  search    ↑↓  move    tab  scope    x  remove    X  clear list    ?  help    ctrl+c  quit|
+ enter  resume    ↑↓  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    ctrl+c  quit|
 === rich 100x30 continue 1 ===
  GOANIME  ゴーアニメ  SEARCH  検索                                         6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
 ┌────────────────────────────────────────────────────────────────────────────────────────────────┐|
-│❯ title, or ↓ to pick from the lists below                                                      │|
+│❯ Type at least 2 characters of a title, or ↓ to browse                                         │|
 └────────────────────────────────────────────────────────────────────────────────────────────────┘|
 in  ALL    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
@@ -67,12 +67,12 @@ FAVORITES|
      Dark                                                                      2017 · TV   Pobreflix|
      Mushishi                                                                           2005 · Anime|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  search    ↑↓  move    tab  scope    x  remove    X  clear list    ?  help    ctrl+c  quit|
+ enter  resume    ↑↓  move    tab  scope    x  remove    f1  help    f2  language    ctrl+c  quit|
 === rich 80x24 continue 1 ===
  GOANIME  ゴーアニメ  SEARCH  検索                     6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────|
 ┌────────────────────────────────────────────────────────────────────────────┐|
-│❯ title, or ↓ to pick from the lists below                                  │|
+│❯ Type at least 2 characters of a title, or ↓ to browse                     │|
 └────────────────────────────────────────────────────────────────────────────┘|
 in  ALL    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
@@ -92,12 +92,12 @@ FAVORITES|
      Fullmetal Alchemist: Brotherhood and the Extr… 2009 · Anime   AnimesDigital|
   +4 more · press tab until FAVORITES to see them all|
 ────────────────────────────────────────────────────────────────────────────────|
- enter  search    ↑↓  move    tab  scope    x  remove    ctrl+c  quit|
+ enter  resume    x  remove    f1  help    f2  language    ctrl+c  quit|
 === rich 60x20 continue 1 ===
  GOANIME  ゴーアニメ  SEARCH  検索|
 ────────────────────────────────────────────────────────────|
 ┌────────────────────────────────────────────────────────┐|
-│❯ title, or ↓ to pick from the lists below              │|
+│❯ Type at least 2 characters of a title, or ↓ to browse │|
 └────────────────────────────────────────────────────────┘|
 in  ALL    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab|
 |
@@ -113,12 +113,12 @@ FAVORITES|
      Dark                              2017 · TV   Pobreflix|
      Mushishi                                   2005 · Anime|
 ────────────────────────────────────────────────────────────|
- enter  search    ↑↓  move    x  remove    ctrl+c  quit|
+ enter  resume    x  remove    f1  help    f2  language|
 === rich 140x40 continue 3 (done) ===
  GOANIME  ゴーアニメ  SEARCH  検索                                                                                 6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
 ┌────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐|
-│❯ title, or ↓ to pick from the lists below                                                                                              │|
+│❯ Type at least 2 characters of a title, or ↓ to browse                                                                                 │|
 └────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘|
 in  ALL    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
@@ -131,7 +131,7 @@ CONTINUE  続き                                                                
                                                                                                                                            █|
                                                                                       Episode 1                                            █|
                                                                                                                                            █|
-                                                                                       enter   resume    r   from start                    █|
+                                                                                       enter   next episode    r   from start              █|
                                                                                        e   episodes    x   remove                          █|
                                                                                                                                            █|
                                                                                      ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀|
@@ -151,12 +151,12 @@ RECENT  最近|
      namakura gatana                                                                                                               5 results|
      momotarou                                                                                                                      1 result|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  search    ↑↓  move    tab  scope    x  remove    X  clear list    ?  help    ctrl+c  quit|
+ enter  next episode    ↑↓  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    ctrl+c  quit|
 === rich 100x30 continue 3 (done) ===
  GOANIME  ゴーアニメ  SEARCH  検索                                         6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
 ┌────────────────────────────────────────────────────────────────────────────────────────────────┐|
-│❯ title, or ↓ to pick from the lists below                                                      │|
+│❯ Type at least 2 characters of a title, or ↓ to browse                                         │|
 └────────────────────────────────────────────────────────────────────────────────────────────────┘|
 in  ALL    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
@@ -169,7 +169,7 @@ CONTINUE  続き                                                                
                                                                                                    █|
                                                               Episode 1                            █|
                                                                                                    █|
-                                                               enter   resume    r   from start    █|
+                                                               enter   next episode    r   from s  █|
                                                                e   episodes    x   remove          █|
                                                                                                    █|
                                                              ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀|
@@ -182,12 +182,12 @@ FAVORITES|
      Mushishi                                                                           2005 · Anime|
      Spirited Away                                                                   Movie   TopCine|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  search    ↑↓  move    tab  scope    x  remove    X  clear list    ?  help    ctrl+c  quit|
+ enter  next episode    ↑↓  move    x  remove    f1  help    f2  language    ctrl+c  quit|
 === rich 80x24 continue 3 (done) ===
  GOANIME  ゴーアニメ  SEARCH  検索                     6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────|
 ┌────────────────────────────────────────────────────────────────────────────┐|
-│❯ title, or ↓ to pick from the lists below                                  │|
+│❯ Type at least 2 characters of a title, or ↓ to browse                     │|
 └────────────────────────────────────────────────────────────────────────────┘|
 in  ALL    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
@@ -207,12 +207,12 @@ FAVORITES|
      Fullmetal Alchemist: Brotherhood and the Extr… 2009 · Anime   AnimesDigital|
   +4 more · press tab until FAVORITES to see them all|
 ────────────────────────────────────────────────────────────────────────────────|
- enter  search    ↑↓  move    tab  scope    x  remove    ctrl+c  quit|
+ enter  next episode    x  remove    f1  help    f2  language    ctrl+c  quit|
 === rich 60x20 continue 3 (done) ===
  GOANIME  ゴーアニメ  SEARCH  検索|
 ────────────────────────────────────────────────────────────|
 ┌────────────────────────────────────────────────────────┐|
-│❯ title, or ↓ to pick from the lists below              │|
+│❯ Type at least 2 characters of a title, or ↓ to browse │|
 └────────────────────────────────────────────────────────┘|
 in  ALL    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab|
 |
@@ -228,12 +228,12 @@ FAVORITES|
      Dark                              2017 · TV   Pobreflix|
      Mushishi                                   2005 · Anime|
 ────────────────────────────────────────────────────────────|
- enter  search    ↑↓  move    x  remove    ctrl+c  quit|
+ enter  next episode    x  remove    f1  help|
 === rich 140x40 favorite 1 ===
  GOANIME  ゴーアニメ  SEARCH  検索                                                                                 6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
 ┌────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐|
-│❯ title, or ↓ to pick from the lists below                                                                                              │|
+│❯ Type at least 2 characters of a title, or ↓ to browse                                                                                 │|
 └────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘|
 in  ALL    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
@@ -257,12 +257,12 @@ RECENT  最近|
      namakura gatana                                                                                                               5 results|
      momotarou                                                                                                                      1 result|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  search    ↑↓  move    tab  scope    x  remove    X  clear list    ?  help    ctrl+c  quit|
+ enter  open favorite    ↑↓  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    ctrl+c  quit|
 === rich 100x30 favorite 1 ===
  GOANIME  ゴーアニメ  SEARCH  検索                                         6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
 ┌────────────────────────────────────────────────────────────────────────────────────────────────┐|
-│❯ title, or ↓ to pick from the lists below                                                      │|
+│❯ Type at least 2 characters of a title, or ↓ to browse                                         │|
 └────────────────────────────────────────────────────────────────────────────────────────────────┘|
 in  ALL    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
@@ -286,12 +286,12 @@ RECENT  最近|
      namakura gatana                                                                       5 results|
      momotarou                                                                              1 result|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  search    ↑↓  move    tab  scope    x  remove    X  clear list    ?  help    ctrl+c  quit|
+ enter  open favorite    ↑↓  move    x  remove    f1  help    f2  language    ctrl+c  quit|
 === rich 80x24 favorite 1 ===
  GOANIME  ゴーアニメ  SEARCH  検索                     6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────|
 ┌────────────────────────────────────────────────────────────────────────────┐|
-│❯ title, or ↓ to pick from the lists below                                  │|
+│❯ Type at least 2 characters of a title, or ↓ to browse                     │|
 └────────────────────────────────────────────────────────────────────────────┘|
 in  ALL    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
@@ -311,12 +311,12 @@ FAVORITES|
      Fullmetal Alchemist: Brotherhood and the Extr… 2009 · Anime   AnimesDigital|
   +4 more · press tab until FAVORITES to see them all|
 ────────────────────────────────────────────────────────────────────────────────|
- enter  search    ↑↓  move    tab  scope    x  remove    ctrl+c  quit|
+ enter  open favorite    x  remove    f1  help    f2  language    ctrl+c  quit|
 === rich 60x20 favorite 1 ===
  GOANIME  ゴーアニメ  SEARCH  検索|
 ────────────────────────────────────────────────────────────|
 ┌────────────────────────────────────────────────────────┐|
-│❯ title, or ↓ to pick from the lists below              │|
+│❯ Type at least 2 characters of a title, or ↓ to browse │|
 └────────────────────────────────────────────────────────┘|
 in  ALL    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab|
 |
@@ -332,12 +332,12 @@ FAVORITES|
      Dark                              2017 · TV   Pobreflix|
      Mushishi                                   2005 · Anime|
 ────────────────────────────────────────────────────────────|
- enter  search    ↑↓  move    x  remove    ctrl+c  quit|
+ enter  open favorite    x  remove    f1  help|
 === rich 140x40 favorite 8, the last drawn ===
  GOANIME  ゴーアニメ  SEARCH  検索                                                                                 6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
 ┌────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐|
-│❯ title, or ↓ to pick from the lists below                                                                                              │|
+│❯ Type at least 2 characters of a title, or ↓ to browse                                                                                 │|
 └────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘|
 in  ALL    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
@@ -361,12 +361,12 @@ RECENT  最近|
      namakura gatana                                                                                                               5 results|
      momotarou                                                                                                                      1 result|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  search    ↑↓  move    tab  scope    x  remove    X  clear list    ?  help    ctrl+c  quit|
+ enter  open favorite    ↑↓  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    ctrl+c  quit|
 === rich 100x30 favorite 8, the last drawn ===
  GOANIME  ゴーアニメ  SEARCH  検索                                         6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
 ┌────────────────────────────────────────────────────────────────────────────────────────────────┐|
-│❯ title, or ↓ to pick from the lists below                                                      │|
+│❯ Type at least 2 characters of a title, or ↓ to browse                                         │|
 └────────────────────────────────────────────────────────────────────────────────────────────────┘|
 in  ALL    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
@@ -390,12 +390,12 @@ RECENT  最近|
      namakura gatana                                                                       5 results|
      momotarou                                                                              1 result|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  search    ↑↓  move    tab  scope    x  remove    X  clear list    ?  help    ctrl+c  quit|
+ enter  open favorite    ↑↓  move    x  remove    f1  help    f2  language    ctrl+c  quit|
 === rich 80x24 favorite 8, the last drawn ===
  GOANIME  ゴーアニメ  SEARCH  検索                     6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────|
 ┌────────────────────────────────────────────────────────────────────────────┐|
-│❯ title, or ↓ to pick from the lists below                                  │|
+│❯ Type at least 2 characters of a title, or ↓ to browse                     │|
 └────────────────────────────────────────────────────────────────────────────┘|
 in  ALL    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
@@ -415,13 +415,10 @@ FAVORITES|
  ▶   Fullmetal Alchemist: Brotherhood and the Extr… 2009 · Anime   AnimesDigital|
   +4 more · press tab until FAVORITES to see them all|
 ────────────────────────────────────────────────────────────────────────────────|
- enter  search    ↑↓  move    tab  scope    x  remove    ctrl+c  quit|
+ enter  open favorite    x  remove    f1  help    f2  language    ctrl+c  quit|
 === rich 60x20 favorite 8, the last drawn ===
  GOANIME  ゴーアニメ  SEARCH  検索|
 ────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────┐|
-│❯ title, or ↓ to pick from the lists below              │|
-└────────────────────────────────────────────────────────┘|
 in  ALL    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab|
 |
 CONTINUE  続き|
@@ -435,13 +432,16 @@ FAVORITES|
      Pokémon: Aventuras Pokémon        1999 · Anime   Goyabu|
      Dark                              2017 · TV   Pobreflix|
      Mushishi                                   2005 · Anime|
+     Spirited Away                           Movie   TopCine|
+     Cowboy Bebop                             1998   HiAnime|
+ ▶   Fullmetal Alchemist: Brot… 2009 · Anime   AnimesDigital|
 ────────────────────────────────────────────────────────────|
- enter  search    ↑↓  move    x  remove    ctrl+c  quit|
+ enter  open favorite    x  remove    f1  help|
 === rich 140x40 recent 1 ===
  GOANIME  ゴーアニメ  SEARCH  検索                                                                                 6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
 ┌────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐|
-│❯ title, or ↓ to pick from the lists below                                                                                              │|
+│❯ Type at least 2 characters of a title, or ↓ to browse                                                                                 │|
 └────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘|
 in  ALL    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
@@ -465,12 +465,12 @@ RECENT  最近|
  ▶   namakura gatana                                                                                                               5 results|
      momotarou                                                                                                                      1 result|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  search    ↑↓  move    tab  scope    x  remove    X  clear list    ?  help    ctrl+c  quit|
+ enter  search again    ↑↓  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    ctrl+c  quit|
 === rich 100x30 recent 1 ===
  GOANIME  ゴーアニメ  SEARCH  検索                                         6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
 ┌────────────────────────────────────────────────────────────────────────────────────────────────┐|
-│❯ title, or ↓ to pick from the lists below                                                      │|
+│❯ Type at least 2 characters of a title, or ↓ to browse                                         │|
 └────────────────────────────────────────────────────────────────────────────────────────────────┘|
 in  ALL    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
@@ -494,13 +494,10 @@ RECENT  最近|
  ▶   namakura gatana                                                                       5 results|
      momotarou                                                                              1 result|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  search    ↑↓  move    tab  scope    x  remove    X  clear list    ?  help    ctrl+c  quit|
+ enter  search again    ↑↓  move    x  remove    f1  help    f2  language    ctrl+c  quit|
 === rich 80x24 recent 1 ===
  GOANIME  ゴーアニメ  SEARCH  検索                     6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────┐|
-│❯ title, or ↓ to pick from the lists below                                  │|
-└────────────────────────────────────────────────────────────────────────────┘|
 in  ALL    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE  続き|
@@ -518,18 +515,14 @@ FAVORITES|
      Cowboy Bebop                                                 1998   HiAnime|
      Fullmetal Alchemist: Brotherhood and the Extr… 2009 · Anime   AnimesDigital|
   +4 more · press tab until FAVORITES to see them all|
+|
+RECENT  最近|
+ ▶   namakura gatana                                                   5 results|
 ────────────────────────────────────────────────────────────────────────────────|
- enter  search    ↑↓  move    tab  scope    x  remove    ctrl+c  quit|
+ enter  search again    x  remove    f1  help    f2  language    ctrl+c  quit|
 === rich 60x20 recent 1 ===
  GOANIME  ゴーアニメ  SEARCH  検索|
 ────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────┐|
-│❯ title, or ↓ to pick from the lists below              │|
-└────────────────────────────────────────────────────────┘|
-in  ALL    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab|
-|
-CONTINUE  続き|
-   ◐ Mukashi Banashi                Ep 5 · 06:12   yesterday|
    ◐ Kuro Nyago                    Ep 1 · 02:40   3 days ago|
    ✓ Saru to Kani no Gassen          Ep 1 · done   last week|
 |
@@ -539,13 +532,20 @@ FAVORITES|
      Pokémon: Aventuras Pokémon        1999 · Anime   Goyabu|
      Dark                              2017 · TV   Pobreflix|
      Mushishi                                   2005 · Anime|
+     Spirited Away                           Movie   TopCine|
+     Cowboy Bebop                             1998   HiAnime|
+     Fullmetal Alchemist: Brot… 2009 · Anime   AnimesDigital|
+  +4 more · press tab until FAVORITES to see them all|
+|
+RECENT  最近|
+ ▶   namakura gatana                               5 results|
 ────────────────────────────────────────────────────────────|
- enter  search    ↑↓  move    x  remove    ctrl+c  quit|
+ enter  search again    x  remove    f1  help|
 === rich 140x40 recent 2, the last row ===
  GOANIME  ゴーアニメ  SEARCH  検索                                                                                 6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
 ┌────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐|
-│❯ title, or ↓ to pick from the lists below                                                                                              │|
+│❯ Type at least 2 characters of a title, or ↓ to browse                                                                                 │|
 └────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘|
 in  ALL    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
@@ -569,12 +569,12 @@ RECENT  最近|
      namakura gatana                                                                                                               5 results|
  ▶   momotarou                                                                                                                      1 result|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  search    ↑↓  move    tab  scope    x  remove    X  clear list    ?  help    ctrl+c  quit|
+ enter  search again    ↑↓  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    ctrl+c  quit|
 === rich 100x30 recent 2, the last row ===
  GOANIME  ゴーアニメ  SEARCH  検索                                         6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
 ┌────────────────────────────────────────────────────────────────────────────────────────────────┐|
-│❯ title, or ↓ to pick from the lists below                                                      │|
+│❯ Type at least 2 characters of a title, or ↓ to browse                                         │|
 └────────────────────────────────────────────────────────────────────────────────────────────────┘|
 in  ALL    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
@@ -598,14 +598,10 @@ RECENT  最近|
      namakura gatana                                                                       5 results|
  ▶   momotarou                                                                              1 result|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  search    ↑↓  move    tab  scope    x  remove    X  clear list    ?  help    ctrl+c  quit|
+ enter  search again    ↑↓  move    x  remove    f1  help    f2  language    ctrl+c  quit|
 === rich 80x24 recent 2, the last row ===
  GOANIME  ゴーアニメ  SEARCH  検索                     6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────┐|
-│❯ title, or ↓ to pick from the lists below                                  │|
-└────────────────────────────────────────────────────────────────────────────┘|
-in  ALL    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE  続き|
    ◐ Mukashi Banashi                                    Ep 5 · 06:12   yesterday|
@@ -622,19 +618,15 @@ FAVORITES|
      Cowboy Bebop                                                 1998   HiAnime|
      Fullmetal Alchemist: Brotherhood and the Extr… 2009 · Anime   AnimesDigital|
   +4 more · press tab until FAVORITES to see them all|
+|
+RECENT  最近|
+     namakura gatana                                                   5 results|
+ ▶   momotarou                                                          1 result|
 ────────────────────────────────────────────────────────────────────────────────|
- enter  search    ↑↓  move    tab  scope    x  remove    ctrl+c  quit|
+ enter  search again    x  remove    f1  help    f2  language    ctrl+c  quit|
 === rich 60x20 recent 2, the last row ===
  GOANIME  ゴーアニメ  SEARCH  検索|
 ────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────┐|
-│❯ title, or ↓ to pick from the lists below              │|
-└────────────────────────────────────────────────────────┘|
-in  ALL    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab|
-|
-CONTINUE  続き|
-   ◐ Mukashi Banashi                Ep 5 · 06:12   yesterday|
-   ◐ Kuro Nyago                    Ep 1 · 02:40   3 days ago|
    ✓ Saru to Kani no Gassen          Ep 1 · done   last week|
 |
 FAVORITES|
@@ -643,13 +635,21 @@ FAVORITES|
      Pokémon: Aventuras Pokémon        1999 · Anime   Goyabu|
      Dark                              2017 · TV   Pobreflix|
      Mushishi                                   2005 · Anime|
+     Spirited Away                           Movie   TopCine|
+     Cowboy Bebop                             1998   HiAnime|
+     Fullmetal Alchemist: Brot… 2009 · Anime   AnimesDigital|
+  +4 more · press tab until FAVORITES to see them all|
+|
+RECENT  最近|
+     namakura gatana                               5 results|
+ ▶   momotarou                                      1 result|
 ────────────────────────────────────────────────────────────|
- enter  search    ↑↓  move    x  remove    ctrl+c  quit|
+ enter  search again    x  remove    f1  help|
 === rich 140x40 past the end stays on the last ===
  GOANIME  ゴーアニメ  SEARCH  検索                                                                                 6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
 ┌────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐|
-│❯ title, or ↓ to pick from the lists below                                                                                              │|
+│❯ Type at least 2 characters of a title, or ↓ to browse                                                                                 │|
 └────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘|
 in  ALL    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
@@ -673,12 +673,12 @@ RECENT  最近|
      namakura gatana                                                                                                               5 results|
  ▶   momotarou                                                                                                                      1 result|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  search    ↑↓  move    tab  scope    x  remove    X  clear list    ?  help    ctrl+c  quit|
+ enter  search again    ↑↓  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    ctrl+c  quit|
 === rich 100x30 past the end stays on the last ===
  GOANIME  ゴーアニメ  SEARCH  検索                                         6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
 ┌────────────────────────────────────────────────────────────────────────────────────────────────┐|
-│❯ title, or ↓ to pick from the lists below                                                      │|
+│❯ Type at least 2 characters of a title, or ↓ to browse                                         │|
 └────────────────────────────────────────────────────────────────────────────────────────────────┘|
 in  ALL    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
@@ -702,14 +702,10 @@ RECENT  最近|
      namakura gatana                                                                       5 results|
  ▶   momotarou                                                                              1 result|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  search    ↑↓  move    tab  scope    x  remove    X  clear list    ?  help    ctrl+c  quit|
+ enter  search again    ↑↓  move    x  remove    f1  help    f2  language    ctrl+c  quit|
 === rich 80x24 past the end stays on the last ===
  GOANIME  ゴーアニメ  SEARCH  検索                     6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────┐|
-│❯ title, or ↓ to pick from the lists below                                  │|
-└────────────────────────────────────────────────────────────────────────────┘|
-in  ALL    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE  続き|
    ◐ Mukashi Banashi                                    Ep 5 · 06:12   yesterday|
@@ -726,19 +722,15 @@ FAVORITES|
      Cowboy Bebop                                                 1998   HiAnime|
      Fullmetal Alchemist: Brotherhood and the Extr… 2009 · Anime   AnimesDigital|
   +4 more · press tab until FAVORITES to see them all|
+|
+RECENT  最近|
+     namakura gatana                                                   5 results|
+ ▶   momotarou                                                          1 result|
 ────────────────────────────────────────────────────────────────────────────────|
- enter  search    ↑↓  move    tab  scope    x  remove    ctrl+c  quit|
+ enter  search again    x  remove    f1  help    f2  language    ctrl+c  quit|
 === rich 60x20 past the end stays on the last ===
  GOANIME  ゴーアニメ  SEARCH  検索|
 ────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────┐|
-│❯ title, or ↓ to pick from the lists below              │|
-└────────────────────────────────────────────────────────┘|
-in  ALL    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab|
-|
-CONTINUE  続き|
-   ◐ Mukashi Banashi                Ep 5 · 06:12   yesterday|
-   ◐ Kuro Nyago                    Ep 1 · 02:40   3 days ago|
    ✓ Saru to Kani no Gassen          Ep 1 · done   last week|
 |
 FAVORITES|
@@ -747,18 +739,26 @@ FAVORITES|
      Pokémon: Aventuras Pokémon        1999 · Anime   Goyabu|
      Dark                              2017 · TV   Pobreflix|
      Mushishi                                   2005 · Anime|
+     Spirited Away                           Movie   TopCine|
+     Cowboy Bebop                             1998   HiAnime|
+     Fullmetal Alchemist: Brot… 2009 · Anime   AnimesDigital|
+  +4 more · press tab until FAVORITES to see them all|
+|
+RECENT  最近|
+     namakura gatana                               5 results|
+ ▶   momotarou                                      1 result|
 ────────────────────────────────────────────────────────────|
- enter  search    ↑↓  move    x  remove    ctrl+c  quit|
+ enter  search again    x  remove    f1  help|
 === rich 140x40 back up to the box ===
  GOANIME  ゴーアニメ  SEARCH  検索                                                                                 6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐|
-│❯ title, or ↓ to pick from the lists below                                                                                              │|
-└────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘|
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓|
+┃❯ Type at least 2 characters of a title, or ↓ to browse                                                                                 ┃|
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛|
 in  ALL    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE  続き                                                                                                           ⠀⠀⠁⠄⠁⠅⠅⠅⠕⢅⠕⢕⢕⢕⢝⢵⢝⢽▄|
- ▶ ◐ Mukashi Banashi                                        Ep 5 · 06:12   yesterday  CONTINUE  続き                     ⠀⠀⠁⠀⠁⠅⠁⠅⠕⠅⠕⢕⠕⢕⢝⢕⢝⢕█|
+   ◐ Mukashi Banashi                                        Ep 5 · 06:12   yesterday  CONTINUE  続き                     ⠀⠀⠁⠀⠁⠅⠁⠅⠕⠅⠕⢕⠕⢕⢝⢕⢝⢕█|
    ◐ Kuro Nyago                                            Ep 1 · 02:40   3 days ago                                     ⠀⠀⠀⠀⠁⠄⠁⠅⠅⠅⠕⠅⠕⢕⠕⢕⠕⢕█|
    ✓ Saru to Kani no Gassen                                  Ep 1 · done   last week  Mukashi Banashi                    ⠀⠀⠀⠀⠁⠀⠁⠅⠁⠅⠅⠅⠕⠅⠕⠅⠕⢅█|
                                                                                                                          ⠀⠀⠀⠀⠀⠀⠁⠀⠁⠅⠁⠅⠁⠅⠅⠅⠕⠅█|
@@ -787,17 +787,17 @@ RECENT  最近|
      namakura gatana                                                                                                               5 results|
      momotarou                                                                                                                      1 result|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  search    ↑↓  move    tab  scope    ?  help    ctrl+c  quit|
+ ↑↓  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
 === rich 100x30 back up to the box ===
  GOANIME  ゴーアニメ  SEARCH  検索                                         6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────────────────────────┐|
-│❯ title, or ↓ to pick from the lists below                                                      │|
-└────────────────────────────────────────────────────────────────────────────────────────────────┘|
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓|
+┃❯ Type at least 2 characters of a title, or ↓ to browse                                         ┃|
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛|
 in  ALL    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE  続き                                                                   ⠀⠀⠁⠄⠁⠅⠅⠅⠕⢅⠕⢕⢕⢕⢝⢵⢝⢽▄|
- ▶ ◐ Mukashi Banashi                Ep 5 · 06:12   yesterday  CONTINUE  続き     ⠀⠀⠁⠀⠁⠅⠁⠅⠕⠅⠕⢕⠕⢕⢝⢕⢝⢕█|
+   ◐ Mukashi Banashi                Ep 5 · 06:12   yesterday  CONTINUE  続き     ⠀⠀⠁⠀⠁⠅⠁⠅⠕⠅⠕⢕⠕⢕⢝⢕⢝⢕█|
    ◐ Kuro Nyago                    Ep 1 · 02:40   3 days ago                     ⠀⠀⠀⠀⠁⠄⠁⠅⠅⠅⠕⠅⠕⢕⠕⢕⠕⢕█|
    ✓ Saru to Kani no Gassen          Ep 1 · done   last week  Mukashi Banashi    ⠀⠀⠀⠀⠁⠀⠁⠅⠁⠅⠅⠅⠕⠅⠕⠅⠕⢅█|
                                                                                  ⠀⠀⠀⠀⠀⠀⠁⠀⠁⠅⠁⠅⠁⠅⠅⠅⠕⠅█|
@@ -818,17 +818,17 @@ FAVORITES|
      Dark                                                                      2017 · TV   Pobreflix|
      Mushishi                                                                           2005 · Anime|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  search    ↑↓  move    tab  scope    ?  help    ctrl+c  quit|
+ ↑↓  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
 === rich 80x24 back up to the box ===
  GOANIME  ゴーアニメ  SEARCH  検索                     6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────┐|
-│❯ title, or ↓ to pick from the lists below                                  │|
-└────────────────────────────────────────────────────────────────────────────┘|
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓|
+┃❯ Type at least 2 characters of a title, or ↓ to browse                     ┃|
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛|
 in  ALL    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE  続き|
- ▶ ◐ Mukashi Banashi                                    Ep 5 · 06:12   yesterday|
+   ◐ Mukashi Banashi                                    Ep 5 · 06:12   yesterday|
    ◐ Kuro Nyago                                        Ep 1 · 02:40   3 days ago|
    ✓ Saru to Kani no Gassen                              Ep 1 · done   last week|
 |
@@ -843,17 +843,17 @@ FAVORITES|
      Fullmetal Alchemist: Brotherhood and the Extr… 2009 · Anime   AnimesDigital|
   +4 more · press tab until FAVORITES to see them all|
 ────────────────────────────────────────────────────────────────────────────────|
- enter  search    ↑↓  move    tab  scope    ?  help    ctrl+c  quit|
+ ↑↓  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
 === rich 60x20 back up to the box ===
  GOANIME  ゴーアニメ  SEARCH  検索|
 ────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────┐|
-│❯ title, or ↓ to pick from the lists below              │|
-└────────────────────────────────────────────────────────┘|
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓|
+┃❯ Type at least 2 characters of a title, or ↓ to browse ┃|
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛|
 in  ALL    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab|
 |
 CONTINUE  続き|
- ▶ ◐ Mukashi Banashi                Ep 5 · 06:12   yesterday|
+   ◐ Mukashi Banashi                Ep 5 · 06:12   yesterday|
    ◐ Kuro Nyago                    Ep 1 · 02:40   3 days ago|
    ✓ Saru to Kani no Gassen          Ep 1 · done   last week|
 |
@@ -864,12 +864,12 @@ FAVORITES|
      Dark                              2017 · TV   Pobreflix|
      Mushishi                                   2005 · Anime|
 ────────────────────────────────────────────────────────────|
- enter  search    ↑↓  move    tab  scope    ctrl+c  quit|
+ ↑↓  move    f1  help    f2  language    ctrl+c  quit|
 === rich 140x40 pgdown ===
  GOANIME  ゴーアニメ  SEARCH  検索                                                                                 6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
 ┌────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐|
-│❯ title, or ↓ to pick from the lists below                                                                                              │|
+│❯ Type at least 2 characters of a title, or ↓ to browse                                                                                 │|
 └────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘|
 in  ALL    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
@@ -893,12 +893,12 @@ RECENT  最近|
      namakura gatana                                                                                                               5 results|
      momotarou                                                                                                                      1 result|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  search    ↑↓  move    tab  scope    x  remove    X  clear list    ?  help    ctrl+c  quit|
+ enter  open favorite    ↑↓  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    ctrl+c  quit|
 === rich 100x30 pgdown ===
  GOANIME  ゴーアニメ  SEARCH  検索                                         6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
 ┌────────────────────────────────────────────────────────────────────────────────────────────────┐|
-│❯ title, or ↓ to pick from the lists below                                                      │|
+│❯ Type at least 2 characters of a title, or ↓ to browse                                         │|
 └────────────────────────────────────────────────────────────────────────────────────────────────┘|
 in  ALL    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
@@ -922,12 +922,12 @@ RECENT  最近|
      namakura gatana                                                                       5 results|
      momotarou                                                                              1 result|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  search    ↑↓  move    tab  scope    x  remove    X  clear list    ?  help    ctrl+c  quit|
+ enter  open favorite    ↑↓  move    x  remove    f1  help    f2  language    ctrl+c  quit|
 === rich 80x24 pgdown ===
  GOANIME  ゴーアニメ  SEARCH  検索                     6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────|
 ┌────────────────────────────────────────────────────────────────────────────┐|
-│❯ title, or ↓ to pick from the lists below                                  │|
+│❯ Type at least 2 characters of a title, or ↓ to browse                     │|
 └────────────────────────────────────────────────────────────────────────────┘|
 in  ALL    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
@@ -947,13 +947,10 @@ FAVORITES|
  ▶   Fullmetal Alchemist: Brotherhood and the Extr… 2009 · Anime   AnimesDigital|
   +4 more · press tab until FAVORITES to see them all|
 ────────────────────────────────────────────────────────────────────────────────|
- enter  search    ↑↓  move    tab  scope    x  remove    ctrl+c  quit|
+ enter  open favorite    x  remove    f1  help    f2  language    ctrl+c  quit|
 === rich 60x20 pgdown ===
  GOANIME  ゴーアニメ  SEARCH  検索|
 ────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────┐|
-│❯ title, or ↓ to pick from the lists below              │|
-└────────────────────────────────────────────────────────┘|
 in  ALL    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab|
 |
 CONTINUE  続き|
@@ -967,13 +964,16 @@ FAVORITES|
      Pokémon: Aventuras Pokémon        1999 · Anime   Goyabu|
      Dark                              2017 · TV   Pobreflix|
      Mushishi                                   2005 · Anime|
+     Spirited Away                           Movie   TopCine|
+     Cowboy Bebop                             1998   HiAnime|
+ ▶   Fullmetal Alchemist: Brot… 2009 · Anime   AnimesDigital|
 ────────────────────────────────────────────────────────────|
- enter  search    ↑↓  move    x  remove    ctrl+c  quit|
+ enter  open favorite    x  remove    f1  help|
 === rich 140x40 end then pgup ===
  GOANIME  ゴーアニメ  SEARCH  検索                                                                                 6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
 ┌────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐|
-│❯ title, or ↓ to pick from the lists below                                                                                              │|
+│❯ Type at least 2 characters of a title, or ↓ to browse                                                                                 │|
 └────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘|
 in  ALL    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
@@ -986,7 +986,7 @@ CONTINUE  続き                                                                
                                                                                                                                            █|
                                                                                       Episode 1                                            █|
                                                                                                                                            █|
-                                                                                       enter   resume    r   from start                    █|
+                                                                                       enter   next episode    r   from start              █|
                                                                                        e   episodes    x   remove                          █|
                                                                                                                                            █|
                                                                                      ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀|
@@ -1006,12 +1006,12 @@ RECENT  最近|
      namakura gatana                                                                                                               5 results|
      momotarou                                                                                                                      1 result|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  search    ↑↓  move    tab  scope    x  remove    X  clear list    ?  help    ctrl+c  quit|
+ enter  next episode    ↑↓  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    ctrl+c  quit|
 === rich 100x30 end then pgup ===
  GOANIME  ゴーアニメ  SEARCH  検索                                         6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
 ┌────────────────────────────────────────────────────────────────────────────────────────────────┐|
-│❯ title, or ↓ to pick from the lists below                                                      │|
+│❯ Type at least 2 characters of a title, or ↓ to browse                                         │|
 └────────────────────────────────────────────────────────────────────────────────────────────────┘|
 in  ALL    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
@@ -1024,7 +1024,7 @@ CONTINUE  続き                                                                
                                                                                                    █|
                                                               Episode 1                            █|
                                                                                                    █|
-                                                               enter   resume    r   from start    █|
+                                                               enter   next episode    r   from s  █|
                                                                e   episodes    x   remove          █|
                                                                                                    █|
                                                              ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀|
@@ -1037,12 +1037,12 @@ FAVORITES|
      Mushishi                                                                           2005 · Anime|
      Spirited Away                                                                   Movie   TopCine|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  search    ↑↓  move    tab  scope    x  remove    X  clear list    ?  help    ctrl+c  quit|
+ enter  next episode    ↑↓  move    x  remove    f1  help    f2  language    ctrl+c  quit|
 === rich 80x24 end then pgup ===
  GOANIME  ゴーアニメ  SEARCH  検索                     6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────|
 ┌────────────────────────────────────────────────────────────────────────────┐|
-│❯ title, or ↓ to pick from the lists below                                  │|
+│❯ Type at least 2 characters of a title, or ↓ to browse                     │|
 └────────────────────────────────────────────────────────────────────────────┘|
 in  ALL    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
@@ -1062,12 +1062,12 @@ FAVORITES|
      Fullmetal Alchemist: Brotherhood and the Extr… 2009 · Anime   AnimesDigital|
   +4 more · press tab until FAVORITES to see them all|
 ────────────────────────────────────────────────────────────────────────────────|
- enter  search    ↑↓  move    tab  scope    x  remove    ctrl+c  quit|
+ enter  next episode    x  remove    f1  help    f2  language    ctrl+c  quit|
 === rich 60x20 end then pgup ===
  GOANIME  ゴーアニメ  SEARCH  検索|
 ────────────────────────────────────────────────────────────|
 ┌────────────────────────────────────────────────────────┐|
-│❯ title, or ↓ to pick from the lists below              │|
+│❯ Type at least 2 characters of a title, or ↓ to browse │|
 └────────────────────────────────────────────────────────┘|
 in  ALL    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab|
 |
@@ -1083,12 +1083,12 @@ FAVORITES|
      Dark                              2017 · TV   Pobreflix|
      Mushishi                                   2005 · Anime|
 ────────────────────────────────────────────────────────────|
- enter  search    ↑↓  move    x  remove    ctrl+c  quit|
+ enter  next episode    x  remove    f1  help|
 === rich 140x40 end then home ===
  GOANIME  ゴーアニメ  SEARCH  検索                                                                                 6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
 ┌────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐|
-│❯ title, or ↓ to pick from the lists below                                                                                              │|
+│❯ Type at least 2 characters of a title, or ↓ to browse                                                                                 │|
 └────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘|
 in  ALL    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
@@ -1122,12 +1122,12 @@ RECENT  最近|
      namakura gatana                                                                                                               5 results|
      momotarou                                                                                                                      1 result|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  search    ↑↓  move    tab  scope    x  remove    X  clear list    ?  help    ctrl+c  quit|
+ enter  resume    ↑↓  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    ctrl+c  quit|
 === rich 100x30 end then home ===
  GOANIME  ゴーアニメ  SEARCH  検索                                         6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
 ┌────────────────────────────────────────────────────────────────────────────────────────────────┐|
-│❯ title, or ↓ to pick from the lists below                                                      │|
+│❯ Type at least 2 characters of a title, or ↓ to browse                                         │|
 └────────────────────────────────────────────────────────────────────────────────────────────────┘|
 in  ALL    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
@@ -1153,12 +1153,12 @@ FAVORITES|
      Dark                                                                      2017 · TV   Pobreflix|
      Mushishi                                                                           2005 · Anime|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  search    ↑↓  move    tab  scope    x  remove    X  clear list    ?  help    ctrl+c  quit|
+ enter  resume    ↑↓  move    tab  scope    x  remove    f1  help    f2  language    ctrl+c  quit|
 === rich 80x24 end then home ===
  GOANIME  ゴーアニメ  SEARCH  検索                     6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────|
 ┌────────────────────────────────────────────────────────────────────────────┐|
-│❯ title, or ↓ to pick from the lists below                                  │|
+│❯ Type at least 2 characters of a title, or ↓ to browse                     │|
 └────────────────────────────────────────────────────────────────────────────┘|
 in  ALL    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
@@ -1178,12 +1178,12 @@ FAVORITES|
      Fullmetal Alchemist: Brotherhood and the Extr… 2009 · Anime   AnimesDigital|
   +4 more · press tab until FAVORITES to see them all|
 ────────────────────────────────────────────────────────────────────────────────|
- enter  search    ↑↓  move    tab  scope    x  remove    ctrl+c  quit|
+ enter  resume    x  remove    f1  help    f2  language    ctrl+c  quit|
 === rich 60x20 end then home ===
  GOANIME  ゴーアニメ  SEARCH  検索|
 ────────────────────────────────────────────────────────────|
 ┌────────────────────────────────────────────────────────┐|
-│❯ title, or ↓ to pick from the lists below              │|
+│❯ Type at least 2 characters of a title, or ↓ to browse │|
 └────────────────────────────────────────────────────────┘|
 in  ALL    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab|
 |
@@ -1199,12 +1199,12 @@ FAVORITES|
      Dark                              2017 · TV   Pobreflix|
      Mushishi                                   2005 · Anime|
 ────────────────────────────────────────────────────────────|
- enter  search    ↑↓  move    x  remove    ctrl+c  quit|
+ enter  resume    x  remove    f1  help    f2  language|
 === rich 140x40 few favorites row focus ===
  GOANIME  ゴーアニメ  SEARCH  検索                                                                                 6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
 ┌────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐|
-│❯ title, or ↓ to pick from the lists below                                                                                              │|
+│❯ Type at least 2 characters of a title, or ↓ to browse                                                                                 │|
 └────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘|
 in  ALL    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
@@ -1221,12 +1221,12 @@ RECENT  最近|
      namakura gatana                                                                                                               5 results|
      momotarou                                                                                                                      1 result|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  search    ↑↓  move    tab  scope    x  remove    X  clear list    ?  help    ctrl+c  quit|
+ enter  open favorite    ↑↓  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    ctrl+c  quit|
 === rich 100x30 few favorites row focus ===
  GOANIME  ゴーアニメ  SEARCH  検索                                         6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
 ┌────────────────────────────────────────────────────────────────────────────────────────────────┐|
-│❯ title, or ↓ to pick from the lists below                                                      │|
+│❯ Type at least 2 characters of a title, or ↓ to browse                                         │|
 └────────────────────────────────────────────────────────────────────────────────────────────────┘|
 in  ALL    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
@@ -1243,12 +1243,12 @@ RECENT  最近|
      namakura gatana                                                                       5 results|
      momotarou                                                                              1 result|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  search    ↑↓  move    tab  scope    x  remove    X  clear list    ?  help    ctrl+c  quit|
+ enter  open favorite    ↑↓  move    x  remove    f1  help    f2  language    ctrl+c  quit|
 === rich 80x24 few favorites row focus ===
  GOANIME  ゴーアニメ  SEARCH  検索                     6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────|
 ┌────────────────────────────────────────────────────────────────────────────┐|
-│❯ title, or ↓ to pick from the lists below                                  │|
+│❯ Type at least 2 characters of a title, or ↓ to browse                     │|
 └────────────────────────────────────────────────────────────────────────────┘|
 in  ALL    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
@@ -1265,12 +1265,12 @@ RECENT  最近|
      namakura gatana                                                   5 results|
      momotarou                                                          1 result|
 ────────────────────────────────────────────────────────────────────────────────|
- enter  search    ↑↓  move    tab  scope    x  remove    ctrl+c  quit|
+ enter  open favorite    x  remove    f1  help    f2  language    ctrl+c  quit|
 === rich 60x20 few favorites row focus ===
  GOANIME  ゴーアニメ  SEARCH  検索|
 ────────────────────────────────────────────────────────────|
 ┌────────────────────────────────────────────────────────┐|
-│❯ title, or ↓ to pick from the lists below              │|
+│❯ Type at least 2 characters of a title, or ↓ to browse │|
 └────────────────────────────────────────────────────────┘|
 in  ALL    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab|
 |
@@ -1286,13 +1286,13 @@ FAVORITES|
 RECENT  最近|
      namakura gatana                               5 results|
 ────────────────────────────────────────────────────────────|
- enter  search    ↑↓  move    x  remove    ctrl+c  quit|
+ enter  open favorite    x  remove    f1  help|
 === plain 140x40 continue 1 ===
  GOANIME   SEARCH                                                                                                  6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐|
-│> title, or down to pick from the lists below                                                                                           │|
-└────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘|
++----------------------------------------------------------------------------------------------------------------------------------------+|
+|> Type at least 2 characters of a title, or down to browse                                                                              ||
++----------------------------------------------------------------------------------------------------------------------------------------+|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE|
@@ -1323,13 +1323,13 @@ RECENT|
      namakura gatana                                                                                                               5 results|
      momotarou                                                                                                                      1 result|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  search    up/dn  move    tab  scope    x  remove    X  clear list    ?  help    ctrl+c  quit|
+ enter  resume    up/dn  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    ctrl+c  quit|
 === plain 100x30 continue 1 ===
  GOANIME   SEARCH                                                          6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────────────────────────┐|
-│> title, or down to pick from the lists below                                                   │|
-└────────────────────────────────────────────────────────────────────────────────────────────────┘|
++------------------------------------------------------------------------------------------------+|
+|> Type at least 2 characters of a title, or down to browse                                      ||
++------------------------------------------------------------------------------------------------+|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE|
@@ -1354,13 +1354,13 @@ FAVORITES|
      Spirited Away                                                                   Movie   TopCine|
      Cowboy Bebop                                                                     1998   HiAnime|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  search    up/dn  move    tab  scope    x  remove    X  clear list    ?  help    ctrl+c  quit|
+ enter  resume    up/dn  move    tab  scope    x  remove    f1  help    f2  language    ctrl+c  quit|
 === plain 80x24 continue 1 ===
  GOANIME   SEARCH                                      6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────┐|
-│> title, or down to pick from the lists below                               │|
-└────────────────────────────────────────────────────────────────────────────┘|
++----------------------------------------------------------------------------+|
+|> Type at least 2 characters of a title, or down to browse                  ||
++----------------------------------------------------------------------------+|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE|
@@ -1379,13 +1379,14 @@ e episodes   x remove|
 FAVORITES|
      Frieren: Beyond Journey's End                      2023 · Anime   AnimeFire|
 ────────────────────────────────────────────────────────────────────────────────|
- enter  search    up/dn  move    tab  scope    x  remove    ctrl+c  quit|
+ enter  resume    x  remove    f1  help    f2  language    ctrl+c  quit|
 === plain 60x20 continue 1 ===
  GOANIME   SEARCH                  6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────┐|
-│> title, or down to pick from the lists below           │|
-└────────────────────────────────────────────────────────┘|
++--------------------------------------------------------+|
+|> Type at least 2 characters of a title, or down to     ||
+|browse                                                  ||
++--------------------------------------------------------+|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      ta|
 |
 CONTINUE|
@@ -1398,15 +1399,14 @@ Mukashi Banashi|
 06:12 / 09:40|
 Episode 5 · Urashima Tarou|
 Animefire.io · Legendado|
-enter resume   r from start|
 ────────────────────────────────────────────────────────────|
- enter  search    up/dn  move    x  remove    ctrl+c  quit|
+ enter  resume    x  remove    f1  help    f2  language|
 === plain 140x40 continue 3 (done) ===
  GOANIME   SEARCH                                                                                                  6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐|
-│> title, or down to pick from the lists below                                                                                           │|
-└────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘|
++----------------------------------------------------------------------------------------------------------------------------------------+|
+|> Type at least 2 characters of a title, or down to browse                                                                              ||
++----------------------------------------------------------------------------------------------------------------------------------------+|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE|
@@ -1418,7 +1418,7 @@ CONTINUE|
 Saru to Kani no Gassen|
 09:50 / 10:00|
 Episode 1|
-enter resume   r from start|
+enter next episode   r from start|
 e episodes   x remove|
 |
 FAVORITES|
@@ -1436,13 +1436,13 @@ RECENT|
      namakura gatana                                                                                                               5 results|
      momotarou                                                                                                                      1 result|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  search    up/dn  move    tab  scope    x  remove    X  clear list    ?  help    ctrl+c  quit|
+ enter  next episode    up/dn  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    ctrl+c  quit|
 === plain 100x30 continue 3 (done) ===
  GOANIME   SEARCH                                                          6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────────────────────────┐|
-│> title, or down to pick from the lists below                                                   │|
-└────────────────────────────────────────────────────────────────────────────────────────────────┘|
++------------------------------------------------------------------------------------------------+|
+|> Type at least 2 characters of a title, or down to browse                                      ||
++------------------------------------------------------------------------------------------------+|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE|
@@ -1454,7 +1454,7 @@ CONTINUE|
 Saru to Kani no Gassen|
 09:50 / 10:00|
 Episode 1|
-enter resume   r from start|
+enter next episode   r from start|
 e episodes   x remove|
 |
 FAVORITES|
@@ -1467,13 +1467,13 @@ FAVORITES|
      Cowboy Bebop                                                                     1998   HiAnime|
      Fullmetal Alchemist: Brotherhood and the Extremely Long Subtitle … 2009 · Anime   AnimesDigital|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  search    up/dn  move    tab  scope    x  remove    X  clear list    ?  help    ctrl+c  quit|
+ enter  next episode    up/dn  move    x  remove    f1  help    f2  language    ctrl+c  quit|
 === plain 80x24 continue 3 (done) ===
  GOANIME   SEARCH                                      6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────┐|
-│> title, or down to pick from the lists below                               │|
-└────────────────────────────────────────────────────────────────────────────┘|
++----------------------------------------------------------------------------+|
+|> Type at least 2 characters of a title, or down to browse                  ||
++----------------------------------------------------------------------------+|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE|
@@ -1485,20 +1485,21 @@ CONTINUE|
 Saru to Kani no Gassen|
 09:50 / 10:00|
 Episode 1|
-enter resume   r from start|
+enter next episode   r from start|
 e episodes   x remove|
 |
 FAVORITES|
      Frieren: Beyond Journey's End                      2023 · Anime   AnimeFire|
      Heat                                               1995 · Movie   StartFlix|
 ────────────────────────────────────────────────────────────────────────────────|
- enter  search    up/dn  move    tab  scope    x  remove    ctrl+c  quit|
+ enter  next episode    x  remove    f1  help    f2  language    ctrl+c  quit|
 === plain 60x20 continue 3 (done) ===
  GOANIME   SEARCH                  6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────┐|
-│> title, or down to pick from the lists below           │|
-└────────────────────────────────────────────────────────┘|
++--------------------------------------------------------+|
+|> Type at least 2 characters of a title, or down to     ||
+|browse                                                  ||
++--------------------------------------------------------+|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      ta|
 |
 CONTINUE|
@@ -1510,16 +1511,15 @@ CONTINUE|
 Saru to Kani no Gassen|
 09:50 / 10:00|
 Episode 1|
-enter resume   r from start|
-e episodes   x remove|
+enter next episode   r from start|
 ────────────────────────────────────────────────────────────|
- enter  search    up/dn  move    x  remove    ctrl+c  quit|
+ enter  next episode    x  remove    f1  help|
 === plain 140x40 favorite 1 ===
  GOANIME   SEARCH                                                                                                  6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐|
-│> title, or down to pick from the lists below                                                                                           │|
-└────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘|
++----------------------------------------------------------------------------------------------------------------------------------------+|
+|> Type at least 2 characters of a title, or down to browse                                                                              ||
++----------------------------------------------------------------------------------------------------------------------------------------+|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE|
@@ -1542,13 +1542,13 @@ RECENT|
      namakura gatana                                                                                                               5 results|
      momotarou                                                                                                                      1 result|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  search    up/dn  move    tab  scope    x  remove    X  clear list    ?  help    ctrl+c  quit|
+ enter  open favorite    up/dn  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    ctrl+c  quit|
 === plain 100x30 favorite 1 ===
  GOANIME   SEARCH                                                          6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────────────────────────┐|
-│> title, or down to pick from the lists below                                                   │|
-└────────────────────────────────────────────────────────────────────────────────────────────────┘|
++------------------------------------------------------------------------------------------------+|
+|> Type at least 2 characters of a title, or down to browse                                      ||
++------------------------------------------------------------------------------------------------+|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE|
@@ -1571,13 +1571,13 @@ RECENT|
      namakura gatana                                                                       5 results|
      momotarou                                                                              1 result|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  search    up/dn  move    tab  scope    x  remove    X  clear list    ?  help    ctrl+c  quit|
+ enter  open favorite    up/dn  move    x  remove    f1  help    f2  language    ctrl+c  quit|
 === plain 80x24 favorite 1 ===
  GOANIME   SEARCH                                      6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────┐|
-│> title, or down to pick from the lists below                               │|
-└────────────────────────────────────────────────────────────────────────────┘|
++----------------------------------------------------------------------------+|
+|> Type at least 2 characters of a title, or down to browse                  ||
++----------------------------------------------------------------------------+|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE|
@@ -1596,13 +1596,14 @@ FAVORITES|
      Fullmetal Alchemist: Brotherhood and the Extr… 2009 · Anime   AnimesDigital|
   +4 more · press tab until FAVORITES to see them all|
 ────────────────────────────────────────────────────────────────────────────────|
- enter  search    up/dn  move    tab  scope    x  remove    ctrl+c  quit|
+ enter  open favorite    x  remove    f1  help    f2  language    ctrl+c  quit|
 === plain 60x20 favorite 1 ===
  GOANIME   SEARCH                  6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────┐|
-│> title, or down to pick from the lists below           │|
-└────────────────────────────────────────────────────────┘|
++--------------------------------------------------------+|
+|> Type at least 2 characters of a title, or down to     ||
+|browse                                                  ||
++--------------------------------------------------------+|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      ta|
 |
 CONTINUE|
@@ -1615,15 +1616,14 @@ FAVORITES|
      Heat                           1995 · Movie   StartFlix|
      Pokémon: Aventuras Pokémon        1999 · Anime   Goyabu|
      Dark                              2017 · TV   Pobreflix|
-     Mushishi                                   2005 · Anime|
 ────────────────────────────────────────────────────────────|
- enter  search    up/dn  move    x  remove    ctrl+c  quit|
+ enter  open favorite    x  remove    f1  help|
 === plain 140x40 favorite 8, the last drawn ===
  GOANIME   SEARCH                                                                                                  6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐|
-│> title, or down to pick from the lists below                                                                                           │|
-└────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘|
++----------------------------------------------------------------------------------------------------------------------------------------+|
+|> Type at least 2 characters of a title, or down to browse                                                                              ||
++----------------------------------------------------------------------------------------------------------------------------------------+|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE|
@@ -1646,13 +1646,13 @@ RECENT|
      namakura gatana                                                                                                               5 results|
      momotarou                                                                                                                      1 result|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  search    up/dn  move    tab  scope    x  remove    X  clear list    ?  help    ctrl+c  quit|
+ enter  open favorite    up/dn  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    ctrl+c  quit|
 === plain 100x30 favorite 8, the last drawn ===
  GOANIME   SEARCH                                                          6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────────────────────────┐|
-│> title, or down to pick from the lists below                                                   │|
-└────────────────────────────────────────────────────────────────────────────────────────────────┘|
++------------------------------------------------------------------------------------------------+|
+|> Type at least 2 characters of a title, or down to browse                                      ||
++------------------------------------------------------------------------------------------------+|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE|
@@ -1675,13 +1675,13 @@ RECENT|
      namakura gatana                                                                       5 results|
      momotarou                                                                              1 result|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  search    up/dn  move    tab  scope    x  remove    X  clear list    ?  help    ctrl+c  quit|
+ enter  open favorite    up/dn  move    x  remove    f1  help    f2  language    ctrl+c  quit|
 === plain 80x24 favorite 8, the last drawn ===
  GOANIME   SEARCH                                      6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────┐|
-│> title, or down to pick from the lists below                               │|
-└────────────────────────────────────────────────────────────────────────────┘|
++----------------------------------------------------------------------------+|
+|> Type at least 2 characters of a title, or down to browse                  ||
++----------------------------------------------------------------------------+|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE|
@@ -1700,13 +1700,10 @@ FAVORITES|
 >   Fullmetal Alchemist: Brotherhood and the Extre… 2009 · Anime   AnimesDigital|
   +4 more · press tab until FAVORITES to see them all|
 ────────────────────────────────────────────────────────────────────────────────|
- enter  search    up/dn  move    tab  scope    x  remove    ctrl+c  quit|
+ enter  open favorite    x  remove    f1  help    f2  language    ctrl+c  quit|
 === plain 60x20 favorite 8, the last drawn ===
  GOANIME   SEARCH                  6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────┐|
-│> title, or down to pick from the lists below           │|
-└────────────────────────────────────────────────────────┘|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      ta|
 |
 CONTINUE|
@@ -1720,14 +1717,17 @@ FAVORITES|
      Pokémon: Aventuras Pokémon        1999 · Anime   Goyabu|
      Dark                              2017 · TV   Pobreflix|
      Mushishi                                   2005 · Anime|
+     Spirited Away                           Movie   TopCine|
+     Cowboy Bebop                             1998   HiAnime|
+>   Fullmetal Alchemist: Broth… 2009 · Anime   AnimesDigital|
 ────────────────────────────────────────────────────────────|
- enter  search    up/dn  move    x  remove    ctrl+c  quit|
+ enter  open favorite    x  remove    f1  help|
 === plain 140x40 recent 1 ===
  GOANIME   SEARCH                                                                                                  6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐|
-│> title, or down to pick from the lists below                                                                                           │|
-└────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘|
++----------------------------------------------------------------------------------------------------------------------------------------+|
+|> Type at least 2 characters of a title, or down to browse                                                                              ||
++----------------------------------------------------------------------------------------------------------------------------------------+|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE|
@@ -1750,13 +1750,13 @@ RECENT|
 >   namakura gatana                                                                                                                5 results|
      momotarou                                                                                                                      1 result|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  search    up/dn  move    tab  scope    x  remove    X  clear list    ?  help    ctrl+c  quit|
+ enter  search again    up/dn  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    ctrl+c  quit|
 === plain 100x30 recent 1 ===
  GOANIME   SEARCH                                                          6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────────────────────────┐|
-│> title, or down to pick from the lists below                                                   │|
-└────────────────────────────────────────────────────────────────────────────────────────────────┘|
++------------------------------------------------------------------------------------------------+|
+|> Type at least 2 characters of a title, or down to browse                                      ||
++------------------------------------------------------------------------------------------------+|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE|
@@ -1779,13 +1779,10 @@ RECENT|
 >   namakura gatana                                                                        5 results|
      momotarou                                                                              1 result|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  search    up/dn  move    tab  scope    x  remove    X  clear list    ?  help    ctrl+c  quit|
+ enter  search again    up/dn  move    x  remove    f1  help    f2  language    ctrl+c  quit|
 === plain 80x24 recent 1 ===
  GOANIME   SEARCH                                      6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────┐|
-│> title, or down to pick from the lists below                               │|
-└────────────────────────────────────────────────────────────────────────────┘|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE|
@@ -1803,18 +1800,14 @@ FAVORITES|
      Cowboy Bebop                                                 1998   HiAnime|
      Fullmetal Alchemist: Brotherhood and the Extr… 2009 · Anime   AnimesDigital|
   +4 more · press tab until FAVORITES to see them all|
+|
+RECENT|
+>   namakura gatana                                                    5 results|
 ────────────────────────────────────────────────────────────────────────────────|
- enter  search    up/dn  move    tab  scope    x  remove    ctrl+c  quit|
+ enter  search again    x  remove    f1  help    f2  language    ctrl+c  quit|
 === plain 60x20 recent 1 ===
  GOANIME   SEARCH                  6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────┐|
-│> title, or down to pick from the lists below           │|
-└────────────────────────────────────────────────────────┘|
-in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      ta|
-|
-CONTINUE|
-   ~ Mukashi Banashi                Ep 5 · 06:12   yesterday|
    ~ Kuro Nyago                    Ep 1 · 02:40   3 days ago|
    x Saru to Kani no Gassen          Ep 1 · done   last week|
 |
@@ -1824,14 +1817,21 @@ FAVORITES|
      Pokémon: Aventuras Pokémon        1999 · Anime   Goyabu|
      Dark                              2017 · TV   Pobreflix|
      Mushishi                                   2005 · Anime|
+     Spirited Away                           Movie   TopCine|
+     Cowboy Bebop                             1998   HiAnime|
+     Fullmetal Alchemist: Brot… 2009 · Anime   AnimesDigital|
+  +4 more · press tab until FAVORITES to see them all|
+|
+RECENT|
+>   namakura gatana                                5 results|
 ────────────────────────────────────────────────────────────|
- enter  search    up/dn  move    x  remove    ctrl+c  quit|
+ enter  search again    x  remove    f1  help|
 === plain 140x40 recent 2, the last row ===
  GOANIME   SEARCH                                                                                                  6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐|
-│> title, or down to pick from the lists below                                                                                           │|
-└────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘|
++----------------------------------------------------------------------------------------------------------------------------------------+|
+|> Type at least 2 characters of a title, or down to browse                                                                              ||
++----------------------------------------------------------------------------------------------------------------------------------------+|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE|
@@ -1854,13 +1854,13 @@ RECENT|
      namakura gatana                                                                                                               5 results|
 >   momotarou                                                                                                                       1 result|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  search    up/dn  move    tab  scope    x  remove    X  clear list    ?  help    ctrl+c  quit|
+ enter  search again    up/dn  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    ctrl+c  quit|
 === plain 100x30 recent 2, the last row ===
  GOANIME   SEARCH                                                          6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────────────────────────┐|
-│> title, or down to pick from the lists below                                                   │|
-└────────────────────────────────────────────────────────────────────────────────────────────────┘|
++------------------------------------------------------------------------------------------------+|
+|> Type at least 2 characters of a title, or down to browse                                      ||
++------------------------------------------------------------------------------------------------+|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE|
@@ -1883,14 +1883,10 @@ RECENT|
      namakura gatana                                                                       5 results|
 >   momotarou                                                                               1 result|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  search    up/dn  move    tab  scope    x  remove    X  clear list    ?  help    ctrl+c  quit|
+ enter  search again    up/dn  move    x  remove    f1  help    f2  language    ctrl+c  quit|
 === plain 80x24 recent 2, the last row ===
  GOANIME   SEARCH                                      6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────┐|
-│> title, or down to pick from the lists below                               │|
-└────────────────────────────────────────────────────────────────────────────┘|
-in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE|
    ~ Mukashi Banashi                                    Ep 5 · 06:12   yesterday|
@@ -1907,19 +1903,15 @@ FAVORITES|
      Cowboy Bebop                                                 1998   HiAnime|
      Fullmetal Alchemist: Brotherhood and the Extr… 2009 · Anime   AnimesDigital|
   +4 more · press tab until FAVORITES to see them all|
+|
+RECENT|
+     namakura gatana                                                   5 results|
+>   momotarou                                                           1 result|
 ────────────────────────────────────────────────────────────────────────────────|
- enter  search    up/dn  move    tab  scope    x  remove    ctrl+c  quit|
+ enter  search again    x  remove    f1  help    f2  language    ctrl+c  quit|
 === plain 60x20 recent 2, the last row ===
  GOANIME   SEARCH                  6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────┐|
-│> title, or down to pick from the lists below           │|
-└────────────────────────────────────────────────────────┘|
-in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      ta|
-|
-CONTINUE|
-   ~ Mukashi Banashi                Ep 5 · 06:12   yesterday|
-   ~ Kuro Nyago                    Ep 1 · 02:40   3 days ago|
    x Saru to Kani no Gassen          Ep 1 · done   last week|
 |
 FAVORITES|
@@ -1928,14 +1920,22 @@ FAVORITES|
      Pokémon: Aventuras Pokémon        1999 · Anime   Goyabu|
      Dark                              2017 · TV   Pobreflix|
      Mushishi                                   2005 · Anime|
+     Spirited Away                           Movie   TopCine|
+     Cowboy Bebop                             1998   HiAnime|
+     Fullmetal Alchemist: Brot… 2009 · Anime   AnimesDigital|
+  +4 more · press tab until FAVORITES to see them all|
+|
+RECENT|
+     namakura gatana                               5 results|
+>   momotarou                                       1 result|
 ────────────────────────────────────────────────────────────|
- enter  search    up/dn  move    x  remove    ctrl+c  quit|
+ enter  search again    x  remove    f1  help|
 === plain 140x40 past the end stays on the last ===
  GOANIME   SEARCH                                                                                                  6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐|
-│> title, or down to pick from the lists below                                                                                           │|
-└────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘|
++----------------------------------------------------------------------------------------------------------------------------------------+|
+|> Type at least 2 characters of a title, or down to browse                                                                              ||
++----------------------------------------------------------------------------------------------------------------------------------------+|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE|
@@ -1958,13 +1958,13 @@ RECENT|
      namakura gatana                                                                                                               5 results|
 >   momotarou                                                                                                                       1 result|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  search    up/dn  move    tab  scope    x  remove    X  clear list    ?  help    ctrl+c  quit|
+ enter  search again    up/dn  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    ctrl+c  quit|
 === plain 100x30 past the end stays on the last ===
  GOANIME   SEARCH                                                          6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────────────────────────┐|
-│> title, or down to pick from the lists below                                                   │|
-└────────────────────────────────────────────────────────────────────────────────────────────────┘|
++------------------------------------------------------------------------------------------------+|
+|> Type at least 2 characters of a title, or down to browse                                      ||
++------------------------------------------------------------------------------------------------+|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE|
@@ -1987,14 +1987,10 @@ RECENT|
      namakura gatana                                                                       5 results|
 >   momotarou                                                                               1 result|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  search    up/dn  move    tab  scope    x  remove    X  clear list    ?  help    ctrl+c  quit|
+ enter  search again    up/dn  move    x  remove    f1  help    f2  language    ctrl+c  quit|
 === plain 80x24 past the end stays on the last ===
  GOANIME   SEARCH                                      6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────┐|
-│> title, or down to pick from the lists below                               │|
-└────────────────────────────────────────────────────────────────────────────┘|
-in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE|
    ~ Mukashi Banashi                                    Ep 5 · 06:12   yesterday|
@@ -2011,19 +2007,15 @@ FAVORITES|
      Cowboy Bebop                                                 1998   HiAnime|
      Fullmetal Alchemist: Brotherhood and the Extr… 2009 · Anime   AnimesDigital|
   +4 more · press tab until FAVORITES to see them all|
+|
+RECENT|
+     namakura gatana                                                   5 results|
+>   momotarou                                                           1 result|
 ────────────────────────────────────────────────────────────────────────────────|
- enter  search    up/dn  move    tab  scope    x  remove    ctrl+c  quit|
+ enter  search again    x  remove    f1  help    f2  language    ctrl+c  quit|
 === plain 60x20 past the end stays on the last ===
  GOANIME   SEARCH                  6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────┐|
-│> title, or down to pick from the lists below           │|
-└────────────────────────────────────────────────────────┘|
-in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      ta|
-|
-CONTINUE|
-   ~ Mukashi Banashi                Ep 5 · 06:12   yesterday|
-   ~ Kuro Nyago                    Ep 1 · 02:40   3 days ago|
    x Saru to Kani no Gassen          Ep 1 · done   last week|
 |
 FAVORITES|
@@ -2032,18 +2024,26 @@ FAVORITES|
      Pokémon: Aventuras Pokémon        1999 · Anime   Goyabu|
      Dark                              2017 · TV   Pobreflix|
      Mushishi                                   2005 · Anime|
+     Spirited Away                           Movie   TopCine|
+     Cowboy Bebop                             1998   HiAnime|
+     Fullmetal Alchemist: Brot… 2009 · Anime   AnimesDigital|
+  +4 more · press tab until FAVORITES to see them all|
+|
+RECENT|
+     namakura gatana                               5 results|
+>   momotarou                                       1 result|
 ────────────────────────────────────────────────────────────|
- enter  search    up/dn  move    x  remove    ctrl+c  quit|
+ enter  search again    x  remove    f1  help|
 === plain 140x40 back up to the box ===
  GOANIME   SEARCH                                                                                                  6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐|
-│> title, or down to pick from the lists below                                                                                           │|
-└────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘|
++========================================================================================================================================+|
+|> Type at least 2 characters of a title, or down to browse                                                                              ||
++========================================================================================================================================+|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE|
-> ~ Mukashi Banashi                                                                                                 Ep 5 · 06:12   yesterday|
+   ~ Mukashi Banashi                                                                                                Ep 5 · 06:12   yesterday|
    ~ Kuro Nyago                                                                                                    Ep 1 · 02:40   3 days ago|
    x Saru to Kani no Gassen                                                                                          Ep 1 · done   last week|
 |
@@ -2070,17 +2070,17 @@ RECENT|
      namakura gatana                                                                                                               5 results|
      momotarou                                                                                                                      1 result|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  search    up/dn  move    tab  scope    ?  help    ctrl+c  quit|
+ up/dn  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
 === plain 100x30 back up to the box ===
  GOANIME   SEARCH                                                          6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────────────────────────┐|
-│> title, or down to pick from the lists below                                                   │|
-└────────────────────────────────────────────────────────────────────────────────────────────────┘|
++================================================================================================+|
+|> Type at least 2 characters of a title, or down to browse                                      ||
++================================================================================================+|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE|
-> ~ Mukashi Banashi                                                         Ep 5 · 06:12   yesterday|
+   ~ Mukashi Banashi                                                        Ep 5 · 06:12   yesterday|
    ~ Kuro Nyago                                                            Ep 1 · 02:40   3 days ago|
    x Saru to Kani no Gassen                                                  Ep 1 · done   last week|
 |
@@ -2101,17 +2101,17 @@ FAVORITES|
      Spirited Away                                                                   Movie   TopCine|
      Cowboy Bebop                                                                     1998   HiAnime|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  search    up/dn  move    tab  scope    ?  help    ctrl+c  quit|
+ up/dn  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
 === plain 80x24 back up to the box ===
  GOANIME   SEARCH                                      6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────┐|
-│> title, or down to pick from the lists below                               │|
-└────────────────────────────────────────────────────────────────────────────┘|
++============================================================================+|
+|> Type at least 2 characters of a title, or down to browse                  ||
++============================================================================+|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE|
-> ~ Mukashi Banashi                                     Ep 5 · 06:12   yesterday|
+   ~ Mukashi Banashi                                    Ep 5 · 06:12   yesterday|
    ~ Kuro Nyago                                        Ep 1 · 02:40   3 days ago|
    x Saru to Kani no Gassen                              Ep 1 · done   last week|
 |
@@ -2126,17 +2126,18 @@ e episodes   x remove|
 FAVORITES|
      Frieren: Beyond Journey's End                      2023 · Anime   AnimeFire|
 ────────────────────────────────────────────────────────────────────────────────|
- enter  search    up/dn  move    tab  scope    ?  help    ctrl+c  quit|
+ up/dn  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
 === plain 60x20 back up to the box ===
  GOANIME   SEARCH                  6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────┐|
-│> title, or down to pick from the lists below           │|
-└────────────────────────────────────────────────────────┘|
++========================================================+|
+|> Type at least 2 characters of a title, or down to     ||
+|browse                                                  ||
++========================================================+|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      ta|
 |
 CONTINUE|
-> ~ Mukashi Banashi                 Ep 5 · 06:12   yesterday|
+   ~ Mukashi Banashi                Ep 5 · 06:12   yesterday|
    ~ Kuro Nyago                    Ep 1 · 02:40   3 days ago|
    x Saru to Kani no Gassen          Ep 1 · done   last week|
 |
@@ -2145,15 +2146,14 @@ Mukashi Banashi|
 06:12 / 09:40|
 Episode 5 · Urashima Tarou|
 Animefire.io · Legendado|
-enter resume   r from start|
 ────────────────────────────────────────────────────────────|
- enter  search    up/dn  move    tab  scope    ctrl+c  quit|
+ up/dn  move    f1  help    f2  language    ctrl+c  quit|
 === plain 140x40 pgdown ===
  GOANIME   SEARCH                                                                                                  6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐|
-│> title, or down to pick from the lists below                                                                                           │|
-└────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘|
++----------------------------------------------------------------------------------------------------------------------------------------+|
+|> Type at least 2 characters of a title, or down to browse                                                                              ||
++----------------------------------------------------------------------------------------------------------------------------------------+|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE|
@@ -2176,13 +2176,13 @@ RECENT|
      namakura gatana                                                                                                               5 results|
      momotarou                                                                                                                      1 result|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  search    up/dn  move    tab  scope    x  remove    X  clear list    ?  help    ctrl+c  quit|
+ enter  open favorite    up/dn  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    ctrl+c  quit|
 === plain 100x30 pgdown ===
  GOANIME   SEARCH                                                          6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────────────────────────┐|
-│> title, or down to pick from the lists below                                                   │|
-└────────────────────────────────────────────────────────────────────────────────────────────────┘|
++------------------------------------------------------------------------------------------------+|
+|> Type at least 2 characters of a title, or down to browse                                      ||
++------------------------------------------------------------------------------------------------+|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE|
@@ -2205,13 +2205,13 @@ RECENT|
      namakura gatana                                                                       5 results|
      momotarou                                                                              1 result|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  search    up/dn  move    tab  scope    x  remove    X  clear list    ?  help    ctrl+c  quit|
+ enter  open favorite    up/dn  move    x  remove    f1  help    f2  language    ctrl+c  quit|
 === plain 80x24 pgdown ===
  GOANIME   SEARCH                                      6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────┐|
-│> title, or down to pick from the lists below                               │|
-└────────────────────────────────────────────────────────────────────────────┘|
++----------------------------------------------------------------------------+|
+|> Type at least 2 characters of a title, or down to browse                  ||
++----------------------------------------------------------------------------+|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE|
@@ -2230,13 +2230,10 @@ FAVORITES|
 >   Fullmetal Alchemist: Brotherhood and the Extre… 2009 · Anime   AnimesDigital|
   +4 more · press tab until FAVORITES to see them all|
 ────────────────────────────────────────────────────────────────────────────────|
- enter  search    up/dn  move    tab  scope    x  remove    ctrl+c  quit|
+ enter  open favorite    x  remove    f1  help    f2  language    ctrl+c  quit|
 === plain 60x20 pgdown ===
  GOANIME   SEARCH                  6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────┐|
-│> title, or down to pick from the lists below           │|
-└────────────────────────────────────────────────────────┘|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      ta|
 |
 CONTINUE|
@@ -2250,14 +2247,17 @@ FAVORITES|
      Pokémon: Aventuras Pokémon        1999 · Anime   Goyabu|
      Dark                              2017 · TV   Pobreflix|
      Mushishi                                   2005 · Anime|
+     Spirited Away                           Movie   TopCine|
+     Cowboy Bebop                             1998   HiAnime|
+>   Fullmetal Alchemist: Broth… 2009 · Anime   AnimesDigital|
 ────────────────────────────────────────────────────────────|
- enter  search    up/dn  move    x  remove    ctrl+c  quit|
+ enter  open favorite    x  remove    f1  help|
 === plain 140x40 end then pgup ===
  GOANIME   SEARCH                                                                                                  6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐|
-│> title, or down to pick from the lists below                                                                                           │|
-└────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘|
++----------------------------------------------------------------------------------------------------------------------------------------+|
+|> Type at least 2 characters of a title, or down to browse                                                                              ||
++----------------------------------------------------------------------------------------------------------------------------------------+|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE|
@@ -2269,7 +2269,7 @@ CONTINUE|
 Saru to Kani no Gassen|
 09:50 / 10:00|
 Episode 1|
-enter resume   r from start|
+enter next episode   r from start|
 e episodes   x remove|
 |
 FAVORITES|
@@ -2287,13 +2287,13 @@ RECENT|
      namakura gatana                                                                                                               5 results|
      momotarou                                                                                                                      1 result|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  search    up/dn  move    tab  scope    x  remove    X  clear list    ?  help    ctrl+c  quit|
+ enter  next episode    up/dn  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    ctrl+c  quit|
 === plain 100x30 end then pgup ===
  GOANIME   SEARCH                                                          6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────────────────────────┐|
-│> title, or down to pick from the lists below                                                   │|
-└────────────────────────────────────────────────────────────────────────────────────────────────┘|
++------------------------------------------------------------------------------------------------+|
+|> Type at least 2 characters of a title, or down to browse                                      ||
++------------------------------------------------------------------------------------------------+|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE|
@@ -2305,7 +2305,7 @@ CONTINUE|
 Saru to Kani no Gassen|
 09:50 / 10:00|
 Episode 1|
-enter resume   r from start|
+enter next episode   r from start|
 e episodes   x remove|
 |
 FAVORITES|
@@ -2318,13 +2318,13 @@ FAVORITES|
      Cowboy Bebop                                                                     1998   HiAnime|
      Fullmetal Alchemist: Brotherhood and the Extremely Long Subtitle … 2009 · Anime   AnimesDigital|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  search    up/dn  move    tab  scope    x  remove    X  clear list    ?  help    ctrl+c  quit|
+ enter  next episode    up/dn  move    x  remove    f1  help    f2  language    ctrl+c  quit|
 === plain 80x24 end then pgup ===
  GOANIME   SEARCH                                      6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────┐|
-│> title, or down to pick from the lists below                               │|
-└────────────────────────────────────────────────────────────────────────────┘|
++----------------------------------------------------------------------------+|
+|> Type at least 2 characters of a title, or down to browse                  ||
++----------------------------------------------------------------------------+|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE|
@@ -2336,20 +2336,21 @@ CONTINUE|
 Saru to Kani no Gassen|
 09:50 / 10:00|
 Episode 1|
-enter resume   r from start|
+enter next episode   r from start|
 e episodes   x remove|
 |
 FAVORITES|
      Frieren: Beyond Journey's End                      2023 · Anime   AnimeFire|
      Heat                                               1995 · Movie   StartFlix|
 ────────────────────────────────────────────────────────────────────────────────|
- enter  search    up/dn  move    tab  scope    x  remove    ctrl+c  quit|
+ enter  next episode    x  remove    f1  help    f2  language    ctrl+c  quit|
 === plain 60x20 end then pgup ===
  GOANIME   SEARCH                  6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────┐|
-│> title, or down to pick from the lists below           │|
-└────────────────────────────────────────────────────────┘|
++--------------------------------------------------------+|
+|> Type at least 2 characters of a title, or down to     ||
+|browse                                                  ||
++--------------------------------------------------------+|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      ta|
 |
 CONTINUE|
@@ -2361,16 +2362,15 @@ CONTINUE|
 Saru to Kani no Gassen|
 09:50 / 10:00|
 Episode 1|
-enter resume   r from start|
-e episodes   x remove|
+enter next episode   r from start|
 ────────────────────────────────────────────────────────────|
- enter  search    up/dn  move    x  remove    ctrl+c  quit|
+ enter  next episode    x  remove    f1  help|
 === plain 140x40 end then home ===
  GOANIME   SEARCH                                                                                                  6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐|
-│> title, or down to pick from the lists below                                                                                           │|
-└────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘|
++----------------------------------------------------------------------------------------------------------------------------------------+|
+|> Type at least 2 characters of a title, or down to browse                                                                              ||
++----------------------------------------------------------------------------------------------------------------------------------------+|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE|
@@ -2401,13 +2401,13 @@ RECENT|
      namakura gatana                                                                                                               5 results|
      momotarou                                                                                                                      1 result|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  search    up/dn  move    tab  scope    x  remove    X  clear list    ?  help    ctrl+c  quit|
+ enter  resume    up/dn  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    ctrl+c  quit|
 === plain 100x30 end then home ===
  GOANIME   SEARCH                                                          6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────────────────────────┐|
-│> title, or down to pick from the lists below                                                   │|
-└────────────────────────────────────────────────────────────────────────────────────────────────┘|
++------------------------------------------------------------------------------------------------+|
+|> Type at least 2 characters of a title, or down to browse                                      ||
++------------------------------------------------------------------------------------------------+|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE|
@@ -2432,13 +2432,13 @@ FAVORITES|
      Spirited Away                                                                   Movie   TopCine|
      Cowboy Bebop                                                                     1998   HiAnime|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  search    up/dn  move    tab  scope    x  remove    X  clear list    ?  help    ctrl+c  quit|
+ enter  resume    up/dn  move    tab  scope    x  remove    f1  help    f2  language    ctrl+c  quit|
 === plain 80x24 end then home ===
  GOANIME   SEARCH                                      6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────┐|
-│> title, or down to pick from the lists below                               │|
-└────────────────────────────────────────────────────────────────────────────┘|
++----------------------------------------------------------------------------+|
+|> Type at least 2 characters of a title, or down to browse                  ||
++----------------------------------------------------------------------------+|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE|
@@ -2457,13 +2457,14 @@ e episodes   x remove|
 FAVORITES|
      Frieren: Beyond Journey's End                      2023 · Anime   AnimeFire|
 ────────────────────────────────────────────────────────────────────────────────|
- enter  search    up/dn  move    tab  scope    x  remove    ctrl+c  quit|
+ enter  resume    x  remove    f1  help    f2  language    ctrl+c  quit|
 === plain 60x20 end then home ===
  GOANIME   SEARCH                  6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────┐|
-│> title, or down to pick from the lists below           │|
-└────────────────────────────────────────────────────────┘|
++--------------------------------------------------------+|
+|> Type at least 2 characters of a title, or down to     ||
+|browse                                                  ||
++--------------------------------------------------------+|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      ta|
 |
 CONTINUE|
@@ -2476,15 +2477,14 @@ Mukashi Banashi|
 06:12 / 09:40|
 Episode 5 · Urashima Tarou|
 Animefire.io · Legendado|
-enter resume   r from start|
 ────────────────────────────────────────────────────────────|
- enter  search    up/dn  move    x  remove    ctrl+c  quit|
+ enter  resume    x  remove    f1  help    f2  language|
 === plain 140x40 few favorites row focus ===
  GOANIME   SEARCH                                                                                                  6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐|
-│> title, or down to pick from the lists below                                                                                           │|
-└────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘|
++----------------------------------------------------------------------------------------------------------------------------------------+|
+|> Type at least 2 characters of a title, or down to browse                                                                              ||
++----------------------------------------------------------------------------------------------------------------------------------------+|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE|
@@ -2500,13 +2500,13 @@ RECENT|
      namakura gatana                                                                                                               5 results|
      momotarou                                                                                                                      1 result|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  search    up/dn  move    tab  scope    x  remove    X  clear list    ?  help    ctrl+c  quit|
+ enter  open favorite    up/dn  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    ctrl+c  quit|
 === plain 100x30 few favorites row focus ===
  GOANIME   SEARCH                                                          6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────────────────────────┐|
-│> title, or down to pick from the lists below                                                   │|
-└────────────────────────────────────────────────────────────────────────────────────────────────┘|
++------------------------------------------------------------------------------------------------+|
+|> Type at least 2 characters of a title, or down to browse                                      ||
++------------------------------------------------------------------------------------------------+|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE|
@@ -2522,13 +2522,13 @@ RECENT|
      namakura gatana                                                                       5 results|
      momotarou                                                                              1 result|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  search    up/dn  move    tab  scope    x  remove    X  clear list    ?  help    ctrl+c  quit|
+ enter  open favorite    up/dn  move    x  remove    f1  help    f2  language    ctrl+c  quit|
 === plain 80x24 few favorites row focus ===
  GOANIME   SEARCH                                      6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────────────────────────┐|
-│> title, or down to pick from the lists below                               │|
-└────────────────────────────────────────────────────────────────────────────┘|
++----------------------------------------------------------------------------+|
+|> Type at least 2 characters of a title, or down to browse                  ||
++----------------------------------------------------------------------------+|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      tab  change|
 |
 CONTINUE|
@@ -2544,13 +2544,14 @@ RECENT|
      namakura gatana                                                   5 results|
      momotarou                                                          1 result|
 ────────────────────────────────────────────────────────────────────────────────|
- enter  search    up/dn  move    tab  scope    x  remove    ctrl+c  quit|
+ enter  open favorite    x  remove    f1  help    f2  language    ctrl+c  quit|
 === plain 60x20 few favorites row focus ===
  GOANIME   SEARCH                  6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────|
-┌────────────────────────────────────────────────────────┐|
-│> title, or down to pick from the lists below           │|
-└────────────────────────────────────────────────────────┘|
++--------------------------------------------------------+|
+|> Type at least 2 characters of a title, or down to     ||
+|browse                                                  ||
++--------------------------------------------------------+|
 in  [ALL]    PT-BR   ENGLISH   MOVIES/TV   FAVORITES      ta|
 |
 CONTINUE|
@@ -2563,6 +2564,5 @@ FAVORITES|
 >   Heat                            1995 · Movie   StartFlix|
 |
 RECENT|
-     namakura gatana                               5 results|
 ────────────────────────────────────────────────────────────|
- enter  search    up/dn  move    x  remove    ctrl+c  quit|
+ enter  open favorite    x  remove    f1  help|

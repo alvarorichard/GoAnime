@@ -45,12 +45,12 @@ func japaneseFontProbe() fontState { return fontconfigState() }
 func installGlyphFont() string {
 	dir, err := glyphFontDir()
 	if err != nil {
-		return "No Japanese font, and no home folder to install GoAnime Glyphs into: " + err.Error()
+		return uiText("No Japanese font, and no home folder to install GoAnime Glyphs into: ", "Não há fonte japonesa nem pasta pessoal para instalar GoAnime Glyphs: ") + err.Error()
 	}
 	if err := writeGlyphFont(dir); err != nil {
-		return "No Japanese font, and installing GoAnime Glyphs failed: " + err.Error()
+		return uiText("No Japanese font, and installing GoAnime Glyphs failed: ", "Não há fonte japonesa e a instalação de GoAnime Glyphs falhou: ") + err.Error()
 	}
-	return fmt.Sprintf("No Japanese font: installed GoAnime Glyphs in %s. The Japanese labels appear once the terminal is reopened", dir)
+	return fmt.Sprintf(uiText("No Japanese font: installed GoAnime Glyphs in %s. The Japanese labels appear once the terminal is reopened", "GoAnime Glyphs foi instalada em %s. Reabra o terminal para ver os caracteres japoneses."), dir)
 }
 
 // glyphFontState tells fonts that draw the glosses apart. Any font but

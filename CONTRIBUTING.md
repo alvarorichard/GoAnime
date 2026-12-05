@@ -22,7 +22,7 @@ changed. The [source health workflow](https://github.com/alvarorichard/GoAnime/a
 checks every source daily, so look there to see whether it is already known.
 
 Questions and ideas that are not bugs are better asked on
-[Discord](https://discord.gg/FbQuf78D9G) or in
+[Matrix](https://matrix.to/#/#goanime:matrix.org) or in
 [Discussions](https://github.com/alvarorichard/GoAnime/discussions).
 
 ## Finding something to work on

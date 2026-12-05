@@ -60,7 +60,7 @@ func hostileModels() []tea.Model {
 	return []tea.Model{
 		newAnimeResultsModel(animes),
 		newPickerModel(episodes, PickOptions{
-			Breadcrumb: "Search > ›\n Episodes", Action: "resume", BackDesc: "results", HelpHint: true,
+			Breadcrumb: "Search > ›\n Episodes", Action: "resume", BackDesc: "results",
 			FilterPlaceholder: big, Context: big,
 			Actions:      []PickAction{{Key: "d", Label: big, Hint: big, Section: true}},
 			ActionsLabel: big, Panel: &PickPanel{Label: big, Title: big, Lines: []string{big}, Command: big},

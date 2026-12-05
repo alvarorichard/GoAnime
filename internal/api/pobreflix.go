@@ -73,8 +73,8 @@ func pobreflixGateLine(titleURL string) string {
 	if len(hosts) == 0 {
 		return ""
 	}
-	return "Pobreflix's own player (" + strings.Join(hosts, ", ") +
-		") asks for a browser check GoAnime can't pass."
+	return tui.UIText("Pobreflix's own player (", "O reprodutor do Pobreflix (") + strings.Join(hosts, ", ") +
+		tui.UIText(") asks for a browser check GoAnime can't pass.", ") exige uma verificação pelo navegador.")
 }
 
 // errPobreflixGated means every server the page lists is a player page, not a
@@ -184,13 +184,13 @@ func describePobreflixErr(media *models.Anime, err error) error {
 	case err == nil:
 		return nil
 	case errors.Is(err, ErrPobreflixNoIMDb):
-		return &friendlyError{cause: err, msg: "GoAnime couldn't link this Pobreflix movie to the servers it plays from. Try searching it on StartFlix."}
+		return &friendlyError{cause: err, msg: tui.UIText("GoAnime couldn't link this Pobreflix movie to the servers it plays from. Try searching it on StartFlix.", "O GoAnime não conseguiu localizar os servidores deste filme do Pobreflix. Tente buscar no StartFlix.")}
 	case errors.Is(err, pobreflix.ErrNoEpisode):
-		return &friendlyError{cause: err, msg: "Pobreflix has this episode listed but its playable files are missing right now. Try another episode, or come back later."}
+		return &friendlyError{cause: err, msg: tui.UIText("Pobreflix has this episode listed but its playable files are missing right now. Try another episode, or come back later.", "O Pobreflix lista este episódio, mas o vídeo está indisponível. Escolha outro episódio ou tente mais tarde.")}
 	case errors.As(err, &noStream) && len(noStream.Failures) == 0 && len(noStream.Unsupported) > 0:
 		return &friendlyError{cause: err, msg: pobreflixDeadServersMessage(media, noStream.Unsupported)}
 	case errors.Is(err, startflix.ErrNotOnPanel), errors.Is(err, startflix.ErrNoPanel):
-		return &friendlyError{cause: err, msg: "Pobreflix has this title only on servers that don't carry it. Try searching it on StartFlix or another source."}
+		return &friendlyError{cause: err, msg: tui.UIText("Pobreflix has this title only on servers that don't carry it. Try searching it on StartFlix or another source.", "Os servidores listados pelo Pobreflix não têm este título. Busque no StartFlix ou em outra fonte.")}
 	default:
 		return describePanelErr(pobreflix.SourceName, err)
 	}
@@ -205,12 +205,12 @@ func describePobreflixErr(media *models.Anime, err error) error {
 // "try another episode" — which for a movie reads as nonsense. Nothing is
 // hidden here: the title stays in search results (markPanelDeadErr).
 func pobreflixDeadServersMessage(media *models.Anime, unsupported []string) string {
-	what := "title"
+	what := tui.UIText("title", "título")
 	if media.MediaType == models.MediaTypeMovie {
-		what = "movie"
+		what = tui.UIText("movie", "filme")
 	}
-	return "Pobreflix has this " + what + " only on servers that no longer answer (" +
-		strings.Join(unsupported, ", ") + "). Try again later, or search it on another source."
+	return tui.UIText("Pobreflix has this ", "O Pobreflix oferece este ") + what + tui.UIText(" only on servers that no longer answer (", " apenas em servidores que deixaram de responder (") +
+		strings.Join(unsupported, ", ") + tui.UIText("). Try again later, or search it on another source.", "). Tente mais tarde ou busque em outra fonte.")
 }
 
 // fillPobreflixEpisodeTitles names the episodes the panel lists without a
@@ -248,7 +248,7 @@ func GetPobreflixEpisodes(media *models.Anime) ([]models.Episode, error) {
 		title pobreflix.Title
 		err   error
 	)
-	runWithSpinner("Loading title...", func() {
+	runWithSpinner(tui.UIText("Loading title...", "Carregando título…"), func() {
 		ctx, cancel := context.WithTimeout(context.Background(), sfxListBudget)
 		defer cancel()
 		title, err = loadPobreflixTitle(ctx, media)
@@ -466,7 +466,21 @@ func ResolvePobreflixStream(media *models.Anime, episode *models.Episode, qualit
 			util.Debug("Pobreflix direct playback failed, falling back to the panel", "err", err)
 		}
 	}
-	return ResolveStartFlixStream(media, episode, quality)
+	stream, fallbackErr := ResolveStartFlixStream(media, episode, quality)
+	return stream, pobreflixFallbackErr(err, fallbackErr)
+}
+
+// pobreflixFallbackErr says why a title did not play when its player refused
+// the request and the fallback could not save it either. A user backing out,
+// or declining the other audio, keeps its own error.
+func pobreflixFallbackErr(direct, fallback error) error {
+	if fallback == nil || !errors.Is(direct, pobreflix.ErrPlayerRefused) ||
+		errors.Is(fallback, ErrBackToSearch) || errors.Is(fallback, ErrAudioUnavailable) {
+		return fallback
+	}
+	return &friendlyError{cause: errors.Join(direct, fallback), msg: tui.UIText(
+		"Pobreflix's player refused the request (HTTP 403) and no other server worked. Try this title on StartFlix or another source.",
+		"O player do Pobreflix recusou o acesso (HTTP 403) e nenhum outro servidor funcionou. Tente este título no StartFlix ou em outra fonte.")}
 }
 
 // pobreflixDirectMovieURL returns a movie's file, from the page's own servers
@@ -525,9 +539,14 @@ func pobreflixResolveGate(ctx context.Context, media *models.Anime, servers []po
 	var stream pobreflix.Stream
 	var failure error
 	resolved := false
+	refused := map[string]bool{} // player hosts that answered 403
 	for _, server := range rankPobreflixGatedServers(servers, want, quality) {
 		if err := ctx.Err(); err != nil {
 			return source.Stream{}, err
+		}
+		host := pobreflixPlayerHost(server.URL)
+		if host != "" && refused[host] {
+			continue
 		}
 		s, err := resolvePobreflixPlayer(ctx, server, target, want)
 		if errors.Is(err, errPobreflixGated) {
@@ -535,14 +554,33 @@ func pobreflixResolveGate(ctx context.Context, media *models.Anime, servers []po
 		}
 		if err != nil {
 			failure = err
+			if errors.Is(err, pobreflix.ErrPlayerRefused) {
+				refused[host] = true
+			}
 			util.Debug("Pobreflix player did not resolve; trying the next one", "player", server.Name, "err", err)
 			continue
 		}
 		stream, resolved = s, true
 		break
 	}
+	if !resolved && ctx.Err() == nil {
+		s, tried, err := resolvePobreflixPlayerHost(ctx, servers, target, want)
+		switch {
+		case tried && err == nil:
+			stream, resolved = s, true
+		case tried:
+			util.Debug("Pobreflix player host did not resolve the title either", "err", err)
+			if failure == nil {
+				failure = err
+			}
+		}
+	}
 	if !resolved {
 		if failure != nil {
+			if errors.Is(failure, pobreflix.ErrPlayerRefused) {
+				util.Warn(tui.UIText("Pobreflix's player refused the request (HTTP 403). Trying another server.",
+					"O player do Pobreflix recusou o acesso (HTTP 403). Tentando outro servidor."))
+			}
 			return source.Stream{}, failure
 		}
 		return source.Stream{}, errPobreflixGated
@@ -565,7 +603,7 @@ func pobreflixResolveGate(ctx context.Context, media *models.Anime, servers []po
 		if err != nil || !accepted {
 			return source.Stream{}, &friendlyError{
 				cause: fmt.Errorf("%w: %s plays, %s does not", ErrAudioUnavailable, have, want),
-				msg: fmt.Sprintf("No Pobreflix server has this title %s right now, so the %s was not played in its place.",
+				msg: fmt.Sprintf(tui.UIText("No Pobreflix server has this title %s right now, so the %s was not played in its place.", "Nenhum servidor do Pobreflix tem este título em %s no momento. A opção alternativa (%s) não foi reproduzida."),
 					want, audioDescription(startflixAudio(have))),
 			}
 		}
@@ -593,6 +631,28 @@ func resolvePobreflixPlayer(ctx context.Context, server pobreflix.Server, target
 		return pobreflix.Stream{}, errPobreflixGated
 	}
 	return pb.ResolvePlayer(ctx, server.URL, target, want)
+}
+
+// resolvePobreflixPlayerHost is the last candidate: the player host's own page
+// for the title's TMDB id, for when every listed player failed (the catalog can
+// keep listing a domain that no longer exists). It is not tried without a
+// solver, nor when a listed player was already on that host.
+func resolvePobreflixPlayerHost(ctx context.Context, servers []pobreflix.Server, target pobreflix.PlayerTarget, want pobreflix.Audio) (stream pobreflix.Stream, tried bool, err error) {
+	if !netx.TurnstileSolverAvailable() {
+		return pobreflix.Stream{}, false, nil
+	}
+	pb := pbClientFn()
+	host := pobreflixPlayerHost(pb.PlayerHostPage(target))
+	if host == "" {
+		return pobreflix.Stream{}, false, nil
+	}
+	for _, s := range pobreflix.GatedServers(servers) {
+		if pobreflixPlayerHost(s.URL) == host {
+			return pobreflix.Stream{}, false, nil
+		}
+	}
+	stream, err = pb.ResolvePlayer(ctx, "", target, want)
+	return stream, true, err
 }
 
 // rankPobreflixGatedServers lists the player pages most likely to carry want
@@ -760,7 +820,7 @@ func choosePobreflixServer(servers []pobreflix.Server, want pobreflix.Audio, qua
 			if err != nil || !ok {
 				return pobreflix.Server{}, "", &friendlyError{
 					cause: fmt.Errorf("%w: %s plays, %s does not", ErrAudioUnavailable, available[0], want),
-					msg: fmt.Sprintf("No Pobreflix server has this title %s right now, so the %s was not played in its place.",
+					msg: fmt.Sprintf(tui.UIText("No Pobreflix server has this title %s right now, so the %s was not played in its place.", "Nenhum servidor do Pobreflix tem este título em %s no momento. A opção alternativa (%s) não foi reproduzida."),
 						want, audioDescription(startflixAudio(available[0]))),
 				}
 			}

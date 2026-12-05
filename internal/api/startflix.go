@@ -52,8 +52,8 @@ var (
 		return tui.PickLabels(labels, tui.PickOptions{
 			Breadcrumb:   prompt,
 			WindowTitle:  "GoAnime - " + source,
-			ItemSingular: "option",
-			ItemPlural:   "options",
+			ItemSingular: tui.UIText("option", "opção"),
+			ItemPlural:   tui.UIText("options", "opções"),
 		})
 	}
 )
@@ -77,20 +77,20 @@ func describePanelErr(sourceName string, err error) error {
 	case err == nil:
 		return nil
 	case errors.As(err, &noStream) && len(noStream.Failures) == 0:
-		msg := sourceName + " only offers this on servers GoAnime can't play yet (" +
-			strings.Join(noStream.Unsupported, ", ") + "). Try another episode, or another title."
+		msg := sourceName + tui.UIText(" only offers this on servers GoAnime can't play yet (", " só oferece este vídeo em servidores incompatíveis com o GoAnime (") +
+			strings.Join(noStream.Unsupported, ", ") + tui.UIText("). Try another episode, or another title.", "). Tente outro episódio ou título.")
 		if !ytdlpOnPath() {
-			msg += " Installing yt-dlp unlocks more servers."
+			msg += tui.UIText(" Installing yt-dlp unlocks more servers.", " Instale o yt-dlp para acessar mais servidores.")
 		}
 		return &friendlyError{cause: err, msg: msg}
 	case errors.Is(err, startflix.ErrNoSupportedServer):
-		return &friendlyError{cause: err, msg: "None of " + sourceName + "'s servers worked for this right now. Try again in a moment."}
+		return &friendlyError{cause: err, msg: tui.UIText("None of ", "Nenhum servidor de ") + sourceName + tui.UIText("'s servers worked for this right now. Try again in a moment.", " respondeu. Tente novamente em instantes.")}
 	case errors.Is(err, startflix.ErrNoPlayers):
-		return &friendlyError{cause: err, msg: "No video sources for this on " + sourceName + " right now. Try another episode, or come back later."}
+		return &friendlyError{cause: err, msg: tui.UIText("No video sources for this on ", "Vídeo indisponível em ") + sourceName + tui.UIText(" right now. Try another episode, or come back later.", " no momento. Tente outro episódio ou volte mais tarde.")}
 	case errors.Is(err, startflix.ErrNotOnPanel), errors.Is(err, startflix.ErrNoPanel):
-		return &friendlyError{cause: err, msg: sourceName + " lists this title but has no video for it. Try another result below."}
+		return &friendlyError{cause: err, msg: sourceName + tui.UIText(" lists this title but has no video for it. Try another result below.", " lista este título, mas não tem o vídeo. Escolha outro resultado abaixo.")}
 	case errors.Is(err, context.DeadlineExceeded):
-		return &friendlyError{cause: err, msg: sourceName + " took too long to answer. Please try again."}
+		return &friendlyError{cause: err, msg: sourceName + tui.UIText(" took too long to answer. Please try again.", " demorou para responder. Tente novamente.")}
 	default:
 		return err
 	}
@@ -410,7 +410,7 @@ func selectStartFlixSeason(media *models.Anime, seasons []startflix.Season) (sta
 func loadStartFlixPanel(c *startflix.Client, media *models.Anime) (startflix.Panel, error) {
 	var panel startflix.Panel
 	var err error
-	runWithSpinner("Loading title...", func() {
+	runWithSpinner(tui.UIText("Loading title...", "Carregando título…"), func() {
 		ctx, cancel := context.WithTimeout(context.Background(), sfxListBudget)
 		defer cancel()
 		panel, err = panelForMedia(ctx, c, media)
@@ -485,7 +485,7 @@ func resolveStartFlixOfficial(media *models.Anime, panel startflix.Panel) {
 func loadStartFlixSeasons(c *startflix.Client, panel startflix.Panel) ([]startflix.Season, error) {
 	var seasons []startflix.Season
 	var err error
-	runWithSpinner("Loading seasons...", func() {
+	runWithSpinner(tui.UIText("Loading seasons...", "Carregando temporadas…"), func() {
 		ctx, cancel := context.WithTimeout(context.Background(), sfxListBudget)
 		defer cancel()
 		seasons, err = c.Seasons(ctx, panel)
@@ -731,14 +731,14 @@ type audioSwap struct {
 var sfxAudioSwapFn = func(swap audioSwap) (bool, error) {
 	idx, err := tui.Pick([]tui.PickItem{
 		{Label: audioSwapPlayLabel(swap.Have)},
-		{Label: "Back"},
+		{Label: tui.UIText("Back", "Voltar")},
 	}, tui.PickOptions{
-		Breadcrumb:   swap.Source + " > " + string(swap.Want) + " unavailable",
+		Breadcrumb:   swap.Source + " > " + string(swap.Want) + tui.UIText(" unavailable", " indisponível"),
 		WindowTitle:  "GoAnime - " + swap.Source,
-		ItemSingular: "option",
-		ItemPlural:   "options",
+		ItemSingular: tui.UIText("option", "opção"),
+		ItemPlural:   tui.UIText("options", "opções"),
 		Panel: &tui.PickPanel{
-			Label: string(swap.Want) + " unavailable",
+			Label: string(swap.Want) + tui.UIText(" unavailable", " indisponível"),
 			Gloss: "音声",
 			Title: tui.SingleLine(swap.Title),
 			Lines: swap.Why,
@@ -752,9 +752,9 @@ var sfxAudioSwapFn = func(swap audioSwap) (bool, error) {
 
 func audioSwapPlayLabel(have startflix.Audio) string {
 	if have == startflix.AudioSubtitled {
-		return "Play the original audio"
+		return tui.UIText("Play the original audio", "Reproduzir com o áudio original")
 	}
-	return "Play the Portuguese dub"
+	return tui.UIText("Play the Portuguese dub", "Reproduzir com dublagem em português")
 }
 
 // acceptAudioSwap decides whether a stream in another audio than the user's
@@ -792,11 +792,11 @@ func acceptAudioSwap(media *models.Anime, want, have startflix.Audio, offered []
 		return nil
 	}
 	cause := fmt.Errorf("%w: %s plays, %s does not", ErrAudioUnavailable, have, want)
-	msg := fmt.Sprintf("No server GoAnime can play has this title %s right now, so the %s was not played in its place.",
+	msg := fmt.Sprintf(tui.UIText("No server GoAnime can play has this title %s right now, so the %s was not played in its place.", "Nenhum servidor compatível tem este título em %s no momento. A opção alternativa (%s) não foi reproduzida."),
 		want, audioDescription(have))
 	if err != nil && !errors.Is(err, tui.ErrPickBack) && !errors.Is(err, tui.ErrPickCancelled) {
 		util.Debug("Audio swap question unavailable, refusing the swap", "err", err)
-		msg += " Pass --audio " + audioFlagFor(have) + " to play it anyway."
+		msg += tui.UIText(" Pass --audio ", " Use --audio ") + audioFlagFor(have) + tui.UIText(" to play it anyway.", " para reproduzir mesmo assim.")
 	}
 	if tcLine != "" {
 		msg += " " + tcLine
@@ -807,21 +807,21 @@ func acceptAudioSwap(media *models.Anime, want, have startflix.Audio, offered []
 // audioSwapReasons explains the swap: what failed, and what plays instead.
 func audioSwapReasons(media *models.Anime, want, have startflix.Audio, stream *startflix.Stream, panelErr error, tcLine string) []string {
 	sourceName := panelSourceName(media)
-	line := fmt.Sprintf("%s lists this title %s, but none of the %s servers GoAnime plays it from worked.", sourceName, want, want)
+	line := fmt.Sprintf(tui.UIText("%s lists this title %s, but none of the %s servers GoAnime plays it from worked.", "%s lista este título como %s, mas nenhum servidor com áudio %s respondeu."), sourceName, want, want)
 	var noStream *startflix.NoStreamError
 	if errors.As(panelErr, &noStream) && len(noStream.Unsupported) > 0 {
-		line += " Listed: " + strings.Join(noStream.Unsupported, ", ") + "."
+		line += tui.UIText(" Listed: ", " Servidores listados: ") + strings.Join(noStream.Unsupported, ", ") + "."
 	}
 	why := []string{line}
 	if tcLine != "" {
 		why = append(why, tcLine)
 	}
-	what := "What plays is the " + audioDescription(have)
+	what := tui.UIText("What plays is the ", "Opção disponível: ") + audioDescription(have)
 	if have == startflix.AudioSubtitled {
 		if len(stream.Subtitles) > 0 {
-			what += ", with Portuguese subtitles"
+			what += tui.UIText(", with Portuguese subtitles", ", com legendas em português")
 		} else {
-			what += ", without Portuguese subtitles"
+			what += tui.UIText(", without Portuguese subtitles", ", sem legendas em português")
 		}
 	}
 	return append(why, what+".")
@@ -829,9 +829,9 @@ func audioSwapReasons(media *models.Anime, want, have startflix.Audio, stream *s
 
 func audioDescription(a startflix.Audio) string {
 	if a == startflix.AudioSubtitled {
-		return "original audio"
+		return tui.UIText("original audio", "áudio original")
 	}
-	return "Portuguese dub"
+	return tui.UIText("Portuguese dub", "dublagem em português")
 }
 
 // audioFlagFor is the --audio value that asks for a in advance.
@@ -908,7 +908,7 @@ func ResolveStartFlixStream(media *models.Anime, episode *models.Episode, _ stri
 	var stream *startflix.Stream
 	var offered []startflix.Audio
 	panelExhausted := false
-	runWithSpinner("Loading stream...", func() {
+	runWithSpinner(tui.UIText("Loading stream...", "Carregando vídeo…"), func() {
 		ctx, cancel := context.WithTimeout(context.Background(), sfxStreamBudget)
 		defer cancel()
 		var players []startflix.Player

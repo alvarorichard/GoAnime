@@ -74,17 +74,17 @@ func sourceVideoRemovedMessage(anime *models.Anime, episodeNumberStr string) (pr
 	}
 	src := current
 	if src == "" {
-		src = "this source"
+		src = tui.UIText("this source", "esta fonte")
 	}
 	label := strings.TrimSpace(episodeNumberStr)
 	if label == "" {
-		label = "This episode"
+		label = tui.UIText("This episode", "Este episódio")
 	}
-	problem = fmt.Sprintf("%s is no longer playable on %s: the host deleted the video file (the episode is still listed, the media behind it is gone).", label, src)
+	problem = fmt.Sprintf(tui.UIText("%s is no longer playable on %s: the host deleted the video file (the episode is still listed, the media behind it is gone).", "Não é possível reproduzir %s em %s. O episódio ainda aparece na lista, mas o servidor removeu o vídeo."), label, src)
 	if others := alternateSources(current); len(others) > 0 {
-		hint = fmt.Sprintf("Press ESC to leave the episode list and pick the same title from another source: %s.", strings.Join(others, ", "))
+		hint = fmt.Sprintf(tui.UIText("Press ESC to leave the episode list and pick the same title from another source: %s.", "Pressione Esc para sair da lista e escolher o mesmo título em outra fonte: %s."), strings.Join(others, ", "))
 	} else {
-		hint = "Press ESC to leave the episode list and search again."
+		hint = tui.UIText("Press ESC to leave the episode list and search again.", "Pressione Esc para sair da lista de episódios e buscar novamente.")
 	}
 	return problem, hint
 }
@@ -122,13 +122,13 @@ func episodeLoadFailedNotice(episodeNumberStr string, err error) string {
 	}
 	label := strings.TrimSpace(episodeNumberStr)
 	if label == "" {
-		label = "This episode"
+		label = tui.UIText("This episode", "Este episódio")
 	}
 	reason := strings.TrimSpace(movieFriendlyErr(err))
 	if reason == "" {
-		reason = "no reason was given"
+		reason = tui.UIText("no reason was given", "a fonte não informou o motivo")
 	}
-	return fmt.Sprintf("%s did not load: %s Pick another episode, or press ESC to go back.", label, strings.TrimRight(reason, ". ")+".")
+	return fmt.Sprintf(tui.UIText("%s did not load: %s Pick another episode, or press ESC to go back.", "%s não carregou: %s Escolha outro episódio ou pressione Esc para voltar."), label, strings.TrimRight(reason, ". ")+".")
 }
 
 // noticeOnNextPicker is the TUI seam the reports write through; tests replace
@@ -208,7 +208,7 @@ func movieStreamFailedNotice(anime *models.Anime, err error) string {
 	}
 	others := alternateMovieSources(anime.Source)
 	if len(others) > 0 {
-		base += " The same movie is also listed on: " + strings.Join(others, ", ") + "."
+		base += tui.UIText(" The same movie is also listed on: ", " O mesmo filme também está disponível em: ") + strings.Join(others, ", ") + "."
 	}
 	return base
 }
@@ -282,7 +282,7 @@ func PlayEpisode(
 	// first character of the picker's prompt ("S" of "Select"). A static
 	// log line is the smaller evil — animation is a nice-to-have, the
 	// picker working is not.
-	util.Infof("Loading episode...")
+	util.Info(tui.UIText("Loading episode...", "Carregando episódio…"))
 
 	var videoURL string
 	var videoErr error
@@ -321,10 +321,10 @@ func PlayEpisode(
 		altURL, from, tried := videoFromAnotherSource(ctx, anime, episodeNumberStr, episodeNum)
 		switch {
 		case altURL != "":
-			util.Warnf("Episode %s did not load on %s; playing it from %s.", episodeNumberStr, anime.Source, from)
+			util.Warnf(tui.UIText("Episode %s did not load on %s; playing it from %s.", "O episódio %s não carregou em %s. Reproduzindo por %s."), episodeNumberStr, anime.Source, from)
 			videoURL, videoErr = altURL, nil
 		case len(tried) > 0:
-			util.Infof("The episode is not available on %s either.", strings.Join(tried, ", "))
+			util.Infof(tui.UIText("The episode is not available on %s either.", "O episódio também está indisponível em %s."), strings.Join(tried, ", "))
 		}
 	}
 
@@ -411,14 +411,14 @@ func afterPlayback(anime *models.Anime, episodeNumberStr string, playErr error) 
 func reportStreamNotLoaded(anime *models.Anime, episodeNumberStr string) {
 	label := strings.TrimSpace(episodeNumberStr)
 	if label == "" {
-		label = "This episode"
+		label = tui.UIText("This episode", "Este episódio")
 	}
-	src := "this source"
+	src := tui.UIText("this source", "esta fonte")
 	if anime != nil && anime.Source != "" {
 		src = anime.Source
 	}
-	problem := fmt.Sprintf("%s did not start: the video did not load from %s, so the player closed.", label, src)
-	hint := "Try another episode, or press ESC and pick the same title from another source."
+	problem := fmt.Sprintf(tui.UIText("%s did not start: the video did not load from %s, so the player closed.", "%s não iniciou. O vídeo não carregou de %s e o reprodutor fechou."), label, src)
+	hint := tui.UIText("Try another episode, or press ESC and pick the same title from another source.", "Tente outro episódio ou pressione Esc e escolha o mesmo título em outra fonte.")
 	util.Errorf("%s", problem)
 	noticeOnNextPicker(problem + " " + hint)
 }

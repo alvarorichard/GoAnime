@@ -48,21 +48,23 @@ func TestWithoutListsTheTabIsTheOldFlatList(t *testing.T) {
 func TestWithoutListsTheHintsAreTheOldOnes(t *testing.T) {
 	m, _ := hlPlainHome(t, 100, 40)
 	assert.Equal(t, []Hint{
-		{Key: "enter", Desc: "open", Essential: true},
+		{Key: "enter", Desc: "open favorite", Essential: true},
 		{Key: "↑↓", Desc: "move"},
 		{Key: "tab", Desc: "scope"},
-		{Key: "?", Desc: "help"},
+		{Key: "f1", Desc: "help", Essential: true},
+		{Key: "f2", Desc: "language", Essential: true},
 		{Key: "ctrl+c", Desc: "quit", Essential: true},
 	}, m.hints(), "box focused")
 
 	downTo(t, m, 0)
 	assert.Equal(t, []Hint{
-		{Key: "enter", Desc: "open", Essential: true},
+		{Key: "enter", Desc: "open favorite", Essential: true},
 		{Key: "↑↓", Desc: "move"},
 		{Key: "tab", Desc: "scope"},
 		{Key: "x", Desc: "remove", Essential: true},
 		{Key: "X", Desc: "clear list"},
-		{Key: "?", Desc: "help"},
+		{Key: "f1", Desc: "help", Essential: true},
+		{Key: "f2", Desc: "language", Essential: true},
 		{Key: "ctrl+c", Desc: "quit", Essential: true},
 	}, m.hints(), "row highlighted")
 
@@ -71,6 +73,7 @@ func TestWithoutListsTheHintsAreTheOldOnes(t *testing.T) {
 		{Key: "y", Desc: "clear all", Essential: true},
 		{Key: "n", Desc: "keep", Essential: true},
 		{Key: "ctrl+c", Desc: "quit"},
+		helpHint(),
 	}, m.hints(), "clear question")
 }
 

@@ -4,4 +4,4 @@
 # scripts/get-cfsolve.sh --build use what is committed here. Change it with
 # scripts/update-cfsolve.sh, which moves the sha and the profile together.
 repo=https://github.com/chris124567/cfsolve
-sha=3d2f67ed56df29be6ceba1de60b7ab9077e554c8
+sha=bf03ab6d8493a7c5fdfce5b713f2f1c5ae2f872a

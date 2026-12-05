@@ -107,7 +107,7 @@ func newPickerState(theme *Theme, lists FavoriteLists, work HomeFavorite, title 
 func newPickerNameInput(theme *Theme) textinput.Model {
 	input := textinput.New()
 	input.Prompt = drawGlyph("❯ ", "> ")
-	input.Placeholder = pickerNamePlaceholder
+	input.Placeholder = uiText(pickerNamePlaceholder, "Ex.: Maratona de fim de semana")
 	input.CharLimit = pickerMaxNameRunes
 	styles := textinput.DefaultStyles(themeIsDark())
 	styles.Focused.Text = theme.Text
@@ -230,15 +230,15 @@ func (p *pickerState) toggle(index int) {
 	list := p.items[index]
 	on, err := p.lists.ToggleWork(list.ID, p.work)
 	if err != nil {
-		p.status = pickerStatus{prefix: fmt.Sprintf("Could not change %s. %s", pickerQuoted(list.Name), friendly(err)), failed: true}
+		p.status = pickerStatus{prefix: fmt.Sprintf(uiText("Could not change %s. %s", "Não foi possível alterar %s. %s"), pickerQuoted(homeListName(list)), friendly(err)), failed: true}
 		return
 	}
 	p.applyToggle(index, on)
 	if on {
-		p.status = pickerStatus{prefix: `Added "`, work: p.title, suffix: `" to ` + singleLine(list.Name) + "."}
+		p.status = pickerStatus{prefix: uiText(`Added "`, `Adicionado "`), work: p.title, suffix: uiText(`" to `, `" em `) + singleLine(homeListName(list)) + "."}
 		return
 	}
-	p.status = pickerStatus{prefix: `Removed "`, work: p.title, suffix: `" from ` + singleLine(list.Name) + "."}
+	p.status = pickerStatus{prefix: uiText(`Removed "`, `Removido "`), work: p.title, suffix: uiText(`" from `, `" de `) + singleLine(homeListName(list)) + "."}
 }
 
 // applyToggle records that the work is now in the list at index (or not): the
@@ -285,7 +285,7 @@ func (p *pickerState) atLimit() bool {
 
 // limitSentence says, before a name is typed, that the lists are full.
 func (p *pickerState) limitSentence() string {
-	return fmt.Sprintf("You have %d lists, the most there can be. Delete one first.", p.userLists())
+	return fmt.Sprintf(uiText("You have %d lists, the most there can be. Delete one first.", "Você atingiu o limite de %d listas. Exclua uma lista primeiro."), p.userLists())
 }
 
 // startNaming opens the name entry.
@@ -348,7 +348,7 @@ func (p *pickerState) submitName() {
 	list := p.items[index]
 	on, err := p.lists.ToggleWork(list.ID, p.work)
 	if err != nil {
-		p.nameErr = fmt.Sprintf("Made the list %s, but could not add %s. %s", pickerQuoted(list.Name), pickerQuoted(p.title), friendly(err))
+		p.nameErr = fmt.Sprintf(uiText("Made the list %s, but could not add %s. %s", "A lista %s foi criada. Não foi possível adicionar %s. %s"), pickerQuoted(homeListName(list)), pickerQuoted(p.title), friendly(err))
 		return
 	}
 	p.applyToggle(index, on)
@@ -356,10 +356,10 @@ func (p *pickerState) submitName() {
 	p.cursor = 1 + index
 	p.offset = pickerWindowStart(p.offset, p.cursor, p.rowCount(), p.room)
 	if !on {
-		p.status = pickerStatus{prefix: "Created " + pickerQuoted(list.Name) + ".", suffix: ""}
+		p.status = pickerStatus{prefix: uiText("Created ", "Lista criada: ") + pickerQuoted(homeListName(list)) + ".", suffix: ""}
 		return
 	}
-	p.status = pickerStatus{prefix: "Created " + pickerQuoted(list.Name) + ` and added "`, work: p.title, suffix: `".`}
+	p.status = pickerStatus{prefix: uiText("Created ", "Lista criada: ") + pickerQuoted(homeListName(list)) + uiText(` and added "`, `. Adicionado "`), work: p.title, suffix: `".`}
 }
 
 // indexOf is the position of the list with id in items, or -1.
@@ -381,18 +381,18 @@ func pickerQuoted(name string) string {
 func (p *pickerState) hints() []Hint {
 	if p.naming {
 		return []Hint{
-			{Key: "enter", Desc: "create", Essential: true},
-			{Key: "esc", Desc: "back", Essential: true},
+			{Key: "enter", Desc: uiText("create", "criar"), Essential: true},
+			{Key: "esc", Desc: uiText("back", "voltar"), Essential: true},
 		}
 	}
 	if p.rowCount() == 0 {
-		return []Hint{{Key: "esc", Desc: "close", Essential: true}}
+		return []Hint{{Key: "esc", Desc: uiText("close", "fechar"), Essential: true}}
 	}
-	move := drawGlyph("↑↓", "up/dn")
+	move := drawGlyph("↑↓", uiText("up/dn", "cima/baixo"))
 	return []Hint{
 		{Key: "enter", Desc: p.enterWord(), Essential: true},
-		{Key: move, Desc: "move"},
-		{Key: "esc", Desc: "when you are done", Essential: true},
+		{Key: move, Desc: uiText("move", "mover")},
+		{Key: "esc", Desc: uiText("when you are done", "concluir"), Essential: true},
 	}
 }
 
@@ -400,13 +400,13 @@ func (p *pickerState) hints() []Hint {
 func (p *pickerState) enterWord() string {
 	switch {
 	case p.cursor == 0 && p.atLimit():
-		return "see why"
+		return uiText("see why", "ver motivo")
 	case p.cursor == 0:
-		return "new list"
+		return uiText("new list", "nova lista")
 	case p.member[p.items[p.cursor-1].ID]:
-		return "take off"
+		return uiText("take off", "remover")
 	}
-	return "add"
+	return uiText("add", "adicionar")
 }
 
 // view draws the picker in a width by height body.
@@ -420,9 +420,9 @@ func (p *pickerState) view(width, height int) string {
 		lines = append(lines, p.heading(width))
 	}
 	if p.loadErr != nil {
-		text := "Could not read your lists. " + friendly(p.loadErr)
+		text := uiText("Could not read your lists. ", "Não foi possível ler suas listas. ") + friendly(p.loadErr)
 		notice := strings.TrimRight(renderNotice(p.theme, text, width-pickerIndent), "\n")
-		lines = append(lines, "", pickerIndented(strings.ReplaceAll(notice, "\n", "\n"+pickerIndented(""))), "", pickerIndented(p.theme.Muted.Render("esc closes this.")))
+		lines = append(lines, "", pickerIndented(strings.ReplaceAll(notice, "\n", "\n"+pickerIndented(""))), "", pickerIndented(p.theme.Muted.Render(uiText("esc closes this.", "Esc fecha esta tela."))))
 		return strings.Join(lines, "\n")
 	}
 	start := pickerWindowStart(p.offset, p.cursor, p.rowCount(), layout.rows)
@@ -440,8 +440,12 @@ func (p *pickerState) view(width, height int) string {
 	return strings.Join(lines, "\n")
 }
 
-func pickerAboveNote(n int) string { return drawGlyph("↑ ", "^ ") + fmt.Sprintf("%d more above", n) }
-func pickerBelowNote(n int) string { return drawGlyph("↓ ", "v ") + fmt.Sprintf("%d more below", n) }
+func pickerAboveNote(n int) string {
+	return drawGlyph("↑ ", "^ ") + fmt.Sprintf(uiText("%d more above", "%d acima"), n)
+}
+func pickerBelowNote(n int) string {
+	return drawGlyph("↓ ", "v ") + fmt.Sprintf(uiText("%d more below", "%d abaixo"), n)
+}
 
 // more is the line above or below the rows: a note when rows are out of sight
 // that way, empty otherwise.
@@ -454,7 +458,7 @@ func (p *pickerState) more(show bool, note string, width int) string {
 
 // heading is the first line: what is being put in a list.
 func (p *pickerState) heading(width int) string {
-	const lead, tail = `Add "`, `" to a list`
+	lead, tail := uiText(`Add "`, `Adicionar "`), uiText(`" to a list`, `" a uma lista`)
 	room := width - pickerIndent - lipgloss.Width(lead) - lipgloss.Width(tail)
 	title := singleLine(p.title)
 	text := lead + title + tail
@@ -511,7 +515,7 @@ func (p *pickerState) statusLines(width, lines int) []string {
 // idleLines is what the status area says before anything was done: how to use
 // the picker and how to finish, or that no more lists can be made.
 func (p *pickerState) idleLines(width, lines int) []string {
-	text := "enter adds it or takes it off. esc when you are done."
+	text := uiText("enter adds it or takes it off. esc when you are done.", "Enter adiciona ou remove o título. Esc fecha esta tela.")
 	if p.atLimit() {
 		text = p.limitSentence()
 	}
@@ -535,16 +539,16 @@ type pickerRow struct {
 // rowFor describes row i of the picker.
 func (p *pickerState) rowFor(i int) pickerRow {
 	if i == 0 {
-		name := "Create a new list"
+		name := uiText("Create a new list", "Criar lista")
 		if p.atLimit() {
-			name += fmt.Sprintf(" (you have %d, the most there can be)", p.userLists())
+			name += fmt.Sprintf(uiText(" (you have %d, the most there can be)", " (limite de %d listas atingido)"), p.userLists())
 		}
 		return pickerRow{create: true, name: name}
 	}
 	list := p.items[i-1]
 	return pickerRow{
 		star:  list.ID == FavoritesListID,
-		name:  list.Name,
+		name:  homeListName(list),
 		count: pickerCountLabel(list.Count),
 		in:    p.member[list.ID],
 	}
@@ -555,11 +559,11 @@ func (p *pickerState) rowFor(i int) pickerRow {
 func pickerCountLabel(n int) string {
 	switch {
 	case n <= 0:
-		return "empty"
+		return uiText("empty", "vazia")
 	case n == 1:
-		return "1 title"
+		return uiText("1 title", "1 título")
 	}
-	return fmt.Sprintf("%d titles", n)
+	return fmt.Sprintf(uiText("%d titles", "%d títulos"), n)
 }
 
 func (p *pickerState) renderRow(i, width int) string {
@@ -626,10 +630,10 @@ func pickerRowSide(side, mark *lipgloss.Style, r pickerRow, room int) string {
 	note := ""
 	switch {
 	case r.in:
-		note = drawGlyph("✓ in this list", "in this list")
+		note = drawGlyph(uiText("✓ in this list", "✓ nesta lista"), uiText("in this list", "nesta lista"))
 	case Plain():
 		// Words, not only "[ ]": a screen reader says what the brackets mean.
-		note = "not in this list"
+		note = uiText("not in this list", "fora desta lista")
 	}
 	if note != "" && lipgloss.Width(full)+3+lipgloss.Width(note) > room {
 		note = ""
@@ -648,7 +652,7 @@ func pickerRowSide(side, mark *lipgloss.Style, r pickerRow, room int) string {
 func (p *pickerState) counter() string {
 	n := utf8.RuneCountInString(p.input.Value())
 	if n >= pickerMaxNameRunes {
-		return fmt.Sprintf("%d/%d, the most a name can have", pickerMaxNameRunes, pickerMaxNameRunes)
+		return fmt.Sprintf(uiText("%d/%d, the most a name can have", "%d/%d, limite do nome"), pickerMaxNameRunes, pickerMaxNameRunes)
 	}
 	return fmt.Sprintf("%d/%d", n, pickerMaxNameRunes)
 }
@@ -656,8 +660,8 @@ func (p *pickerState) counter() string {
 // nameView draws the name entry.
 func (p *pickerState) nameView(width, height int) string {
 	lines := []string{
-		p.theme.Text.Bold(true).Render("Name your list"),
-		p.theme.Muted.Render(ansi.Truncate(`It will start with `+pickerQuoted(p.title)+` in it.`, width-pickerIndent, "…")),
+		p.theme.Text.Bold(true).Render(uiText("Name your list", "Nome da lista")),
+		p.theme.Muted.Render(ansi.Truncate(uiText("It will start with ", "A lista começa com ")+pickerQuoted(p.title)+uiText(" in it.", "."), width-pickerIndent, "…")),
 	}
 	roomy := height >= 7
 	if roomy {
@@ -672,7 +676,7 @@ func (p *pickerState) nameView(width, height int) string {
 	if roomy {
 		lines = append(lines, "")
 	}
-	lines = append(lines, p.theme.Muted.Render("enter create "+drawGlyph("·", "-")+" esc back"))
+	lines = append(lines, p.theme.Muted.Render(uiText("enter create ", "Enter cria ")+drawGlyph("·", "-")+uiText(" esc back", " Esc volta")))
 	for i := range lines {
 		lines[i] = ansi.Truncate(pickerIndented(lines[i]), width, "")
 	}

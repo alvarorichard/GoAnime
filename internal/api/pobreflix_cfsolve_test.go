@@ -52,6 +52,19 @@ func (s *fakeTurnstileSolver) requestsSnapshot() []netx.TurnstileRequest {
 // the proof-bearing page as Referer. The panel and the audio-swap prompt are
 // never reached.
 func TestPobreflixGatedDubPlaysThroughCfsolve(t *testing.T) {
+	playGatedPobreflixMovie(t, "/api/player?id=310")
+}
+
+// TestPobreflixDeadListedPlayerFallsBackToThePlayerHost is December 2026: the
+// catalog lists only a RedeFlix domain that no longer resolves, so the player
+// host's page for the TMDB id has to be tried before the panel.
+func TestPobreflixDeadListedPlayerFallsBackToThePlayerHost(t *testing.T) {
+	playGatedPobreflixMovie(t, "http://redeflixapi.invalid/filme/310")
+}
+
+// playGatedPobreflixMovie plays a movie whose page lists only listed.
+func playGatedPobreflixMovie(t *testing.T, listed string) {
+	t.Helper()
 	const (
 		siteKey = "0x4AAAA-pobreflix"
 		token   = "0.the-token"
@@ -70,13 +83,13 @@ func TestPobreflixGatedDubPlaysThroughCfsolve(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/filme/todo-poderoso":
-			_, _ = fmt.Fprint(w, `<script id="initialMovieData" type="application/json">{"type":"movie","item":{"id":310,"tmdb_id":310,"name":"Todo Poderoso","slug":"todo-poderoso"},"servers":{"dub":[{"name":"Player Principal HD","quality":"HD","url":"/api/player?id=310"}],"leg":[{"name":"Player Principal Legendado","quality":"HD","url":"/api/player?id=310"}]}}</script>`)
+			_, _ = fmt.Fprintf(w, `<script id="initialMovieData" type="application/json">{"type":"movie","item":{"id":310,"tmdb_id":310,"name":"Todo Poderoso","slug":"todo-poderoso"},"servers":{"dub":[{"name":"Player Principal HD","quality":"HD","url":%[1]q}],"leg":[{"name":"Player Principal Legendado","quality":"HD","url":%[1]q}]}}</script>`, listed)
 		case "/api/player":
 			w.WriteHeader(http.StatusNotFound)
 			_, _ = fmt.Fprint(w, "Vídeo indisponível")
 		case "/filme/310":
 			gateHits.Add(1)
-			if r.URL.Query().Get("tsv") == "" {
+			if r.URL.Query().Get("tsv") == "" || r.URL.Query().Get("er") == "" {
 				fmt.Fprintf(w, `<div class="cf-turnstile" data-sitekey="%s"></div>`, siteKey)
 				return
 			}
@@ -134,7 +147,7 @@ func TestPobreflixGatedDubPlaysThroughCfsolve(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.Equal(t, srv.URL+proxy, got)
-	assert.Equal(t, srv.URL+"/filme/310?tsv="+proof, util.GetGlobalReferer(),
+	assert.Equal(t, srv.URL+"/filme/310?er="+url.QueryEscape(srv.URL+"/filme/310")+"&tsv="+proof, util.GetGlobalReferer(),
 		"the proof-bearing page is what the media endpoint accepts as Referer")
 	assert.Empty(t, *asked, "the dub is the audio the player served; nothing to ask")
 	assert.Zero(t, panelHits.Load(), "the panel is not a hop once the gate is cleared")

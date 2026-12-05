@@ -49,7 +49,9 @@ func TestGetSleepLaneAndCanceledRetry(t *testing.T) {
 	t.Cleanup(srv.Close)
 	c := NewClientForTest(srv.Client(), srv.URL)
 	c.maxRetries = 2
-	c.retryDelay = 20 * time.Millisecond
+	// Only the cancel can end this wait: with a short delay, a loaded runner
+	// ran out of retries before the cancel arrived.
+	c.retryDelay = time.Hour
 
 	ctx, cancel := context.WithCancel(context.Background())
 	go func() {

@@ -26,11 +26,11 @@ func debugPanel(theme *Theme, logPath, followCmd string, width int) string {
 		return ""
 	}
 	return fitPanel(theme, &panelContent{
-		label:   "debug",
+		label:   uiText("debug", "depuração"),
 		gloss:   "詳細", // details: the font has no バ or グ, so デバッグ would be boxes
-		title:   "Debug log",
-		fields:  []detailField{{label: "FILE", value: logPath}},
-		lines:   []string{"Run this in another terminal to follow it live."},
+		title:   uiText("Debug log", "Log de depuração"),
+		fields:  []detailField{{label: uiText("FILE", "ARQUIVO"), value: logPath}},
+		lines:   []string{uiText("Run this in another terminal to follow it live.", "Execute em outro terminal para acompanhar em tempo real.")},
 		command: followCmd,
 	}, width, 14)
 }

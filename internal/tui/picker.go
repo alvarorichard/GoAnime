@@ -98,8 +98,6 @@ type PickOptions struct {
 	FilterPlaceholder string
 	// BackDesc is what esc does, for the footer ("back", "results", ...).
 	BackDesc string
-	// HelpHint adds "? help" to the footer.
-	HelpHint bool
 	// Notice is shown above the list, saying why the user is back on this
 	// screen ("the video was removed", ...). Anything printed to the terminal
 	// before a screen opens is hidden behind it, so this is how a step that
@@ -138,7 +136,7 @@ func (e pickEntry) Title() string {
 	if label := singleLine(e.item.Label); label != "" {
 		return label
 	}
-	return "Untitled"
+	return uiText("Untitled", "Sem título")
 }
 
 // Description returns the sanitized secondary row text.
@@ -205,10 +203,10 @@ func newPickerModel(items []PickItem, opts PickOptions) *pickerModel {
 	opts.Breadcrumb = singleLine(opts.Breadcrumb)
 	opts.WindowTitle = singleLine(opts.WindowTitle)
 	if opts.Breadcrumb == "" {
-		opts.Breadcrumb = "Select"
+		opts.Breadcrumb = uiText("Select", "Selecionar")
 	}
 	if opts.ItemSingular == "" || opts.ItemPlural == "" {
-		opts.ItemSingular, opts.ItemPlural = "item", "items"
+		opts.ItemSingular, opts.ItemPlural = "item", uiText("items", "itens")
 	}
 	shell := NewShell(&theme, opts.Breadcrumb)
 	shell.Context = opts.Context
@@ -245,7 +243,7 @@ func newPickerModel(items []PickItem, opts PickOptions) *pickerModel {
 	entries.DisableQuitKeybindings() // quit/back owned by picker (ctrl+c / esc)
 	placeholder := singleLine(opts.FilterPlaceholder)
 	if placeholder == "" {
-		placeholder = "type number or title…"
+		placeholder = uiText("type number or title…", "Digite número ou título…")
 	}
 	styleList(&entries, &theme, placeholder)
 	if singleLine(opts.FilterPlaceholder) != "" {
@@ -323,18 +321,14 @@ func (m *pickerModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		poll := m.pollProgress()
 		return m, poll
 
-	case tea.KeyPressMsg:
+	case tea.PasteMsg:
 		if m.showHelp {
-			switch msg.String() {
-			case "?", "esc":
-				m.showHelp = false
-				return m, nil
-			case "ctrl+c":
-				m.err = ErrPickCancelled
-				return m, tea.Quit
-			default:
-				return m, nil
-			}
+			return m, nil
+		}
+
+	case tea.KeyPressMsg:
+		if handleHelpKey(msg.String(), &m.showHelp) {
+			return m, nil
 		}
 		filtering := m.entries.FilterState() == list.Filtering
 		switch msg.String() {
@@ -453,29 +447,24 @@ func (m *pickerModel) panelContent() *panelContent {
 // the action hints, like the design's episode footer.
 func (m *pickerModel) hints() []Hint {
 	if m.showHelp {
-		return []Hint{
-			{Key: "?", Desc: "close", Essential: true},
-			{Key: "esc", Desc: "close", Essential: true},
-		}
+		return closeHelpHints()
 	}
 	action := singleLine(m.options.Action)
 	if action == "" {
-		action = "select"
+		action = uiText("select", "selecionar")
 	}
 	back := singleLine(m.options.BackDesc)
 	if back == "" {
-		back = "back"
+		back = uiText("back", "voltar")
 	}
+	move := drawGlyph("↑↓", uiText("up/dn", "cima/baixo"))
 	if m.entries.FilterState() != list.Unfiltered {
 		return []Hint{
-			{Key: "↑↓", Desc: "move"},
+			{Key: move, Desc: uiText("move", "mover")},
 			{Key: "enter", Desc: action, Essential: true},
-			{Key: "esc", Desc: "clear filter", Essential: true},
+			{Key: "esc", Desc: uiText("clear filter", "limpar filtro"), Essential: true},
+			helpHint(),
 		}
-	}
-	move := "↑↓"
-	if Plain() {
-		move = "up/dn"
 	}
 	if len(m.options.Actions) > 0 {
 		hints := []Hint{{Key: "enter", Desc: action, Essential: true}}
@@ -484,25 +473,19 @@ func (m *pickerModel) hints() []Hint {
 				hints = append(hints, Hint{Key: singleLine(a.Key), Desc: singleLine(a.Hint)})
 			}
 		}
-		hints = append(hints, Hint{Key: move, Desc: "move"})
-		if m.options.HelpHint {
-			hints = append(hints, Hint{Key: "?", Desc: "help"})
-		}
+		hints = append(hints, Hint{Key: move, Desc: uiText("move", "mover")}, helpHint())
 		return append(hints, Hint{Key: "esc", Desc: back, Essential: true})
 	}
-	hints := []Hint{{Key: move, Desc: "move"}}
+	hints := []Hint{{Key: move, Desc: uiText("move", "mover")}}
 	if len(m.keys) > 0 {
-		hints = append(hints, Hint{Key: strings.Join(m.keys, " "), Desc: "shortcuts"})
+		hints = append(hints, Hint{Key: strings.Join(m.keys, " "), Desc: uiText("shortcuts", "atalhos")})
 	} else {
-		hints = append(hints, Hint{Key: "type", Desc: "filter"})
+		hints = append(hints, Hint{Key: uiText("type", "digite"), Desc: uiText("filter", "filtrar")})
 	}
 	if len(m.entries.Items()) > m.entries.Paginator.PerPage {
-		hints = append(hints, Hint{Key: "g/G", Desc: "first/last"})
+		hints = append(hints, Hint{Key: "g/G", Desc: uiText("first/last", "primeiro/último")})
 	}
-	hints = append(hints, Hint{Key: "enter", Desc: action, Essential: true})
-	if m.options.HelpHint {
-		hints = append(hints, Hint{Key: "?", Desc: "help"})
-	}
+	hints = append(hints, Hint{Key: "enter", Desc: action, Essential: true}, helpHint())
 	return append(hints, Hint{Key: "esc", Desc: back, Essential: true})
 }
 
@@ -536,11 +519,9 @@ func (m *pickerModel) View() tea.View {
 	if !m.showHelp {
 		height = m.areaHeight
 	}
-	body := m.entries.View()
+	body := localizedListView(&m.entries)
 	if m.showHelp {
-		if help := RenderHelp(&m.theme, helpScreenName(m.options.Breadcrumb), nil, m.helpExtra(), width, height); help != "" {
-			body = help
-		}
+		body = RenderHelp(&m.theme, helpScreenName(m.options.Breadcrumb), nil, m.helpExtra(), width, height)
 	} else if m.panelWidth > 0 {
 		if Plain() {
 			// The clock text follows playback; re-render, same height.
@@ -602,7 +583,7 @@ func (m *pickerModel) helpExtra() map[string][]HelpRow {
 		}
 		section := singleLine(m.options.ActionsLabel)
 		if section == "" {
-			section = "Shortcuts"
+			section = uiText("Shortcuts", "Atalhos")
 		}
 		if extra == nil {
 			extra = make(map[string][]HelpRow)
@@ -619,7 +600,8 @@ func helpScreenName(breadcrumb string) string {
 	if len(steps) == 0 {
 		return ""
 	}
-	return strings.ToUpper(steps[len(steps)-1])
+	label, _ := stepLabel(steps[len(steps)-1])
+	return strings.ToUpper(label)
 }
 
 // helpShortcuts documents a menu's single-key shortcuts in the overlay.
@@ -628,7 +610,7 @@ func helpShortcuts(keys []string) map[string][]HelpRow {
 		return nil
 	}
 	return map[string][]HelpRow{
-		"SHORTCUTS": {{Key: strings.Join(keys, " "), Desc: "pick at once"}},
+		uiText("SHORTCUTS", "ATALHOS"): {{Key: strings.Join(keys, " "), Desc: uiText("pick at once", "selecionar direto")}},
 	}
 }
 
@@ -667,31 +649,31 @@ func fancyListKeyMap() list.KeyMap {
 	km := list.DefaultKeyMap()
 	km.CursorUp = key.NewBinding(
 		key.WithKeys("up", "k", "ctrl+p"),
-		key.WithHelp("↑/k", "up"),
+		key.WithHelp("↑/k", uiText("up", "cima")),
 	)
 	km.CursorDown = key.NewBinding(
 		key.WithKeys("down", "j", "ctrl+n"),
-		key.WithHelp("↓/j", "down"),
+		key.WithHelp("↓/j", uiText("down", "baixo")),
 	)
 	km.PrevPage = key.NewBinding(
 		key.WithKeys("left", "h", "pgup", "ctrl+u", "b"),
-		key.WithHelp("←/h/^u", "page up"),
+		key.WithHelp("←/h/^u", uiText("page up", "página anterior")),
 	)
 	km.NextPage = key.NewBinding(
 		key.WithKeys("right", "l", "pgdown", "ctrl+d", "f"),
-		key.WithHelp("→/l/^d", "page down"),
+		key.WithHelp("→/l/^d", uiText("page down", "página seguinte")),
 	)
 	km.GoToStart = key.NewBinding(
 		key.WithKeys("home", "g"),
-		key.WithHelp("g/home", "first"),
+		key.WithHelp("g/home", uiText("first", "primeiro")),
 	)
 	km.GoToEnd = key.NewBinding(
 		key.WithKeys("end", "G"),
-		key.WithHelp("G/end", "last"),
+		key.WithHelp("G/end", uiText("last", "último")),
 	)
 	km.Filter = key.NewBinding(
 		key.WithKeys("/"),
-		key.WithHelp("type//", "filter"),
+		key.WithHelp("type//", uiText("filter", "filtrar")),
 	)
 	km.Quit.SetEnabled(false)
 	km.ForceQuit.SetEnabled(false)
@@ -702,11 +684,11 @@ func fancyListKeyMap() list.KeyMap {
 // arrows/vim navigation.
 func fancyListHelpKeys() []key.Binding {
 	return []key.Binding{
-		key.NewBinding(key.WithKeys("up", "down", "j", "k"), key.WithHelp("↑↓/jk", "move")),
-		key.NewBinding(key.WithKeys("0", "1", "a", "z"), key.WithHelp("type", "fzf filter")),
-		key.NewBinding(key.WithKeys("g", "G"), key.WithHelp("g/G", "first/last")),
-		key.NewBinding(key.WithKeys("enter"), key.WithHelp("enter", "select")),
-		key.NewBinding(key.WithKeys("esc"), key.WithHelp("esc", "back")),
+		key.NewBinding(key.WithKeys("up", "down", "j", "k"), key.WithHelp("↑↓/jk", uiText("move", "mover"))),
+		key.NewBinding(key.WithKeys("0", "1", "a", "z"), key.WithHelp("type", uiText("fzf filter", "filtrar"))),
+		key.NewBinding(key.WithKeys("g", "G"), key.WithHelp("g/G", uiText("first/last", "primeiro/último"))),
+		key.NewBinding(key.WithKeys("enter"), key.WithHelp("enter", uiText("select", "selecionar"))),
+		key.NewBinding(key.WithKeys("esc"), key.WithHelp("esc", uiText("back", "voltar"))),
 	}
 }
 
@@ -817,10 +799,10 @@ func PickLabels(labels []string, opts PickOptions) (int, error) {
 		items[i] = PickItem{Label: label}
 	}
 	if opts.ItemSingular == "" {
-		opts.ItemSingular = "option"
+		opts.ItemSingular = uiText("option", "opção")
 	}
 	if opts.ItemPlural == "" {
-		opts.ItemPlural = "options"
+		opts.ItemPlural = uiText("options", "opções")
 	}
 	return Pick(items, opts)
 }

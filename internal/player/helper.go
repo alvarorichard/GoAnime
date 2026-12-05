@@ -172,7 +172,7 @@ func (m *model) tasks() []tui.TransferTask {
 		if err != nil {
 			continue
 		}
-		task := tui.TransferTask{Label: fmt.Sprintf("Episode %d", num)}
+		task := tui.TransferTask{Label: fmt.Sprintf(tui.UIText("Episode %d", "Episódio %d"), num)}
 		received := m.taskReceived[id]
 		downloaded, ended := m.taskEnded[id]
 		switch {

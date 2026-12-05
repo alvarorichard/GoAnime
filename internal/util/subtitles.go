@@ -69,7 +69,7 @@ func subtitleDisplayLabel(sub SubtitleInfo, index int) string {
 	if lang := strings.TrimSpace(sub.Language); lang != "" {
 		return lang
 	}
-	return fmt.Sprintf("Subtitle %d", index+1)
+	return fmt.Sprintf(tui.UIText("Subtitle %d", "Legenda %d"), index+1)
 }
 
 // isPortugueseSubtitle reports whether a track is Portuguese, by language
@@ -277,7 +277,7 @@ func PromptSubtitleLanguage() {
 func printSubtitleResult(kept []SubtitleInfo) {
 	switch len(kept) {
 	case 0:
-		fmt.Println("Subtitles: disabled")
+		fmt.Println(tui.UIText("Subtitles: disabled", "Legendas desativadas"))
 	case 1:
 		label := kept[0].Label
 		if label == "" {
@@ -286,8 +286,8 @@ func printSubtitleResult(kept []SubtitleInfo) {
 		if label == "" {
 			label = "Unknown"
 		}
-		fmt.Printf("Subtitles: %s\n", label)
+		fmt.Printf(tui.UIText("Subtitles: %s\n", "Legendas: %s\n"), label)
 	default:
-		fmt.Printf("Subtitles: all (%d tracks)\n", len(kept))
+		fmt.Printf(tui.UIText("Subtitles: all (%d tracks)\n", "Legendas: todas (%d faixas)\n"), len(kept))
 	}
 }

@@ -11,8 +11,10 @@ import "slices"
 // ConPTY host falls back over every face installed, so uncovered understand
 // as "no face on this machine has it".
 func decorativeCoverage() map[rune]bool {
-	asked := make(map[rune]bool, len(flavorRunes))
-	for _, r := range flavorRunes {
+	// The welcome sprite also needs both halves of a block.
+	runes := append(slices.Clone(flavorRunes), '▀', '▄')
+	asked := make(map[rune]bool, len(runes))
+	for _, r := range runes {
 		asked[r] = false
 	}
 	dc, done := screenDC()
@@ -25,7 +27,7 @@ func decorativeCoverage() map[rune]bool {
 		if face == "" {
 			return asked
 		}
-		drawn, ok := gdiFaceGlyphs(dc, face, flavorRunes)
+		drawn, ok := gdiFaceGlyphs(dc, face, runes)
 		if !ok {
 			return asked
 		}
@@ -38,7 +40,7 @@ func decorativeCoverage() map[rune]bool {
 	if !ok {
 		return asked
 	}
-	remaining := slices.Clone(flavorRunes)
+	remaining := runes
 	for _, face := range faces {
 		if len(remaining) == 0 {
 			break

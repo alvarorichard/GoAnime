@@ -66,6 +66,9 @@ var (
 	ErrPlayerSolverMissing = errors.New("pobreflix: the player needs a Turnstile solver, and none is registered")
 	ErrPlayerNoTurnstile   = errors.New("pobreflix: the player page carries no Turnstile widget")
 	ErrPlayerNoStream      = errors.New("pobreflix: the player page names no playable stream")
+	// ErrPlayerRefused is the player answering 403: it will not serve this
+	// client, so the caller should go on to another server.
+	ErrPlayerRefused = errors.New("pobreflix: the player refused the request")
 )
 
 // PlayerTarget identifies the streambetter page by the ids the catalog carries.
@@ -122,6 +125,12 @@ func (c *Client) playerURL(target PlayerTarget) string {
 	return fmt.Sprintf("%s/filme/%d", base, target.TMDBID)
 }
 
+// PlayerHostPage returns the player host's own page for target, or "" when the
+// target carries no usable id.
+func (c *Client) PlayerHostPage(target PlayerTarget) string {
+	return c.playerURL(target)
+}
+
 // ResolvePlayer clears the Turnstile on serverURL's page and returns the media
 // URL behind it, preferring the source whose label matches want.
 //
@@ -172,7 +181,7 @@ func (c *Client) ResolvePlayer(ctx context.Context, serverURL string, target Pla
 		return Stream{}, fmt.Errorf("pobreflix: player page: %w", err)
 	}
 	if status < http.StatusOK || status >= http.StatusMultipleChoices {
-		return Stream{}, fmt.Errorf("pobreflix: player page answered HTTP %d", status)
+		return Stream{}, playerStatusError("player page", status)
 	}
 	if params, ok := parsePlayerParams(body); ok {
 		return c.streamFromParams(params, finalURL, want)
@@ -203,19 +212,31 @@ func (c *Client) ResolvePlayer(ctx context.Context, serverURL string, target Pla
 	if err != nil {
 		return Stream{}, err
 	}
-	solvedURL := setQueryParam(finalURL, "tsv", proof)
+	// Since December 2026 the proof alone is not enough: the reload also has to
+	// say which page the widget was answered on ("er", the page's own script
+	// sends its document.referrer there), or the gate is served again. The
+	// player's own address is what a browser sends; no other site is named.
+	solvedURL := setQueryParam(setQueryParam(finalURL, "tsv", proof), "er", finalURL)
 	body, finalURL, status, err = c.fetchPlayerPage(ctx, hc, solvedURL, finalURL)
 	if err != nil {
 		return Stream{}, fmt.Errorf("pobreflix: solved player page: %w", err)
 	}
 	if status < http.StatusOK || status >= http.StatusMultipleChoices {
-		return Stream{}, fmt.Errorf("pobreflix: solved player page answered HTTP %d", status)
+		return Stream{}, playerStatusError("solved player page", status)
 	}
 	params, ok := parsePlayerParams(body)
 	if !ok {
 		return Stream{}, fmt.Errorf("%w after the Turnstile was answered", ErrPlayerNoStream)
 	}
 	return c.streamFromParams(params, finalURL, want)
+}
+
+// playerStatusError reports a player page's non-2xx answer.
+func playerStatusError(page string, status int) error {
+	if status == http.StatusForbidden {
+		return fmt.Errorf("%w: %s answered HTTP %d", ErrPlayerRefused, page, status)
+	}
+	return fmt.Errorf("pobreflix: %s answered HTTP %d", page, status)
 }
 
 // fetchPlayerPage reads one page with the resolver's own cookie jar, keeping

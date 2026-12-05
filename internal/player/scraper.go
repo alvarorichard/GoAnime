@@ -203,10 +203,10 @@ func episodeDetails(ep models.Episode) string {
 func episodeTags(ep models.Episode) []string {
 	var tags []string
 	if ep.IsFiller {
-		tags = append(tags, "Filler")
+		tags = append(tags, tui.UIText("Filler", "Extra"))
 	}
 	if ep.IsRecap {
-		tags = append(tags, "Recap")
+		tags = append(tags, tui.UIText("Recap", "Resumo"))
 	}
 	return tags
 }
@@ -281,16 +281,16 @@ func selectEpisodeWithPicker(pick episodePickFunc, episodes []models.Episode, wa
 // movie) has no range and no "all" to download: only that item.
 func episodeActions(total int) []tui.PickAction {
 	actions := []tui.PickAction{
-		{Key: "r", Label: "from the start", Hint: "from start"},
-		{Key: "d", Label: "this episode", Hint: "download", Section: true},
+		{Key: "r", Label: tui.UIText("from the start", "do início"), Hint: tui.UIText("from start", "do início")},
+		{Key: "d", Label: tui.UIText("this episode", "este episódio"), Hint: tui.UIText("download", "baixar"), Section: true},
 	}
 	if total > 1 {
 		actions = append(actions,
-			tui.PickAction{Key: "D", Label: "a range, from here to ...", Section: true},
-			tui.PickAction{Key: "A", Label: fmt.Sprintf("all %d episodes", total), Section: true},
+			tui.PickAction{Key: "D", Label: tui.UIText("a range, from here to ...", "um intervalo a partir daqui…"), Section: true},
+			tui.PickAction{Key: "A", Label: fmt.Sprintf(tui.UIText("all %d episodes", "todos os %d episódios"), total), Section: true},
 		)
 	}
-	return append(actions, tui.PickAction{Key: "m", Label: "every option, upscale included", Section: true})
+	return append(actions, tui.PickAction{Key: "m", Label: tui.UIText("every option, upscale included", "todas as opções, incluindo upscale"), Section: true})
 }
 
 // episodePickOptions builds the episodes screen (tela 5): the show in the
@@ -317,13 +317,12 @@ func episodePickOptions(episodes []models.Episode, watched map[int]episodeWatch)
 	}
 	return tui.PickOptions{
 		Breadcrumb:        breadcrumb,
-		WindowTitle:       "GoAnime - Episodes",
-		ItemSingular:      "episode",
-		ItemPlural:        fmt.Sprintf("episodes · %d watched", done),
-		Action:            "resume",
-		BackDesc:          "results",
-		HelpHint:          true,
-		FilterPlaceholder: "type a number to jump, / to search titles",
+		WindowTitle:       tui.UIText("GoAnime - Episodes", "GoAnime - Episódios"),
+		ItemSingular:      tui.UIText("episode", "episódio"),
+		ItemPlural:        fmt.Sprintf(tui.UIText("episodes · %d watched", "episódios · %d vistos"), done),
+		Action:            tui.UIText("resume", "retomar"),
+		BackDesc:          tui.UIText("results", "resultados"),
+		FilterPlaceholder: tui.UIText("type a number to jump, / to search titles", "Digite um número para ir ao episódio ou / para buscar"),
 		Context:           header,
 		Actions:           episodeActions(len(episodes)),
 		ActionsLabel:      "Download",
@@ -1499,7 +1498,7 @@ func qualityPickItems(labels []string, resolutions []int) []tui.PickItem {
 		case i < len(resolutions) && resolutions[i] > 0 && best > 0:
 			items[i].Meter = float64(resolutions[i]) / float64(best)
 		default:
-			items[i].Details = "resolution not reported"
+			items[i].Details = tui.UIText("resolution not reported", "resolução não informada")
 		}
 	}
 	return items
@@ -1509,10 +1508,10 @@ func qualityPickItems(labels []string, resolutions []int) []tui.PickItem {
 // only true where the menu honours --quality, which is this AnimeFire path.
 func qualityFlagPanel() *tui.PickPanel {
 	return &tui.PickPanel{
-		Label: "Skip this menu",
+		Label: tui.UIText("Skip this menu", "Pular este menu"),
 		Gloss: "ヒント",
 		Lines: []string{
-			"Start with a quality and this menu opens only when an episode does not have it. The default, best, always asks.",
+			tui.UIText("Start with a quality and this menu opens only when an episode does not have it. The default, best, always asks.", "Informe uma resolução ao iniciar. Este menu só abre se ela não estiver disponível. O padrão, best, sempre abre o menu."),
 		},
 		Command: "goanime --quality 720p",
 	}
@@ -1624,9 +1623,9 @@ type qualityPicker func(labels []string, resolutions []int) (int, error)
 func pickQualityWithTUI(labels []string, resolutions []int) (int, error) {
 	return tui.Pick(qualityPickItems(labels, resolutions), tui.PickOptions{
 		Breadcrumb:   "Playback > Quality",
-		WindowTitle:  "GoAnime - Quality",
-		ItemSingular: "quality",
-		ItemPlural:   "qualities",
+		WindowTitle:  tui.UIText("GoAnime - Quality", "GoAnime - Qualidade"),
+		ItemSingular: tui.UIText("quality", "qualidade"),
+		ItemPlural:   tui.UIText("qualities", "qualidades"),
 		Panel:        qualityFlagPanel(),
 	})
 }

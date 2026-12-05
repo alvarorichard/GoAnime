@@ -1158,7 +1158,7 @@ func downloadAndPlayEpisode(
 					m.err = fmt.Errorf("failed to download video: %w", dlErr)
 					m.done = true
 					m.mu.Unlock()
-					p.Send(statusMsg("Download failed"))
+					p.Send(statusMsg(tui.UIText("Download failed", "Falha no download")))
 					return
 				}
 				// Set final size + done in a single lock to prevent the tick
@@ -1170,7 +1170,7 @@ func downloadAndPlayEpisode(
 				}
 				m.done = true
 				m.mu.Unlock()
-				p.Send(statusMsg("Download complete"))
+				p.Send(statusMsg(tui.UIText("Download complete", "Download concluído")))
 			}()
 
 			if _, err := p.Run(); err != nil {
@@ -1188,7 +1188,7 @@ func downloadAndPlayEpisode(
 				return err
 			}
 
-			fmt.Printf("Download of episode %s completed!\n", episodeNumberStr)
+			fmt.Printf(tui.UIText("Download of episode %s completed!\n", "Download do episódio %s concluído!\n"), episodeNumberStr)
 			printDownloadLocation(episodePath)
 			downloadSubtitleFiles(episodePath, util.GetGlobalSubtitles(), func(format string, a ...any) {
 				fmt.Printf(format, a...)
@@ -1234,7 +1234,7 @@ func downloadAndPlayEpisode(
 					m.err = fmt.Errorf("failed to download video: %w", dlErr)
 					m.done = true
 					m.mu.Unlock()
-					p.Send(statusMsg("Download failed"))
+					p.Send(statusMsg(tui.UIText("Download failed", "Falha no download")))
 					return
 				}
 				// Set final size + done in a single lock to prevent the tick
@@ -1246,7 +1246,7 @@ func downloadAndPlayEpisode(
 				}
 				m.done = true
 				m.mu.Unlock()
-				p.Send(statusMsg("Download complete"))
+				p.Send(statusMsg(tui.UIText("Download complete", "Download concluído")))
 			}()
 
 			if _, err := p.Run(); err != nil {
@@ -1264,7 +1264,7 @@ func downloadAndPlayEpisode(
 			// Verify the file is a reasonable size for a video episode.
 			// HLS episodes are typically at least 20 MB; anything below 10 MB
 			// almost certainly indicates a truncated or failed download.
-			fmt.Printf("Download of episode %s completed!\n", episodeNumberStr)
+			fmt.Printf(tui.UIText("Download of episode %s completed!\n", "Download do episódio %s concluído!\n"), episodeNumberStr)
 			printDownloadLocation(episodePath)
 
 			// Download selected subtitles alongside the video file
@@ -1301,7 +1301,7 @@ func downloadAndPlayEpisode(
 					m.err = fmt.Errorf("failed to download video: %w", dlErr)
 					m.done = true
 					m.mu.Unlock()
-					p.Send(statusMsg("Download failed"))
+					p.Send(statusMsg(tui.UIText("Download failed", "Falha no download")))
 					return
 				}
 
@@ -1310,7 +1310,7 @@ func downloadAndPlayEpisode(
 				m.mu.Unlock()
 
 				// Final status update
-				p.Send(statusMsg("Download complete"))
+				p.Send(statusMsg(tui.UIText("Download complete", "Download concluído")))
 			}()
 
 			// Run the Bubble Tea program in the main goroutine
@@ -1328,11 +1328,11 @@ func downloadAndPlayEpisode(
 			})
 		}
 	} else {
-		fmt.Println("Video already downloaded.")
+		fmt.Println(tui.UIText("Video already downloaded.", "Vídeo já baixado."))
 		// Check if the file is actually valid (not empty)
 		if stat, err := os.Stat(episodePath); err == nil {
 			if episodeTooSmall(stat.Size()) {
-				fmt.Println("File is too small, re-downloading...")
+				fmt.Println(tui.UIText("File is too small, re-downloading...", "Arquivo incompleto. Baixando novamente…"))
 				if removeErr := os.Remove(episodePath); removeErr != nil {
 					util.Warnf("Failed to remove invalid file: %v", removeErr)
 				}
@@ -1412,7 +1412,7 @@ func confirmWithHuh(title, description, yes, no string) (bool, error) {
 		Affirmative(yes).
 		Negative(no).
 		Value(&confirmed)
-	if err := tui.RunClean(confirm.WithTheme(tui.FormTheme()).Run); err != nil {
+	if err := tui.RunClean(tui.SingleFieldForm(confirm).Run); err != nil {
 		return false, err
 	}
 	return confirmed, nil
@@ -1424,16 +1424,16 @@ func confirmWithHuh(title, description, yes, no string) (bool, error) {
 // movie has nothing to choose a range of.
 func downloadMenuItems(totalEpisodes int, upscaleStatus string) []tui.PickItem {
 	items := []tui.PickItem{
-		{Label: "Watch now"},
-		{Label: "Download this episode", Key: "d"},
+		{Label: tui.UIText("Watch now", "Assistir agora")},
+		{Label: tui.UIText("Download this episode", "Baixar este episódio"), Key: "d"},
 	}
 	if totalEpisodes > 1 {
-		items = append(items, tui.PickItem{Label: "Download a range...", Key: "D"})
+		items = append(items, tui.PickItem{Label: tui.UIText("Download a range...", "Baixar um intervalo…"), Key: "D"})
 	}
-	items = append(items, tui.PickItem{Label: "Real-time upscale", Details: upscaleStatus, Key: "u"})
+	items = append(items, tui.PickItem{Label: tui.UIText("Real-time upscale", "Upscale em tempo real"), Details: upscaleStatus, Key: "u"})
 	if totalEpisodes > 1 {
 		items = append(items, tui.PickItem{
-			Label: fmt.Sprintf("Download all %d episodes...", totalEpisodes),
+			Label: fmt.Sprintf(tui.UIText("Download all %d episodes...", "Baixar todos os %d episódios…"), totalEpisodes),
 			Key:   "A",
 		})
 	}
@@ -1444,11 +1444,11 @@ func downloadMenuItems(totalEpisodes int, upscaleStatus string) []tui.PickItem {
 func downloadMenuHeader(episodeNum int, animeName string) (breadcrumb, context string) {
 	breadcrumb = "Playback > Options"
 	if episodeNum > 0 {
-		breadcrumb = fmt.Sprintf("Episode %d > Options", episodeNum)
+		breadcrumb = fmt.Sprintf(tui.UIText("Episode %d > Options", "Episódio %d > Options"), episodeNum)
 	}
 	context = tui.SingleLine(animeName)
 	if episodeNum > 0 && context != "" {
-		context = fmt.Sprintf("%s · Episode %d", context, episodeNum)
+		context = fmt.Sprintf(tui.UIText("%s · Episode %d", "%s · Episódio %d"), context, episodeNum)
 	}
 	return breadcrumb, context
 }
@@ -1484,11 +1484,11 @@ func askForDownload(episodeNum, totalEpisodes int, animeName string) int {
 	items := downloadMenuItems(totalEpisodes, shaderModeNameFn())
 	idx, err := pickItemsFn(items, tui.PickOptions{
 		Breadcrumb:   breadcrumb,
-		WindowTitle:  "GoAnime - Options",
+		WindowTitle:  tui.UIText("GoAnime - Options", "GoAnime - Opções"),
 		Context:      context,
-		ItemSingular: "option",
-		ItemPlural:   "options",
-		Action:       "watch",
+		ItemSingular: tui.UIText("option", "opção"),
+		ItemPlural:   tui.UIText("options", "opções"),
+		Action:       tui.UIText("watch", "assistir"),
 	})
 	if err != nil {
 		if errors.Is(err, tui.ErrPickBack) {
@@ -1508,10 +1508,10 @@ func confirmDownloadAll(totalEpisodes int) bool {
 		return true
 	}
 	confirmed, err := confirmFn(
-		fmt.Sprintf("Download all %d episodes?", totalEpisodes),
-		"This downloads the whole series.",
-		"Yes, download all",
-		"No, back",
+		fmt.Sprintf(tui.UIText("Download all %d episodes?", "Baixar todos os %d episódios?"), totalEpisodes),
+		tui.UIText("This downloads the whole series.", "A série inteira será baixada."),
+		tui.UIText("Yes, download all", "Sim, baixar tudo"),
+		tui.UIText("No, back", "Não, voltar"),
 	)
 	if err != nil {
 		util.Errorf("Error showing download confirmation: %v", err)
@@ -1524,18 +1524,18 @@ func askForPlayOffline() bool {
 	if !stdinIsTerminal() {
 		return false // no TTY: default to no
 	}
-	idx, err := pickLabelsFn([]string{"Yes", "No"}, tui.PickOptions{
+	idx, err := pickLabelsFn([]string{tui.UIText("Yes", "Sim"), tui.UIText("No", "Não")}, tui.PickOptions{
 		Breadcrumb:   "Playback > Offline",
-		WindowTitle:  "GoAnime - Play Offline",
-		ItemSingular: "option",
-		ItemPlural:   "options",
+		WindowTitle:  tui.UIText("GoAnime - Play Offline", "GoAnime - Reprodução offline"),
+		ItemSingular: tui.UIText("option", "opção"),
+		ItemPlural:   tui.UIText("options", "opções"),
 	})
 	if err != nil {
 		util.Errorf("Error showing offline playback menu: %v", err)
 		return false // Default to no on error
 	}
 
-	return idx == 0 // "Yes" is index 0
+	return idx == 0 // Yes is index 0
 }
 
 // playVideo has been moved to playvideo.go
@@ -1708,37 +1708,37 @@ type upscaleEntry struct{ label, value string }
 // them when they are not.
 func upscaleMenuEntries(shadersInstalled, ganInstalled bool) []upscaleEntry {
 	items := []upscaleEntry{
-		{"Back", "back"},
-		{"Off (no upscaling)", "off"},
+		{tui.UIText("Back", "Voltar"), "back"},
+		{tui.UIText("Off (no upscaling)", "Desativado"), "off"},
 	}
 	if shadersInstalled {
 		items = append(items,
-			upscaleEntry{"Performance (weak GPU)", "performance"},
-			upscaleEntry{"Fast (Mode A - text-heavy)", "fast"},
-			upscaleEntry{"Balanced (Mode B - general)", "balanced"},
-			upscaleEntry{"Quality (Mode C - films)", "quality"},
-			upscaleEntry{"Ultra (Max Enhancement - SD sources)", "ultra"},
-			upscaleEntry{"--- Advanced Modes ---", "separator"},
-			upscaleEntry{"A+A (Max Perceptual - 1080p)", "advanced_aa"},
-			upscaleEntry{"B+B (720p Optimized)", "advanced_bb"},
-			upscaleEntry{"C+A (Upscaled/Downscaled Content)", "advanced_ca"},
+			upscaleEntry{tui.UIText("Performance (weak GPU)", "Desempenho (GPU básica)"), "performance"},
+			upscaleEntry{tui.UIText("Fast (Mode A - text-heavy)", "Rápido (Modo A, ideal para textos)"), "fast"},
+			upscaleEntry{tui.UIText("Balanced (Mode B - general)", "Equilibrado (Modo B, uso geral)"), "balanced"},
+			upscaleEntry{tui.UIText("Quality (Mode C - films)", "Qualidade (Modo C, filmes)"), "quality"},
+			upscaleEntry{tui.UIText("Ultra (Max Enhancement - SD sources)", "Ultra (melhoria máxima, fontes SD)"), "ultra"},
+			upscaleEntry{tui.UIText("--- Advanced Modes ---", "--- Modos avançados ---"), "separator"},
+			upscaleEntry{tui.UIText("A+A (Max Perceptual - 1080p)", "A+A (qualidade perceptual máxima, 1080p)"), "advanced_aa"},
+			upscaleEntry{tui.UIText("B+B (720p Optimized)", "B+B (otimizado para 720p)"), "advanced_bb"},
+			upscaleEntry{tui.UIText("C+A (Upscaled/Downscaled Content)", "C+A (conteúdo redimensionado)"), "advanced_ca"},
 		)
 		if ganInstalled {
-			items = append(items, upscaleEntry{"GAN UUL (360p to 4K - HEAVY)", "gan_uul"})
+			items = append(items, upscaleEntry{tui.UIText("GAN UUL (360p to 4K - HEAVY)", "GAN UUL (360p a 4K, exige GPU potente)"), "gan_uul"})
 		} else {
-			items = append(items, upscaleEntry{"GAN UUL (not installed)", "setup_gan"})
+			items = append(items, upscaleEntry{tui.UIText("GAN UUL (not installed)", "GAN UUL (não instalado)"), "setup_gan"})
 		}
 	}
-	return append(items, upscaleEntry{"Setup shaders (download)", "setup"})
+	return append(items, upscaleEntry{tui.UIText("Setup shaders (download)", "Baixar e instalar shaders"), "setup"})
 }
 
 // upscaleBreadcrumb names the menu after the current mode, or asks for the
 // shaders when there are none.
 func upscaleBreadcrumb(shadersInstalled bool, currentMode string) string {
 	if !shadersInstalled {
-		return "Upscaling (install shaders first)"
+		return tui.UIText("Upscaling (install shaders first)", "Upscale (instale os shaders primeiro)")
 	}
-	return tui.SingleLine(fmt.Sprintf("Upscaling [%s]", currentMode))
+	return tui.SingleLine(fmt.Sprintf(tui.UIText("Upscaling [%s]", "Upscale [%s]"), currentMode))
 }
 
 // upscaleModes maps a menu value to the shader mode it selects and the
@@ -1806,9 +1806,9 @@ func handleUpscaleFromMenu() error {
 		}
 		idx, err := pickLabelsFn(labels, tui.PickOptions{
 			Breadcrumb:   upscaleBreadcrumb(shadersInstalled, shaderModeNameFn()),
-			WindowTitle:  "GoAnime - Upscale",
-			ItemSingular: "mode",
-			ItemPlural:   "modes",
+			WindowTitle:  tui.UIText("GoAnime - Upscale", "GoAnime - Aumento de resolução"),
+			ItemSingular: tui.UIText("mode", "modo"),
+			ItemPlural:   tui.UIText("modes", "modos"),
 		})
 		if err != nil {
 			if errors.Is(err, tui.ErrPickBack) || errors.Is(err, tui.ErrPickCancelled) {

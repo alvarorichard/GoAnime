@@ -344,7 +344,7 @@ var streamPublishMutants = []mutant{
 	},
 	{
 		name:  "the panel fallback is dropped when the direct path fails",
-		edits: []codeEdit{{pbAPIFilePath, "\treturn ResolveStartFlixStream(media, episode, quality)\n}", "\treturn source.Stream{}, nil\n}"}},
+		edits: []codeEdit{{pbAPIFilePath, "\tstream, fallbackErr := ResolveStartFlixStream(media, episode, quality)\n\treturn stream, pobreflixFallbackErr(err, fallbackErr)\n}", "\treturn source.Stream{}, nil\n}"}},
 		kills: map[string][]string{apiPkg: {"TestPobreflixDeadPanelPlaysThroughVIDSRC"}},
 	},
 	{

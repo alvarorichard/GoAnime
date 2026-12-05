@@ -124,7 +124,7 @@ func TestPickerNoticeLeavesAListOnATinyTerminal(t *testing.T) {
 }
 
 func TestPickerHelpOverlayTakesTheWholeScreen(t *testing.T) {
-	model := newPickerModel(episodeItems(25), PickOptions{Notice: removedNotice, HelpHint: true})
+	model := newPickerModel(episodeItems(25), PickOptions{Notice: removedNotice})
 	_ = sized(model, 100, 30)
 
 	_, _ = model.Update(tea.KeyPressMsg{Code: '?', Text: "?"})
@@ -221,7 +221,7 @@ func TestWithPendingNotice(t *testing.T) {
 	})
 	t.Run("the rest of the options pass through", func(t *testing.T) {
 		NoticeOnNextPicker("pending")
-		opts := PickOptions{Breadcrumb: "Search > Episodes", Action: "resume", InitialIndex: 3, HelpHint: true}
+		opts := PickOptions{Breadcrumb: "Search > Episodes", Action: "resume", InitialIndex: 3}
 		got := withPendingNotice(opts)
 		opts.Notice = "pending"
 		assert.Equal(t, opts, got)

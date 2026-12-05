@@ -349,7 +349,7 @@ func userFontDir() (string, error) {
 func installGlyphFont() string {
 	dir, err := userFontDir()
 	if err != nil {
-		return "No Japanese font, and no fonts folder to install GoAnime Glyphs into: " + err.Error()
+		return uiText("No Japanese font, and no fonts folder to install GoAnime Glyphs into: ", "Não há fonte japonesa nem pasta de fontes para instalar GoAnime Glyphs: ") + err.Error()
 	}
 	return installGlyphFontInto(dir, true)
 }
@@ -364,12 +364,12 @@ func installGlyphFont() string {
 // machine cannot see drawing is recorded as a failure, not a hope.
 func installGlyphFontInto(dir string, register bool) string {
 	if err := writeGlyphFont(dir); err != nil {
-		return "No Japanese font, and installing GoAnime Glyphs failed: " + err.Error()
+		return uiText("No Japanese font, and installing GoAnime Glyphs failed: ", "Não há fonte japonesa e a instalação de GoAnime Glyphs falhou: ") + err.Error()
 	}
 	path := filepath.Join(dir, glyphFontFile)
 	fontPath, err := windows.UTF16PtrFromString(path)
 	if err != nil || win32.AddFontResourceW(fontPath) == 0 {
-		return "No Japanese font, and GoAnime Glyphs in " + dir + " did not load this session; reopen the terminal and GoAnime again"
+		return uiText("No Japanese font, and GoAnime Glyphs in ", "A fonte GoAnime Glyphs em ") + dir + uiText(" did not load this session; reopen the terminal and GoAnime again", " não carregou nesta sessão. Reabra o terminal e o GoAnime.")
 	}
 	if register {
 		fonts, err := registry.OpenKey(registry.CURRENT_USER,
@@ -380,16 +380,16 @@ func installGlyphFontInto(dir string, register bool) string {
 		}
 		_, _ = win32.PostMessageW(win32.HWND(0xFFFF), win32.WM_FONTCHANGE, 0, 0)
 	}
-	note := fmt.Sprintf("No Japanese font: installed GoAnime Glyphs in %s. %s", dir, terminalAdvice())
+	note := fmt.Sprintf(uiText("No Japanese font: installed GoAnime Glyphs in %s. %s", "GoAnime Glyphs foi instalada em %s. %s"), dir, terminalAdvice())
 	drawn, ok := gdiFaceGlyphsOnScreen(glyphFontFamily, glossProbeRunes)
 	switch {
 	case ok && every(drawn):
-		note = fmt.Sprintf("No Japanese font: installed GoAnime Glyphs in %s, and this session's gdi maps every Japanese glyph it carries. %s", dir, terminalAdvice())
+		note = fmt.Sprintf(uiText("No Japanese font: installed GoAnime Glyphs in %s, and this session's gdi maps every Japanese glyph it carries. %s", "GoAnime Glyphs foi instalada em %s. O Windows reconheceu seus caracteres japoneses nesta sessão. %s"), dir, terminalAdvice())
 	case ok:
 		// The resource loaded, yet the face stays silent: that is an
 		// install that did not take, and the note says so instead of
 		// promising glyphs that will not draw.
-		note = fmt.Sprintf("No Japanese font, and GoAnime Glyphs in %s did not answer this session; reopen the terminal and GoAnime again", dir)
+		note = fmt.Sprintf(uiText("No Japanese font, and GoAnime Glyphs in %s did not answer this session; reopen the terminal and GoAnime again", "A fonte GoAnime Glyphs em %s não respondeu nesta sessão. Reabra o terminal e o GoAnime."), dir)
 	}
 	return note
 }
@@ -412,9 +412,9 @@ func gdiFaceGlyphsOnScreen(face string, runes []rune) (map[rune]bool, bool) {
 // console opened after the install lists GoAnime Glyphs there.
 func terminalAdvice() string {
 	if classicConsole() {
-		return "Pick GoAnime Glyphs in this console's Properties — a console opened after the install lists it"
+		return uiText("Pick GoAnime Glyphs in this console's Properties — a console opened after the install lists it", "Abra um novo console e selecione GoAnime Glyphs nas propriedades.")
 	}
-	return "The labels appear once the terminal is reopened"
+	return uiText("The labels appear once the terminal is reopened", "Reabra o terminal para ver os caracteres japoneses.")
 }
 
 // japaneseFontProbe answers on Windows with gdi: which installed faces have

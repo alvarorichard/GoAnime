@@ -24,8 +24,7 @@ import (
 // DNS answer it happens to get, and can fail again on a later request for it.
 // So the player is not handed that URL: Stream reads the playlist (or
 // assembles it), and this server hands the text to the player from loopback.
-// The segments and keys in it are absolute and are fetched from the CDN
-// directly; only the playlist's own text passes through here.
+// For on-demand playback the listener also caches completed CDN segments and keys.
 
 // maxPlaylists bounds what the server remembers. A playlist that is fetched
 // stays: the bound drops the ones least recently asked for, so an episode that
@@ -34,9 +33,11 @@ const maxPlaylists = 256
 
 // playlistServer serves resolved playlists on 127.0.0.1.
 type playlistServer struct {
-	mu    sync.Mutex
-	base  string                   // "http://127.0.0.1:port", set once the listener is up
-	lists map[string]*list.Element // id -> its place in recent
+	vod         vodCache
+	mediaClient *http.Client
+	mu          sync.Mutex
+	base        string                   // "http://127.0.0.1:port", set once the listener is up
+	lists       map[string]*list.Element // id -> its place in recent
 	// recent orders the playlists, most recently published or served first.
 	recent *list.List
 	// listen opens the loopback listener; a seam, nil meaning the real one.
@@ -44,6 +45,7 @@ type playlistServer struct {
 }
 
 type servedPlaylist struct {
+	objects  map[string]vodObject
 	id, text string
 	// plan is set for a title whose segments are served from here (see
 	// rebase.go); text is then its playlist.
@@ -53,7 +55,7 @@ type servedPlaylist struct {
 }
 
 func newPlaylistServer() *playlistServer {
-	return &playlistServer{lists: make(map[string]*list.Element), recent: list.New()}
+	return &playlistServer{mediaClient: vodHTTPClient, lists: make(map[string]*list.Element), recent: list.New()}
 }
 
 var playlists = newPlaylistServer()
@@ -134,7 +136,11 @@ func (s *playlistServer) register(render func(id string) string, plan *rebasePla
 	var raw [16]byte
 	_, _ = rand.Read(raw[:]) // never fails since Go 1.24
 	id := hex.EncodeToString(raw[:])
-	s.lists[id] = s.recent.PushFront(&servedPlaylist{id: id, text: render(id), plan: plan})
+	entry := &servedPlaylist{id: id, text: render(id), plan: plan}
+	if plan == nil {
+		entry.indexVOD(Shared().trusted)
+	}
+	s.lists[id] = s.recent.PushFront(entry)
 	for s.recent.Len() > maxPlaylists {
 		oldest := s.recent.Back()
 		s.recent.Remove(oldest)
@@ -187,6 +193,12 @@ func (s *playlistServer) serveSegment(w http.ResponseWriter, r *http.Request, id
 	num, isSegment := strings.CutSuffix(name, ".ts")
 	n, err := strconv.Atoi(num)
 	entry, found := s.lookup(id)
+	if found {
+		if obj, ok := entry.objects[name]; ok {
+			s.serveVOD(w, r, obj)
+			return
+		}
+	}
 	if !isSegment || err != nil || n < 0 || !found || entry.plan == nil || n >= len(entry.plan.segs) {
 		http.NotFound(w, r)
 		return
@@ -237,10 +249,12 @@ func (e *servedPlaylist) segment(ctx context.Context, n int) ([]byte, error) {
 	e.cache.trim(n)
 	select {
 	case <-res.done:
-		return res.data, res.err
 	case <-ctx.Done():
-		return nil, ctx.Err()
 	}
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	return res.data, res.err
 }
 
 // start begins fetching segment n unless that is under way or done, and

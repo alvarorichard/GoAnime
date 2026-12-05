@@ -109,7 +109,7 @@ func TestTryFooterListsEscBetweenTabAndHelp(t *testing.T) {
 	require.Len(t, keys, 6)
 	assert.Contains(t, []string{"↓", "dn"}, keys[1], "the move key, drawn plain on a plain terminal")
 	keys[1] = "move"
-	assert.Equal(t, []string{"enter", "move", "tab", "esc", "?", "ctrl+c"}, keys)
+	assert.Equal(t, []string{"enter", "move", "tab", "esc", "f1", "ctrl+c"}, keys)
 }
 
 func TestTryHelpOverlayKeys(t *testing.T) {

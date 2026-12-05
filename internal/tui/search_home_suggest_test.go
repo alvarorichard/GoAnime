@@ -431,11 +431,11 @@ func TestSearchHomeSuggestHintsAndPlain(t *testing.T) {
 	}
 	assert.NotContains(t, keysOf(), "→")
 	typeText(m, "nar")
-	assert.Equal(t, []string{"enter", "↑↓", "→", "tab", "?", "ctrl+c"}, keysOf())
+	assert.Equal(t, []string{"enter", "↑↓", "→", "tab", "f1", "f2", "ctrl+c"}, keysOf())
 
 	SetPlain(true)
 	t.Cleanup(func() { SetPlain(false) })
-	assert.Equal(t, []string{"enter", "up/dn", "right", "tab", "?", "ctrl+c"}, keysOf())
+	assert.Equal(t, []string{"enter", "up/dn", "right", "tab", "f1", "f2", "ctrl+c"}, keysOf())
 	view := ansi.Strip(m.View().Content)
 	assert.Contains(t, view, "Naruto")
 	assert.Contains(t, view, "right")
@@ -554,4 +554,23 @@ func TestSearchHomeGhostText(t *testing.T) {
 		assert.Equal(t, "nar", m.input.Value(), "tab changes the scope; it never accepts the ghost")
 		assert.Equal(t, 1, m.scopeIdx)
 	})
+}
+
+func TestPastingAcrossTheSearchMinimumUpdatesSuggestions(t *testing.T) {
+	rec := &recordingSuggest{items: sugRows("Naruto")}
+	m := suggestModel(t, rec, SearchHomeOptions{})
+	paste := func(text string) {
+		_, cmd := m.Update(tea.PasteMsg{Content: text})
+		settle(m, cmd)
+	}
+	paste("n")
+	assert.Empty(t, rec.called())
+	paste("a")
+	assert.Equal(t, []suggestCall{{"na", ""}}, rec.called())
+	require.Equal(t, []string{"Naruto"}, titlesOf(m.suggestions))
+	regPress(m, "down")
+	paste("ru")
+	assert.Equal(t, -1, m.sugCursor)
+	assert.True(t, regPress(m, "enter"))
+	assert.Equal(t, "naru", m.result.Query)
 }

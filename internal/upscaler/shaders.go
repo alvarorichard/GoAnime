@@ -13,6 +13,7 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/alvarorichard/Goanime/v2/internal/tui"
 	"github.com/alvarorichard/Goanime/v2/internal/util"
 )
 
@@ -543,27 +544,27 @@ func GetMPVShaderArgs(mode ShaderMode) []string {
 func GetShaderModeName(mode ShaderMode) string {
 	switch mode {
 	case ShaderModeOff:
-		return "Off"
+		return tui.UIText("Off", "Desativado")
 	case ShaderModeFast:
-		return "Fast (Mode A)"
+		return tui.UIText("Fast (Mode A)", "Rápido (modo A)")
 	case ShaderModeBalanced:
-		return "Balanced (Mode B)"
+		return tui.UIText("Balanced (Mode B)", "Equilibrado (modo B)")
 	case ShaderModeQuality:
-		return "Quality (Mode C)"
+		return tui.UIText("Quality (Mode C)", "Qualidade (modo C)")
 	case ShaderModePerformance:
-		return "Performance (Low GPU)"
+		return tui.UIText("Performance (Low GPU)", "Desempenho (GPU básica)")
 	case ShaderModeUltra:
-		return "Ultra (Max Enhancement)"
+		return tui.UIText("Ultra (Max Enhancement)", "Ultra (melhoria máxima)")
 	case ShaderModeGAN_UUL:
 		return "GAN UUL (360p→4K)"
 	case ShaderModeAdvancedAA:
-		return "Advanced A+A (Max Perceptual)"
+		return tui.UIText("Advanced A+A (Max Perceptual)", "Avançado A+A (qualidade perceptual máxima)")
 	case ShaderModeAdvancedBB:
-		return "Advanced B+B (720p Optimized)"
+		return tui.UIText("Advanced B+B (720p Optimized)", "Avançado B+B (otimizado para 720p)")
 	case ShaderModeAdvancedCA:
-		return "Advanced C+A (Upscaled Content)"
+		return tui.UIText("Advanced C+A (Upscaled Content)", "Avançado C+A (conteúdo redimensionado)")
 	default:
-		return "Unknown"
+		return tui.UIText("Unknown", "Desconhecido")
 	}
 }
 
