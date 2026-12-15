@@ -1444,7 +1444,7 @@ func (m *searchHomeModel) homeView(width, height int) string {
 	}
 	lists, panel := m.listsView(width, height)
 	if lists != "" {
-		lists = m.sectionHeader(uiText("CONTINUE", "CONTINUAR"), "続き") + "\n" + lists
+		lists = m.sectionHeader(uiText("CONTINUE", "CONTINUAR"), "再開") + "\n" + lists
 		if panel != "" {
 			if Plain() {
 				// Tela 9: details as text below the lists.
@@ -1732,7 +1732,7 @@ func (m *searchHomeModel) continuePanel(e *HomeContinueEntry) *panelContent {
 	if meta != "" {
 		lines = append(lines, meta)
 	}
-	gloss := "続き"
+	gloss := "再開"
 	if card := episodeCard(e.EpisodeNum); m.theme.NERV && card != "" {
 		gloss = card
 	}

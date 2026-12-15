@@ -17,7 +17,7 @@ import (
 
 // Japanese of the layout. Each character must be in fonts/glyphs.txt.
 const (
-	nervGloss       = "特務機関"
+	nervGloss       = "特務機關"
 	countdownGloss  = "活動限界まで"
 	emergencyGloss  = "緊急事態"
 	syncRatioGloss  = "同調率"
@@ -89,7 +89,7 @@ func nervBrand(japanese bool) string {
 }
 
 // nervTitleRule is a frame's top or divider line with a title in it:
-// "┏━ CONTINUE // 続き ━━━┓". The title is cut to fit and left out when there
+// "┏━ CONTINUE // 再開 ━━━┓". The title is cut to fit and left out when there
 // is no room for it.
 func nervTitleRule(theme *Theme, border *lipgloss.Style, left, right, title, gloss string, width int) string {
 	b := frame()

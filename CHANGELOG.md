@@ -30,6 +30,7 @@ Goyabu and Pobreflix's gated player work again, the terminal interface can be us
 
 ## Fixes
 
+- The Japanese labels no longer draw as boxes in a terminal that falls back to a Chinese font, as WezTerm does on a Mac that is not set to Japanese: they use only kanji that Chinese fonts have too. `検索` is now `探索`, `続き` is `再開`, and the episode numbers of the Evangelion themes use the everyday numerals (第十九話).
 - Skip the loading animation when terminal input or output is unavailable to avoid a Windows console hang.
 - Honor canceled Pluto TV segment requests even when the segment finishes at the same time. Other callers can still use the shared download.
 
@@ -430,7 +431,7 @@ Release date: 2026-10-28
 
 #### Console typography
 
-- **CJK renders without boxes everywhere**: Japanese glosses (音声, 続き, 最近…) now go through a font-coverage probe. On a Windows console whose fonts lack Japanese — Windows Sandbox ships none — GoAnime installs an embedded `GoAnime Glyphs` subset of Noto Sans Mono CJK JP into the user's font set and re-checks at the next launch; nothing degrades into tofu boxes.
+- **CJK renders without boxes everywhere**: Japanese glosses (音声, 再開, 最近…) now go through a font-coverage probe. On a Windows console whose fonts lack Japanese — Windows Sandbox ships none — GoAnime installs an embedded `GoAnime Glyphs` subset of Noto Sans Mono CJK JP into the user's font set and re-checks at the next launch; nothing degrades into tofu boxes.
 - **Decorative glyphs degrade to ASCII**: the `❯` prompt, `▶` cursor, `✓`/`◐`/`●` marks, `⁖` and the braille halftone/spinner are now drawn only when the console font verifiably covers them (probed through the console's own font and, under Windows Terminal, any installed face); otherwise their ASCII pair (`> x o -`, `= -`) takes over. Strings with no verifiable font draw nothing but ASCII.
 - **UTF-8 consoles**: GoAnime sets the output code page to 65001 in classic Windows consoles (restoring it on exit), so UTF-8 status lines decode as written regardless of the host's legacy code page.
 - **Every emoji left the source code**: update prompts, warning messages (warning prefixes are now plain wording), audio picker labels, perf-report headers and ratings (star ratings now read `8.7/10`) are emoji-free. Scraper-title sanitization still strips the web's emoji source tags — the regexes spell them by code point (`\x{1F525}`) so no emoji glyph appears in the tree.

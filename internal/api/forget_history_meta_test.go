@@ -471,12 +471,12 @@ var forgetHistoryMutants = []mutant{
 	},
 	{
 		name:  "the clear commands probe the terminal",
-		edits: []codeEdit{{fhUtilFile, "\tif clearRequest == nil {\n\t\tprobeTerminal()\n\t}", "\tif true {\n\t\tprobeTerminal()\n\t}"}},
+		edits: []codeEdit{{fhUtilFile, "\tif clearRequest == nil && themeRequest == nil {\n\t\tprobeTerminal()\n\t}", "\tif true {\n\t\tprobeTerminal()\n\t}"}},
 		kills: map[string][]string{fhUtilPkg: {"TestTheClearCommandsDoNotProbeTheTerminal"}},
 	},
 	{
 		name:  "nothing probes the terminal",
-		edits: []codeEdit{{fhUtilFile, "\tif clearRequest == nil {\n\t\tprobeTerminal()\n\t}", "\tif false {\n\t\tprobeTerminal()\n\t}"}},
+		edits: []codeEdit{{fhUtilFile, "\tif clearRequest == nil && themeRequest == nil {\n\t\tprobeTerminal()\n\t}", "\tif false {\n\t\tprobeTerminal()\n\t}"}},
 		kills: map[string][]string{fhUtilPkg: {"TestEverythingElseStillProbesTheTerminalOnce"}},
 	},
 	{

@@ -21,17 +21,17 @@ type nervScreen struct{ en, pt, gloss string }
 var nervScreens = map[string]nervScreen{
 	"searching":   {"TARGET SEARCH", "BUSCA DE ALVO", "索敵中"},
 	"results":     {"TARGET ANALYSIS", "ANÁLISE DE ALVO", "分析結果"},
-	"seasons":     {"OPERATION SELECT", "SELEÇÃO DE OPERAÇÃO", "作戦選択"},
-	"episodes":    {"SORTIE SELECT", "SELEÇÃO DE SURTIDA", "出撃選択"},
+	"seasons":     {"OPERATION SELECT", "SELEÇÃO DE OPERAÇÃO", "選定"},
+	"episodes":    {"SORTIE SELECT", "SELEÇÃO DE SURTIDA", "出動選定"},
 	"quality":     {"VISUAL CALIBRATION", "CALIBRAGEM VISUAL", "画質設定"},
-	"playback":    {"ENTRY PLUG", "PLUGUE DE ENTRADA", "神経接続"},
-	"player":      {"ENTRY PLUG", "PLUGUE DE ENTRADA", "神経接続"},
-	"watch":       {"ENTRY PLUG", "PLUGUE DE ENTRADA", "神経接続"},
-	"watch range": {"OPERATION RANGE", "ALCANCE DA OPERAÇÃO", "作戦選択"},
+	"playback":    {"ENTRY PLUG", "PLUGUE DE ENTRADA", "連結"},
+	"player":      {"ENTRY PLUG", "PLUGUE DE ENTRADA", "連結"},
+	"watch":       {"ENTRY PLUG", "PLUGUE DE ENTRADA", "連結"},
+	"watch range": {"OPERATION RANGE", "ALCANCE DA OPERAÇÃO", "選定"},
 	"next":        {"NEXT EPISODE PREVIEW", "PRÓXIMO EPISÓDIO", serviceGloss},
 	"audio":       {"COMM CHANNEL", "CANAL DE ÁUDIO", "通信"},
-	"subtitles":   {"TRANSCRIPT", "TRANSCRIÇÃO", "記録"},
-	"download":    {"DATA TRANSFER", "TRANSFERÊNCIA", "転送"},
+	"subtitles":   {"TRANSCRIPT", "TRANSCRIÇÃO", "字幕"},
+	"download":    {"DATA TRANSFER", "TRANSFERÊNCIA", "受信"},
 }
 
 // nervScreenLabel is the title on the header rule: the screen's own, or the
@@ -99,9 +99,9 @@ const (
 // another while something loads. They are the series' ritual, not a report
 // of the work, which gives none.
 var loadingPhases = []struct{ en, pt, gloss string }{
-	{"ENTRY PLUG INSERTED", "PLUGUE DE ENTRADA INSERIDO", "エントリープラグ挿入"},
+	{"ENTRY PLUG INSERTED", "PLUGUE DE ENTRADA INSERIDO", "エントリープラグ"},
 	{"LCL FLOODING", "INUNDANDO COM LCL", "注水開始"},
-	{"A10 NERVE CONNECTION", "CONEXÃO NERVOSA A10", "神経接続"},
+	{"A10 NERVE CONNECTION", "CONEXÃO NERVOSA A10", "連結"},
 	{"SYNCHRONIZATION START", "SINCRONIZAÇÃO INICIADA", "同調開始"},
 }
 

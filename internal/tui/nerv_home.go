@@ -165,11 +165,11 @@ func (m *searchHomeModel) nervConsole(width, height int, alone bool) []string {
 					m.theme.Muted.Render("  "+uiText("TIME REMAINING", "TEMPO RESTANTE"))
 			}
 		}
-		section(homeRowContinue, uiText("CONTINUE · SORTIE LOG", "CONTINUAR · SURTIDAS"), "出撃記録", body)
+		section(homeRowContinue, uiText("CONTINUE · SORTIE LOG", "CONTINUAR · SURTIDAS"), "出動", body)
 	}
 	section(homeRowFavorite, uiText("FAVORITES · ARCHIVE", "FAVORITOS · ARQUIVO"), "保管庫", m.favoritesView(inner))
 	if recent := m.recentView(inner); recent != "" {
-		section(homeRowRecent, uiText("RECENT · HISTORY", "RECENTES · HISTÓRICO"), "履歴", recent)
+		section(homeRowRecent, uiText("RECENT · HISTORY", "RECENTES · HISTÓRICO"), "最近", recent)
 	}
 	// Spare rows go to SEELE and the synchro graph; they never push a row of
 	// the lists off the screen.

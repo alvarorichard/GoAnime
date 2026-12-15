@@ -113,7 +113,7 @@ func applyEpisodeProgress(items []tui.PickItem, opts *tui.PickOptions, episodes 
 	opts.InitialIndex = last
 	opts.Panel = &tui.PickPanel{
 		Label: tui.UIText("Continue", "Continuar"),
-		Gloss: "続き",
+		Gloss: "再開",
 		Title: episodeLabel(episodes[last]),
 		Lines: []string{tui.UIText("Playing it again offers to resume from where it stopped.", "Ao reproduzir de novo, você pode retomar de onde parou.")},
 		Progress: func() (position, duration float64, ok bool) {

@@ -23,11 +23,12 @@ const (
 	serviceGloss = "次回もサービスサービス"
 )
 
-// episodeDigits are the numerals as the series' title cards use them: formal
-// for one, two, three and five, everyday for the rest.
-var episodeDigits = []string{"", "壱", "弐", "参", "四", "伍", "六", "七", "八", "九"}
+// episodeDigits are the numerals of the title cards. They are the everyday
+// ones: the formal 壱 and 弐 exist only in Japanese fonts, and a terminal that
+// falls back to a Chinese one would draw boxes.
+var episodeDigits = []string{"", "一", "二", "三", "四", "五", "六", "七", "八", "九"}
 
-// episodeCard is an episode number as a title card writes it, such as 第拾九話.
+// episodeCard is an episode number as a title card writes it, such as 第十九話.
 // It is "" outside 1 to 999, which the numerals here do not cover.
 func episodeCard(n int) string {
 	if n < 1 || n > 999 {
@@ -45,7 +46,7 @@ func episodeCard(n int) string {
 		if tens > 1 {
 			b.WriteString(episodeDigits[tens])
 		}
-		b.WriteString("拾")
+		b.WriteString("十")
 	}
 	b.WriteString(episodeDigits[n%10])
 	b.WriteString("話")

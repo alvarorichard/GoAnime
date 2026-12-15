@@ -330,7 +330,7 @@ func TestSearchHomeViewPlain(t *testing.T) {
 	view := ansi.Strip(model.View().Content)
 
 	assert.Contains(t, view, "CONTINUE")
-	assert.NotContains(t, view, "続き", "plain hides Japanese glosses")
+	assert.NotContains(t, view, "再開", "plain hides Japanese glosses")
 	assert.NotContains(t, view, "ゴーアニメ")
 	assert.Contains(t, view, ">", "plain cursor is ASCII")
 }

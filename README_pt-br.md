@@ -547,7 +547,7 @@ GoAnime. No Windows, abra um terminal novo depois de instalar, para que o
 
 ### Os caracteres japoneses aparecem como quadradinhos
 
-O japonês ao lado de cada título (ゴーアニメ, 検索) é desenhado com as fontes
+O japonês ao lado de cada título (ゴーアニメ, 探索) é desenhado com as fontes
 do terminal. Quando nenhuma delas tem japonês, o GoAnime o esconde em vez de
 mostrar quadradinhos:
 

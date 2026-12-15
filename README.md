@@ -591,7 +591,7 @@ picked up.
 
 ### Japanese characters show as boxes
 
-The Japanese beside each heading (ゴーアニメ, 検索) is drawn with the
+The Japanese beside each heading (ゴーアニメ, 探索) is drawn with the
 terminal's fonts. When none of them has Japanese, GoAnime hides it instead
 of showing boxes:
 

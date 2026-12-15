@@ -129,7 +129,7 @@ func TestMagiApprovalsMeta(t *testing.T) {
 }
 
 var nervContent = panelContent{
-	label: "Continue", gloss: "続き", title: "Neon Genesis Evangelion",
+	label: "Continue", gloss: "再開", title: "Neon Genesis Evangelion",
 	progress: &panelProgress{position: 724, duration: 1440},
 	lines:    []string{"Episode 19"}, tip: "a tip",
 	keys: []Hint{{Key: "enter", Desc: "resume"}},
@@ -334,10 +334,10 @@ func TestNERVQueryBoxMeta(t *testing.T) {
 
 func TestNERVSectionAndBrand(t *testing.T) {
 	theme := nervTheme(t)
-	assert.Contains(t, ansi.Strip(nervSection(&theme, "CONTINUE", "続き")), "CONTINUE")
+	assert.Contains(t, ansi.Strip(nervSection(&theme, "CONTINUE", "再開")), "CONTINUE")
 	assert.True(t, strings.HasPrefix(ansi.Strip(nervSection(&theme, "CONTINUE", "")), "▌"))
 	assert.NotContains(t, ansi.Strip(nervSection(&theme, "CONTINUE", "")), "//")
-	assert.Equal(t, "特務機関 NERV", nervBrand(true))
+	assert.Equal(t, "特務機關 NERV", nervBrand(true))
 	assert.Equal(t, "NERV", nervBrand(false))
 }
 

@@ -20,8 +20,8 @@ const brandGloss = "ゴーアニメ"
 // stepGlosses names the screens of the app the way the site labels its
 // sections: the word in capitals, its Japanese beside it.
 var stepGlosses = map[string]string{
-	"search":      "検索",
-	"searching":   "検索中",
+	"search":      "探索",
+	"searching":   "探索中",
 	"results":     "結果",
 	"seasons":     "シーズン",
 	"episodes":    "エピソード",
@@ -33,8 +33,8 @@ var stepGlosses = map[string]string{
 	"subtitles":   "字幕",
 	"download":    "ダウンロード",
 	"offline":     "オフライン",
-	"watch":       "視聴",
-	"watch range": "範囲",
+	"watch":       "鑑賞",
+	"watch range": "区間",
 }
 
 var stepPortuguese = map[string]string{

@@ -205,12 +205,12 @@ var sourcesMutants = []mutant{
 	},
 	{
 		name:  "ctrl+s does nothing on the home screen",
-		edits: []codeEdit{{homeFile, "\t\tcase \"ctrl+s\":\n\t\t\tm.openSources()", "\t\tcase \"ctrl+alt+s\":\n\t\t\tm.openSources()"}},
+		edits: []codeEdit{{homeFile, "\t\tcase \"ctrl+s\", themeKey, themeKeyAlias:\n\t\t\tm.openDialog(msg.String())", "\t\tcase \"ctrl+alt+s\", themeKey, themeKeyAlias:\n\t\t\tm.openDialog(msg.String())"}},
 		kills: map[string][]string{tuiPkg: {"TestSearchHomeCtrlSOpensAndEscCloses"}},
 	},
 	{
 		name:  "the keys leak into the search box under the screen",
-		edits: []codeEdit{{homeFile, "\t\tif m.sources != nil {\n\t\t\treturn m.updateSources(msg)\n\t\t}\n", ""}},
+		edits: []codeEdit{{homeFile, "\t\tif m.dialogOpen() {\n\t\t\treturn m.updateDialog(msg)\n\t\t}\n", ""}},
 		kills: map[string][]string{tuiPkg: {"TestSearchHomeSourcesScreenOwnsTheKeys", "TestSearchHomeCtrlSOpensAndEscCloses"}},
 	},
 	{

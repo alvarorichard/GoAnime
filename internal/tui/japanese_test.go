@@ -22,6 +22,8 @@ import (
 	"github.com/charmbracelet/x/ansi"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"golang.org/x/text/encoding/simplifiedchinese"
+	"golang.org/x/text/encoding/traditionalchinese"
 )
 
 // TestMain pins the Japanese glosses and the flavor glyphs on: renders must
@@ -424,4 +426,55 @@ func TestShowJapanese_PlainWins(t *testing.T) {
 	assert.False(t, ShowJapanese(), "plain mode hides the glosses even where a font has them")
 	SetPlain(false)
 	assert.True(t, ShowJapanese())
+}
+
+// TestGlossesDrawInAChineseFallbackFont keeps every gloss to characters that
+// a font for Simplified or Traditional Chinese also holds. A terminal with no
+// Japanese font of its own, such as WezTerm with JetBrains Mono on a Mac whose
+// language is not Japanese, falls back to one, and a kanji only Japanese has
+// (検, 関, 続) draws as a box there. Kana and the long-vowel mark are left out:
+// those fonts draw them.
+func TestGlossesDrawInAChineseFallbackFont(t *testing.T) {
+	t.Parallel()
+
+	simplified := simplifiedchinese.HZGB2312.NewEncoder()
+	traditional := traditionalchinese.Big5.NewEncoder()
+	scanned := 0
+	for _, dir := range []string{"../../internal", "../../pkg", "../../cmd"} {
+		err := filepath.WalkDir(dir, func(path string, d fs.DirEntry, err error) error {
+			if err != nil || d.IsDir() || !strings.HasSuffix(path, ".go") || strings.HasSuffix(path, "_test.go") {
+				return err
+			}
+			file, err := parser.ParseFile(token.NewFileSet(), path, nil, parser.SkipObjectResolution)
+			if err != nil {
+				return err
+			}
+			ast.Inspect(file, func(n ast.Node) bool {
+				lit, ok := n.(*ast.BasicLit)
+				if !ok || lit.Kind != token.STRING {
+					return true
+				}
+				value, err := strconv.Unquote(lit.Value)
+				if err != nil {
+					return true
+				}
+				for _, r := range value {
+					if r < 0x4E00 || r > 0x9FFF {
+						continue
+					}
+					scanned++
+					_, errS := simplified.String(string(r))
+					_, errT := traditional.String(string(r))
+					assert.False(t, errS != nil && errT != nil, "%q (in %s) is a kanji only Japanese fonts have: a terminal that falls back to a Chinese font draws a box; use a word without it", r, path)
+				}
+				return true
+			})
+			return nil
+		})
+		if os.IsNotExist(err) {
+			continue
+		}
+		require.NoError(t, err)
+	}
+	require.NotZero(t, scanned, "the scan found kanji")
 }
