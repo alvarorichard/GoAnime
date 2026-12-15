@@ -11,7 +11,6 @@ import (
 	"strings"
 	"sync"
 
-	"charm.land/huh/v2/spinner"
 	apisource "github.com/alvarorichard/Goanime/v2/internal/api/source"
 	"github.com/alvarorichard/Goanime/v2/internal/models"
 	"github.com/alvarorichard/Goanime/v2/internal/tracking"
@@ -90,17 +89,7 @@ func runWithSpinner(title string, action func()) {
 	restoreConsoleLogs := util.SuppressConsoleLogging()
 	defer restoreConsoleLogs()
 	awaitActionThroughRunner(action, func(wrapped func()) {
-		_ = tui.RunClean(func() error {
-			kind := spinner.Line // the ASCII frames every console font carries
-			if tui.SpinnerDots() {
-				kind = spinner.Dots
-			}
-			return spinner.New().WithTheme(tui.SpinnerTheme()).
-				Title(title).
-				Type(kind).
-				Action(wrapped).
-				Run()
-		})
+		_ = tui.RunLoading(title, wrapped)
 	})
 }
 

@@ -66,6 +66,9 @@ func (d rowDelegate) styles(selected, dimmed bool, status PickStatus) rowStyles 
 	t := d.theme
 	if selected {
 		cursor := drawGlyph(" ▶ ", "> ")
+		if t.NERV {
+			cursor = drawGlyph("▌▶ ", "|> ")
+		}
 		return rowStyles{
 			cursor: cursor,
 			fill:   t.Selected.UnsetBold(), title: t.Selected, desc: t.SelectedMuted, gutter: t.SelectedMuted,

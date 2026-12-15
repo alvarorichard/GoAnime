@@ -77,6 +77,14 @@ func formStyles() *huh.Styles {
 	}
 
 	s.Focused.Base = s.Focused.Base.BorderForeground(t.Shadow.GetForeground())
+	if t.NERV {
+		// A console window: a heavy frame in the accent color.
+		border := lipgloss.ThickBorder()
+		if !GlyphCovered('┏') {
+			border = lipgloss.ASCIIBorder()
+		}
+		s.Focused.Base = lipgloss.NewStyle().Border(border).BorderForeground(t.Primary.GetForeground()).Padding(0, 1)
+	}
 	s.Focused.Card = s.Focused.Base
 	s.Focused.Title = t.Primary
 	s.Focused.NoteTitle = t.Primary.MarginBottom(1)

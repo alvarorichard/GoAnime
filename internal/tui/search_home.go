@@ -443,6 +443,7 @@ func homeInputStyles(theme *Theme) textinput.Styles {
 func (m *searchHomeModel) applyTheme() {
 	m.theme = CurrentTheme()
 	m.shell.Theme = m.theme
+	m.sizeInput()
 	styles := homeInputStyles(&m.theme)
 	m.input.SetStyles(styles)
 	if m.lists != nil {
@@ -1218,8 +1219,13 @@ func countOf(n int, one, many string) string {
 }
 
 func (m *searchHomeModel) sizeInput() {
-	width, _ := m.shell.ContentSize()
-	m.input.SetWidth(max(width-lipgloss.Width(m.input.Prompt)-2, 8))
+	width, height := m.shell.ContentSize()
+	room := lipgloss.Width(m.input.Prompt) + 2
+	if m.commandHome(width, height) {
+		width, _ = commandColumns(width)
+		room += 3 // the NERV box's sides and air
+	}
+	m.input.SetWidth(max(width-room, 8))
 	m.sizeListsEntry()
 }
 
@@ -1399,6 +1405,9 @@ func (m *searchHomeModel) helpView(width, height int) string {
 // homeView lays out the box, tabs and lists, with the panel beside the
 // continue list on a wide terminal (as text below it in plain mode).
 func (m *searchHomeModel) homeView(width, height int) string {
+	if m.commandHome(width, height) {
+		return m.nervHomeView(width, height)
+	}
 	var lines []string
 	focusLine := 0
 	add := func(section string, selectedLine int) {
@@ -1531,13 +1540,8 @@ func (m *searchHomeModel) sectionHeader(label, gloss string) string {
 	return head
 }
 
-// listsView renders the continue rows and the details panel of the
-// highlighted continue row: beside the lists on a wide terminal, as text
-// below them in plain mode (tela 9).
-func (m *searchHomeModel) listsView(width, height int) (lists, panel string) {
-	if len(m.continueAll) == 0 {
-		return "", ""
-	}
+// continueItems are the CONTINUE rows.
+func (m *searchHomeModel) continueItems() []homeRowItem {
 	items := make([]homeRowItem, 0, len(m.continueAll))
 	now := m.now()
 	for _, e := range m.continueAll {
@@ -1549,6 +1553,17 @@ func (m *searchHomeModel) listsView(width, height int) (lists, panel string) {
 		}
 		items = append(items, homeRowItem{status: status, title: e.DisplayTitle(), note: note, key: relativeDay(e.UpdatedAt, now)})
 	}
+	return items
+}
+
+// listsView renders the continue rows and the details panel of the
+// highlighted continue row: beside the lists on a wide terminal, as text
+// below them in plain mode (tela 9).
+func (m *searchHomeModel) listsView(width, height int) (lists, panel string) {
+	if len(m.continueAll) == 0 {
+		return "", ""
+	}
+	items := m.continueItems()
 	lists = renderHomeRows(&m.theme, items, m.sectionCursor(homeRowContinue), m.listWidth(width))
 
 	row, ok := m.currentRowForPanel()
@@ -1717,9 +1732,13 @@ func (m *searchHomeModel) continuePanel(e *HomeContinueEntry) *panelContent {
 	if meta != "" {
 		lines = append(lines, meta)
 	}
+	gloss := "続き"
+	if card := episodeCard(e.EpisodeNum); m.theme.NERV && card != "" {
+		gloss = card
+	}
 	return &panelContent{
 		label: uiText("Continue", "Continuar"),
-		gloss: "続き",
+		gloss: gloss,
 		title: title,
 		lines: lines,
 		progress: &panelProgress{
@@ -1885,7 +1904,7 @@ func SearchHome(opts SearchHomeOptions) (SearchHomeResult, error) { //nolint:goc
 		var final tea.Model
 		err := RunClean(func() error {
 			var runErr error
-			final, runErr = NewProgram(model).Run()
+			final, runErr = runAnimated(model)
 			return runErr
 		})
 		return final, err

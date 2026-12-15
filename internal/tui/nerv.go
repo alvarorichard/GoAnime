@@ -19,6 +19,7 @@ import (
 const (
 	nervGloss       = "特務機関"
 	countdownGloss  = "活動限界まで"
+	emergencyGloss  = "緊急事態"
 	syncRatioGloss  = "同調率"
 	nervName        = "NERV"
 	magiLabel       = "MAGI SYSTEM"
@@ -46,20 +47,26 @@ func frame() boxSet {
 // nervHeaderRule is the line under the header: warning stripes at both ends
 // and the MAGI title between them.
 func nervHeaderRule(theme *Theme, width int) string {
+	return nervLabelRule(theme, width, magiLabel, frameNo())
+}
+
+// nervLabelRule is warning stripes at both ends and title between them.
+func nervLabelRule(theme *Theme, width int, title string, frame int) string {
 	if width < nervRuleMinWidth {
 		return theme.Border.Render(strings.Repeat("─", width))
 	}
 	n := min(width/6, 14)
-	stripe := theme.Primary.Render(strings.Repeat(drawGlyph("╱", "/"), n))
+	in := hazardRun(&theme.Primary, &theme.Border, n, frame, 1)
+	out := hazardRun(&theme.Primary, &theme.Border, n, frame, -1)
 	middle := width - 2*n
-	label := " " + magiLabel + " "
-	rest := middle - len(label)
+	label := " " + title + " "
+	rest := middle - lipgloss.Width(label)
 	if rest < 2 {
-		return stripe + theme.Border.Render(strings.Repeat("─", middle)) + stripe
+		return in + theme.Border.Render(strings.Repeat("─", middle)) + out
 	}
 	left := rest / 2
-	return stripe + theme.Border.Render(strings.Repeat("─", left)) + theme.Muted.Render(label) +
-		theme.Border.Render(strings.Repeat("─", rest-left)) + stripe
+	return in + theme.Border.Render(strings.Repeat("─", left)) + theme.Muted.Render(label) +
+		theme.Border.Render(strings.Repeat("─", rest-left)) + out
 }
 
 // nervFooterRule is the line above the keys, signed at the right.
@@ -114,6 +121,7 @@ var nervDigits = map[rune][3]string{
 	'8': {"█▀█", "█▀█", "▀▀▀"},
 	'9': {"█▀█", "▀▀█", "▀▀▀"},
 	':': {"▄", "▀", " "},
+	';': {" ", " ", " "}, // the colon between two blinks
 }
 
 // bigClock draws a clock such as "11:56" three rows tall. Characters that are
@@ -186,7 +194,7 @@ func nervRows(theme *Theme, c *panelContent, width, inner int, l nervLayout) []s
 			barWidth := inner - lipgloss.Width(value) - 2
 			line := theme.PanelLabel.Render(value)
 			if barWidth >= 6 {
-				line += fill.Render("  ") + renderBar(barWidth, ratio, &theme.PanelBar, &theme.PanelTrack)
+				line += fill.Render("  ") + nervBar(theme, barWidth, ratio, frameNo())
 			}
 			out = append(out, row(line), nervTitleRule(theme, &theme.NERVBorder, b.ml, b.mr, "", "", width))
 		}
@@ -211,23 +219,35 @@ func nervCountdown(theme *Theme, p *panelProgress, inner int, l nervLayout, row,
 	if p.duration <= 0 {
 		return []string{row(theme.PanelValue.Render("--:-- / --:--"))}
 	}
+	f := frameNo()
 	left := FormatClock(max(p.duration-p.position, 0))
 	title := uiText("TIME REMAINING", "TEMPO RESTANTE")
+	if f%8 >= 4 {
+		left = strings.ReplaceAll(left, ":", ";")
+	}
 	digits := bigClock(left)
 	if !l.big || lipgloss.Width(digits[0]) > inner {
-		return []string{row(theme.Alert.Render(left) + theme.PanelMuted.Render("  "+title))}
+		return []string{row(theme.Alert.Render(FormatClock(max(p.duration-p.position, 0))) + theme.PanelMuted.Render("  "+title))}
 	}
 
-	banner := title
-	if ShowJapanese() && lipgloss.Width(countdownGloss)+4 <= inner {
-		banner = countdownGloss
+	// The last tenth of the episode is the series' emergency.
+	emergency := p.position >= p.duration*0.9
+	word, gloss := title, countdownGloss
+	if emergency {
+		word, gloss = uiText("EMERGENCY", "EMERGÊNCIA"), emergencyGloss
+	}
+	banner := word
+	if ShowJapanese() && lipgloss.Width(gloss)+4 <= inner {
+		banner = gloss
 	}
 	banner = ansi.Truncate(" "+banner+" ", inner, "")
-	side := (inner - lipgloss.Width(banner)) / 2
-	stripes := func(n int) string {
-		return theme.Alert.Render(strings.Repeat(drawGlyph("╱", "/"), max(n, 0)))
+	bannerStyle := theme.Alert
+	if emergency && f%8 >= 4 {
+		bannerStyle = bannerStyle.Reverse(true)
 	}
-	out := []string{row(stripes(side) + theme.Alert.Render(banner) + stripes(inner-side-lipgloss.Width(banner)))}
+	side := (inner - lipgloss.Width(banner)) / 2
+	out := []string{row(hazardRun(&theme.Alert, &theme.PanelTrack, side, f, 1) + bannerStyle.Render(banner) +
+		hazardRun(&theme.Alert, &theme.PanelTrack, inner-side-lipgloss.Width(banner), f, -1))}
 	for _, d := range digits {
 		out = append(out, center(theme.Alert.Render(d)))
 	}
@@ -292,6 +312,8 @@ func magiVote(theme *Theme, name string, approved bool, inner int) string {
 	mark, word, gloss, style := drawGlyph("□", "."), uiText("THINKING", "ANALISANDO"), magiPendingGloss, theme.PanelMuted
 	if approved {
 		mark, word, gloss, style = drawGlyph("■", "#"), uiText("AGREE", "APROVADO"), magiApprovedGloss, theme.PanelLabel
+	} else if frameNo()%8 >= 4 {
+		style = theme.PanelText // still deliberating: it pulses
 	}
 	if ShowJapanese() {
 		word = gloss

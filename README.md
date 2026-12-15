@@ -400,6 +400,7 @@ common needs:
 | `GOANIME_THEME`               | `dark`, `light` or `auto` (default): `auto` asks the terminal once for its background. Any other value is the name of a [color theme](#themes) |
 | `GOANIME_LANG`                | `pt-BR` enables Portuguese throughout the interactive interface, from search and episode selection to playback and downloads. The default is English. |
 | `GOANIME_TERMINAL`            | `conhost` keeps Windows GoAnime in the classic console instead of reopening it in Windows Terminal |
+| `GOANIME_NO_ANIMATION`        | Set to `1` to stop the motion of the Evangelion themes |
 | `GOANIME_PLAIN`               | Set to `1` for the plain interface: no colors, no Japanese glosses, ASCII only (same as `--plain`, `NO_COLOR` or `TERM=dumb`) |
 | `GOANIME_SKIP_INTRO`          | Set to `1` to open search immediately and skip the first-launch dragon animation. |
 | `GOANIME_JAPANESE`            | `1` always shows the Japanese glosses, `0` always hides them; unset, GoAnime shows them where the terminal has a font for them |
@@ -433,7 +434,29 @@ on black, violet and green, red and yellow) also change the layout into the NERV
 control room: warning stripes under the header, framed panels, the time left of
 an episode as a battery countdown with its synchro ratio, and the three MAGI
 voting while the sources answer. A theme of yours with one of them as `base`
-keeps the layout. A theme with one palette
+keeps the layout.
+
+These three themes also move: the warning stripes travel, the countdown blinks
+and turns to an emergency in the last tenth of an episode, a glint runs along
+the synchro bar, and a short boot sequence plays when GoAnime opens (typing or
+any other key skips it). The motion uses only colors and text, so it works in
+any terminal and over SSH. Set `GOANIME_NO_ANIMATION=1` to keep everything
+still; plain mode is always still.
+
+Every screen changes with them: each one sits inside a monitor frame under its
+own console title, new screens open from the middle, loading takes the whole
+terminal with the entry plug launch sequence, downloads report on a data
+transfer screen, and confirmations are console windows.
+
+The home screen is a command center of its own. On a wide terminal it has a
+title card, the console on the left (search, continue watching, favorites,
+history, SEELE's monoliths and a synchro graph) and a status board on the right:
+the battery countdown of the highlighted episode, numbered as the series writes
+its episodes, or the local time on standby, and the three MAGI counting your
+history, favorites and episodes in progress. Smaller terminals get the framed
+console alone, and very small ones the usual home screen.
+
+A theme with one palette
 keeps it on a dark or a light terminal; `goanime` and `high-contrast` have both
 and follow the terminal.
 

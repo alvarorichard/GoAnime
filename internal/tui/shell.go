@@ -91,16 +91,33 @@ func (s *Shell) ContentSize() (width, height int) {
 	if height <= 0 {
 		height = defaultShellHeight
 	}
+	if s.monitored(width) {
+		width -= hudInset
+	}
 	return width, max(height-shellChromeHeight, 1)
 }
 
+// monitored reports whether the body is drawn inside the NERV monitor frame.
+func (s *Shell) monitored(width int) bool { return s.Theme.NERV && width >= hudMinWidth }
+
 // Render wraps body content in the header, the rules and the key footer.
 func (s *Shell) Render(body string, hints []Hint) string {
-	width, height := s.ContentSize()
+	inner, height := s.ContentSize()
+	width := s.Width
+	if width <= 0 {
+		width = defaultShellWidth
+	}
+	body = fitBlock(body, inner, height)
+	if s.monitored(width) {
+		body = nervMonitor(&s.Theme, body, inner, height)
+	}
+	title := func(theme *Theme, w int) string {
+		return nervLabelRule(theme, w, nervScreenLabel(s.Breadcrumb), frameNo())
+	}
 	return lipgloss.JoinVertical(lipgloss.Left,
 		fitBlock(s.header(width), width, 1),
-		s.rule(width, nervHeaderRule),
-		fitBlock(body, width, height),
+		s.rule(width, title),
+		body,
 		s.rule(width, nervFooterRule),
 		fitBlock(renderHints(&s.Theme, hints, width), width, 1),
 	)
@@ -121,7 +138,11 @@ func (s *Shell) header(width int) string {
 	if s.Theme.NERV {
 		brand = nervBrand(showGloss)
 		if width >= nervPlateMinCol {
-			plate = "  " + s.Theme.Tag.Render(patternPlate)
+			style := s.Theme.Tag
+			if frameNo()%16 >= 8 {
+				style = s.Theme.Header
+			}
+			plate = "  " + style.Render(patternPlate)
 		}
 	}
 

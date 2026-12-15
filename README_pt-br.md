@@ -352,6 +352,7 @@ ambiente cobrem casos menos comuns:
 | `GOANIME_THEME`               | `dark`, `light` ou `auto` (padrão): `auto` pergunta o fundo ao terminal uma vez. Qualquer outro valor é o nome de um [tema de cores](#temas) |
 | `GOANIME_LANG`                | `pt-BR` ativa português na interface interativa, da busca à seleção de episódios, reprodução e downloads. O padrão é inglês. |
 | `GOANIME_TERMINAL`            | `conhost` mantém o GoAnime no console clássico do Windows em vez de reabri-lo no Windows Terminal |
+| `GOANIME_NO_ANIMATION`        | Use `1` para parar o movimento dos temas Evangelion |
 | `GOANIME_PLAIN`               | `1` para o modo simples: sem cores, sem glosas em japonês, só ASCII (igual a `--plain`, `NO_COLOR` ou `TERM=dumb`) |
 | `GOANIME_SKIP_INTRO`          | Use `1` para abrir a busca direto e pular a animação do dragão da primeira execução. |
 | `GOANIME_JAPANESE`            | `1` sempre mostra as glosas em japonês, `0` sempre esconde; sem ela, o GoAnime mostra onde o terminal tem fonte para elas |
@@ -386,6 +387,29 @@ mudam o layout para a sala de controle da NERV: faixas de alerta sob o
 cabeçalho, painéis com moldura, o tempo que falta do episódio como contagem
 regressiva da bateria com a taxa de sincronia, e os três MAGI votando enquanto
 as fontes respondem. Um tema seu com um deles como `base` mantém o layout.
+
+Esses três temas também se movem: as faixas de alerta correm, a contagem
+regressiva pisca e vira emergência no último décimo do episódio, um brilho
+percorre a barra de sincronia e uma sequência curta de inicialização toca quando
+o GoAnime abre (digitar ou apertar qualquer tecla pula). O movimento usa só
+cores e texto, então funciona em qualquer terminal e por SSH. Use
+`GOANIME_NO_ANIMATION=1` para deixar tudo parado; o modo simples nunca se move.
+
+Todas as telas mudam com eles: cada uma fica dentro de uma moldura de monitor
+sob seu próprio título de console, telas novas abrem a partir do meio, o
+carregamento ocupa o terminal inteiro com a sequência de lançamento do plugue de
+entrada, os downloads aparecem em uma tela de transferência de dados e as
+confirmações são janelas do console.
+
+A tela inicial é um centro de comando próprio. Em um terminal largo ela tem um
+cartão de título, o console à esquerda (busca, continuar assistindo, favoritos,
+histórico, os monólitos da SEELE e um gráfico de sincronia) e um painel de
+status à direita: a contagem regressiva da bateria do episódio destacado,
+numerado como a série escreve os episódios, ou a hora local em espera, e os
+três MAGI contando seu histórico, favoritos e episódios em andamento. Terminais
+menores mostram só o console com molduras, e os muito pequenos a tela inicial
+comum.
+
 Um tema com uma só paleta a mantém em terminal escuro ou claro; `goanime` e
 `high-contrast` têm as duas e acompanham o terminal.
 

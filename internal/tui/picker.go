@@ -783,7 +783,7 @@ func PickActioned(items []PickItem, opts PickOptions) (index int, action string,
 		var final tea.Model
 		err := RunClean(func() error {
 			var runErr error
-			final, runErr = NewProgram(model).Run()
+			final, runErr = runAnimated(model)
 			return runErr
 		})
 		return final, err
