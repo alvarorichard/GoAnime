@@ -77,7 +77,7 @@ func TestGetAnimeEpisodesFollowsPaginationAndSorts(t *testing.T) {
 
 	// Fixtures contain the dated production host; point their pagination links
 	// back at the test server while retaining the real markup shape.
-	c := NewClientForTest(&http.Client{Transport: rewriteHost{target: srv.URL}}, srv.URL)
+	c := NewClientForTest(&http.Client{Transport: rewriteHost{srv: srv}}, srv.URL)
 	episodes, err := c.GetAnimeEpisodes(srv.URL + "/anime/a/one-piece")
 	if err != nil {
 		t.Fatal(err)
@@ -93,15 +93,15 @@ func TestGetAnimeEpisodesFollowsPaginationAndSorts(t *testing.T) {
 	}
 }
 
-type rewriteHost struct{ target string }
+type rewriteHost struct{ srv *httptest.Server }
 
 func (r rewriteHost) RoundTrip(req *http.Request) (*http.Response, error) {
 	out := req.Clone(req.Context())
-	target := strings.TrimPrefix(r.target, "http://")
+	target := strings.TrimPrefix(r.srv.URL, "http://")
 	out.URL.Scheme = "http"
 	out.URL.Host = target
 	out.Host = target
-	return http.DefaultTransport.RoundTrip(out)
+	return r.srv.Client().Transport.RoundTrip(out)
 }
 
 func TestGetEpisodeStreamURLExtractsPlayerOne(t *testing.T) {
@@ -116,7 +116,7 @@ func TestGetEpisodeStreamURLExtractsPlayerOne(t *testing.T) {
 		_, _ = w.Write(fixture(t, "episode_2026_10_09.html"))
 	}))
 	defer srv.Close()
-	c := NewClientForTest(&http.Client{Transport: rewriteHost{target: srv.URL}}, srv.URL)
+	c := NewClientForTest(&http.Client{Transport: rewriteHost{srv: srv}}, srv.URL)
 
 	got, err := c.GetEpisodeStreamURL(srv.URL + "/video/a/139026/")
 	if err != nil {

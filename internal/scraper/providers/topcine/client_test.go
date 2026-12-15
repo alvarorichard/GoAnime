@@ -27,7 +27,9 @@ func (r routeTo) RoundTrip(req *http.Request) (*http.Response, error) {
 	out.URL.Scheme = target.Scheme
 	out.URL.Host = target.Host
 	out.Host = target.Host
-	return http.DefaultTransport.RoundTrip(out)
+	// Closing a parallel httptest server also closes idle connections in
+	// http.DefaultTransport. Use this server's own connection pool.
+	return r.srv.Client().Transport.RoundTrip(out)
 }
 
 func newTestClient(t *testing.T, h http.Handler) *Client {

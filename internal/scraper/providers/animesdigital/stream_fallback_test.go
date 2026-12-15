@@ -121,7 +121,7 @@ func newFBSite(t *testing.T) (*fbSite, *Client) {
 	s.playerOne = "https://api.anivideo.net/videohls.php?d=" + strings.ReplaceAll("https://cdn-s01.mywallpaper-4k-image.net"+fbPlaylist, "/", "%2F") + "&nocache1"
 	s.playerTwo = s.playerTwoURL(fbPost, 4)
 	s.cdnReferer = s.srv.URL + fbEpisode
-	c := NewClientForTest(&http.Client{Transport: rewriteHost{target: s.srv.URL}}, s.srv.URL)
+	c := NewClientForTest(&http.Client{Transport: rewriteHost{srv: s.srv}}, s.srv.URL)
 	return s, c
 }
 
@@ -648,7 +648,7 @@ func TestStreamSkipsPlayerFramesItCannotRead(t *testing.T) {
 </body></html>`))
 	}))
 	defer srv.Close()
-	c := NewClientForTest(&http.Client{Transport: rewriteHost{target: srv.URL}}, srv.URL)
+	c := NewClientForTest(&http.Client{Transport: rewriteHost{srv: srv}}, srv.URL)
 	got, err := c.GetEpisodeStreamURL(srv.URL + fbEpisode)
 	if err != nil || got != "https://cdn.example"+playlist {
 		t.Fatalf("stream = %q, err = %v; want the one frame that names a playlist", got, err)
