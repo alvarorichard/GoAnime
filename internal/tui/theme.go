@@ -104,6 +104,6 @@ func BuildTheme(p *themes.Palette) Theme {
 		MeterEmpty: c(p.Border),
 
 		Alert:      onPanel.Foreground(lipgloss.Color(p.Alert)).Bold(true),
-		NERVBorder: onPanel.Foreground(lipgloss.Color(p.Primary)),
+		NERVBorder: onPanel.Foreground(lipgloss.Color(p.Border)),
 	}
 }

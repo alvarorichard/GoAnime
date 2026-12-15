@@ -53,13 +53,14 @@ var downloadMutations = []downloadMutation{
 	{"clock-drift", "internal/tui/anim.go", "time.Second / 8", "time.Second / 4", "TestNERVAnimationMilestones"},
 	{"boot-delay", "internal/tui/anim_nerv.go", "if frame >= 11 {", "if frame >= 12 {", "TestNERVAnimationMilestones"},
 	{"first-frame", "internal/tui/loading.go", "frame = m.frame + 1", "frame = m.frame", "TestNERVWaitAndFirstLoadingFrame"},
-	{"footer", "internal/tui/nerv.go", "station := \" \" + nervStation() + \" \"", "station := \" OFFLINE \"", "TestNERVAnimationMilestones"},
+	{"title-left", "internal/tui/nerv.go", "theme.Border.Render(\"──\") + theme.Selected.Render(label)", "theme.Border.Render(\"────\") + theme.Selected.Render(label)", "TestNERVRules"},
+	{"early-emergency", "internal/tui/nerv.go", "emergency := p.position >= p.duration*0.9", "emergency := p.position >= p.duration*0.8", "TestNERVCountdownIsRedOnlyInTheLastTenth"},
 	{"board-threshold", "internal/tui/nerv_home.go", "nervBoardMinWidth = 92", "nervBoardMinWidth = 93", "TestNERVAnimationMilestones"},
-	{"frozen-sweep", "internal/tui/nerv_scope.go", "frame > 0 && x ==", "frame > 50 && x ==", "TestNERVAnimationMilestones"},
+	{"framed-body", "internal/tui/shell.go", "return width, max(height-shellChromeHeight, 1)", "return width - 4, max(height-shellChromeHeight, 1)", "TestTheBodyIsNotFramedAndTheRulesAreQuiet"},
 	{"linear-wipe", "internal/tui/nerv_screens.go", "remaining := span - step", "remaining := span", "TestNERVAnimationMilestones"},
-	{"inactive-transfer", "internal/tui/nerv_screens.go", "rule >= 56 && t.State == TransferRunning", "rule >= 56 && t.State == TransferDone", "TestNERVAnimationMilestones"},
+	{"quiet-complete", "internal/tui/nerv_screens.go", "if failed {", "if !failed {", "TestTheNERVTransferScreen"},
 	{"episode-board", "internal/tui/nerv_series.go", "\"%02d\", entry.item.Episode", "\"%02d\", entry.item.Episode+1", "TestSortieSelectionTracksOriginalEpisode"},
-	{"archive-missing", "internal/tui/nerv_screens.go", "\"MEDIA ARCHIVE\"", "\"DOWNLOADS\"", "TestNERVLibraryIdentity"},
+	{"archive-missing", "internal/tui/nerv_screens.go", "{\"DOWNLOADS\", \"DOWNLOADS\"}", "{\"ARCHIVE\", \"DOWNLOADS\"}", "TestNERVLibraryIdentity"},
 }
 
 func TestDownloadGuardKillsMutants(t *testing.T) {
@@ -92,6 +93,6 @@ func TestDownloadMutationCatalog(t *testing.T) {
 			files[m.file] = true
 		})
 	}
-	assert.GreaterOrEqual(t, len(files), 29)
+	assert.GreaterOrEqual(t, len(files), 28)
 	assert.GreaterOrEqual(t, len(downloadMutations), 45)
 }

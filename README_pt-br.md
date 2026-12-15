@@ -438,38 +438,40 @@ claro. Outros onze acompanham o programa: `high-contrast`, `dracula`, `nord`,
 `gruvbox`, `catppuccin`, `tokyo-night`, `solarized-dark`, `solarized-light`,
 `evangelion`, `evangelion-unit01` e `evangelion-unit02`. Os três temas
 Evangelion (laranja sobre preto, violeta e verde, vermelho e amarelo) também
-mudam o layout para a sala de controle da NERV: faixas de alerta sob o
-cabeçalho, painéis com moldura, o tempo que falta do episódio como contagem
-regressiva da bateria com a taxa de sincronia, e os três MAGI votando enquanto
-as fontes respondem. Um tema seu com um deles como `base` mantém o layout.
+mudam o layout para uma sala de controle
+silenciosa: linhas finas, a busca com moldura, o tempo que falta do episódio
+como contagem regressiva da bateria com a taxa de sincronia, e os três MAGI
+votando enquanto as fontes respondem. Nada na tela existe só para enfeitar.
+Vermelho e faixas de alerta aparecem apenas quando algo falhou, e a contagem
+fica vermelha no último décimo do episódio. Um tema seu com um deles como `base`
+mantém o layout.
 
-Esses três temas também se movem: as faixas de alerta correm, a contagem
-regressiva pisca e vira emergência no último décimo do episódio, um brilho
-percorre a barra de sincronia e uma sequência curta de inicialização toca quando
-o GoAnime abre (digitar ou apertar qualquer tecla pula). O movimento usa só
-cores e texto, então funciona em qualquer terminal e por SSH. Use
-`GOANIME_NO_ANIMATION=1` para deixar tudo parado; o modo simples nunca se move.
+Esses três temas também se movem, pouco: os dois pontos da contagem piscam, um
+brilho percorre a barra de sincronia e uma sequência curta de inicialização toca
+quando o GoAnime abre (digitar ou apertar qualquer tecla pula). Telas novas
+abrem a partir do meio e o carregamento ocupa o terminal inteiro com o nome do
+que carrega e uma linha fina que um trecho brilhante percorre; ele não afirma
+um progresso que não conhece. O movimento usa só cores e texto, então
+funciona em qualquer terminal e por SSH. Use `GOANIME_NO_ANIMATION=1` para
+deixar tudo parado; o modo simples nunca se move.
 
-Todas as telas mudam com eles: cada uma fica dentro de uma moldura de monitor
-sob seu próprio título de console, telas novas abrem a partir do meio, o
-carregamento ocupa o terminal inteiro com a sequência de lançamento do plugue de
-entrada, os downloads aparecem em uma tela de transferência de dados e as
-confirmações são janelas do console.
+Uma só cor de destaque carrega a identidade; a estrutura é cinza e o vermelho é
+só para falha. O japonês aparece apenas onde significa algo: a abertura, um
+download concluído ou com falha e o cartão de título de um episódio
+(`第十九話`). Cada tela tem seu título simples na linha do cabeçalho, os downloads mostram a
+porcentagem nos números da contagem com a velocidade e o tempo restante reais, e
+as confirmações são janelas do console.
 
-Entre as telas, o arquivo da missão da NERV fica visível no terminal com
-o título, o total de episódios e, quando disponíveis, a fonte e o áudio.
-Em janelas largas, o painel acompanha o episódio destacado. Mesmo ao filtrar
-a lista, a contagem de episódios vistos considera a série inteira e usa o
-histórico local. As duas ondas do gráfico de sincronia são decorativas.
+O resumo da série fica visível no terminal entre as telas com o título, o total
+de episódios e, quando disponíveis, a fonte e o áudio. Em janelas largas, o
+painel acompanha o episódio destacado, numerado como a série escreve os
+episódios. Mesmo ao filtrar a lista, a contagem de episódios vistos considera a
+série inteira e usa o histórico local.
 
-A tela inicial é um centro de comando próprio. Em um terminal largo ela tem um
-cartão de título, o console à esquerda (busca, continuar assistindo, favoritos,
-histórico, os monólitos da SEELE e um gráfico de sincronia) e um painel de
-status à direita: a contagem regressiva da bateria do episódio destacado,
-numerado como a série escreve os episódios, ou a hora local em espera, e os
-três MAGI contando seu histórico, favoritos e episódios em andamento. Terminais
-menores mostram só o console com molduras, e os muito pequenos a tela inicial
-comum.
+A tela inicial é silenciosa: um cartão de título, o console à esquerda (busca,
+continuar assistindo, favoritos e buscas recentes) e, em um terminal largo, um
+instrumento à direita: a contagem regressiva da bateria do episódio destacado,
+ou a hora local quando não há nenhum. Terminais menores mostram só o console, e os muito pequenos a tela inicial comum.
 
 Um tema com uma só paleta a mantém em terminal escuro ou claro; `goanime` e
 `high-contrast` têm as duas e acompanham o terminal.

@@ -44,7 +44,7 @@ func TestAThemeBasedOnEvangelionKeepsTheStripes(t *testing.T) {
 	assert.True(t, CurrentTheme().NERV)
 }
 
-func TestEvangelionHomeFitsEverySizeAndShowsStripes(t *testing.T) {
+func TestEvangelionHomeFitsEverySizeAndStaysQuiet(t *testing.T) {
 	useThemeFS(t, themes.NewMemFS())
 	SetThemeIsDark(true)
 	for _, name := range evangelionThemes {
@@ -57,18 +57,19 @@ func TestEvangelionHomeFitsEverySizeAndShowsStripes(t *testing.T) {
 			for _, l := range lines {
 				assert.LessOrEqual(t, ansi.StringWidth(l), size[0], "%s %v", name, size)
 			}
-			assert.Equal(t, size[0] >= nervRuleMinWidth, strings.Contains(screen(m), "╱"), "%s %v", name, size)
+			assert.NotContains(t, screen(m), "╱", "%s %v: stripes are for failures", name, size)
 		}
 	}
 }
 
-func TestPickingEvangelionInTheTUIAddsTheStripesAtOnce(t *testing.T) {
+func TestPickingEvangelionInTheTUIAddsTheControlRoomAtOnce(t *testing.T) {
 	m, _ := homeWithThemes(t, 100, 30)
-	assert.NotContains(t, screen(m), "╱")
+	assert.False(t, m.theme.NERV)
 	send(m, "f3", "end") // "mine" is last; step back to the Evangelion units
 	send(m, "up")
 	require.Contains(t, ActiveThemeName(), "evangelion")
-	assert.Contains(t, screen(m), "╱", "shown while the themes screen is still open")
+	assert.True(t, m.theme.NERV, "the layout follows the highlight while the themes screen is open")
 	send(m, "esc")
-	assert.NotContains(t, screen(m), "╱")
+	assert.False(t, m.theme.NERV)
+	assert.NotContains(t, screen(m), "G O A N I M E")
 }

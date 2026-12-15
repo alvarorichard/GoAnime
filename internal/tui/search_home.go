@@ -1548,7 +1548,7 @@ func (m *searchHomeModel) scopeTabs() string {
 // sectionHeader draws a CONTINUE/RECENT heading with its Japanese gloss.
 func (m *searchHomeModel) sectionHeader(label, gloss string) string {
 	if m.theme.NERV {
-		return nervSection(&m.theme, label, gloss)
+		return nervSection(&m.theme, label)
 	}
 	head := m.theme.Primary.Render(label)
 	if gloss != "" && ShowJapanese() {

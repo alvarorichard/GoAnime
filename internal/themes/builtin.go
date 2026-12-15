@@ -151,12 +151,12 @@ func Builtin() []Def {
 		},
 		{
 			Name:        "evangelion",
-			Description: "NERV control room: orange on black, mint telemetry, NERV layout",
+			Description: "NERV control room: orange on black, NERV layout",
 			Decor:       DecorNERV,
 			Dark: &Palette{
 				Background: "#060405", Text: "#F4E8DC", Soft: "#D9CCC0", Muted: "#A39389", Faint: "#5F4A3A",
 				Border: "#8A4A14", Raised: "#2A1606", Primary: "#F08724", Accent: "#F08724", OnAccent: "#0A0503",
-				Panel: "#140A05", PanelText: "#F4E8DC", PanelMuted: "#B89B82", PanelLabel: "#5EE39B",
+				Panel: "#140A05", PanelText: "#F4E8DC", PanelMuted: "#B89B82", PanelLabel: "#D9CCC0",
 				SelectedMuted: "#3A1C02", SelectedFaint: "#8A4A10", PanelTone: "#7A4312", PanelTrack: "#3D2208",
 				PanelCode: "#F08724", PanelCodeText: "#0A0503", Alert: "#FF2A1F",
 			},
@@ -168,19 +168,19 @@ func Builtin() []Def {
 			Dark: &Palette{
 				Background: "#0D0815", Text: "#EDE8F7", Soft: "#CFC5E3", Muted: "#9C8FBD", Faint: "#4A3D6B",
 				Border: "#5B3A9B", Raised: "#22153C", Primary: "#9BE564", Accent: "#9BE564", OnAccent: "#160A2B",
-				Panel: "#1A1030", PanelText: "#EDE8F7", PanelMuted: "#A99BCB", PanelLabel: "#FF9A3C",
+				Panel: "#1A1030", PanelText: "#EDE8F7", PanelMuted: "#A99BCB", PanelLabel: "#CFC5E3",
 				SelectedMuted: "#2E1757", SelectedFaint: "#4F7D2A", PanelTone: "#5B3A9B", PanelTrack: "#34215C",
 				PanelCode: "#9BE564", PanelCodeText: "#160A2B", Alert: "#FF5A3C",
 			},
 		},
 		{
 			Name:        "evangelion-unit02",
-			Description: "Unit-02: signal red with warning yellow, NERV layout",
+			Description: "Unit-02: signal red on black, NERV layout",
 			Decor:       DecorNERV,
 			Dark: &Palette{
 				Background: "#0F0405", Text: "#F7EAE4", Soft: "#E0CBC3", Muted: "#AD918A", Faint: "#64403B",
 				Border: "#8C1D18", Raised: "#2E0B0A", Primary: "#FF6A45", Accent: "#D31914", OnAccent: "#FFFFFF",
-				Panel: "#1C0807", PanelText: "#F7EAE4", PanelMuted: "#C0A099", PanelLabel: "#F3D76A",
+				Panel: "#1C0807", PanelText: "#F7EAE4", PanelMuted: "#C0A099", PanelLabel: "#E0CBC3",
 				SelectedMuted: "#FFD9D2", SelectedFaint: "#F08A80", PanelTone: "#8C1D18", PanelTrack: "#47100D",
 				PanelCode: "#F3D76A", PanelCodeText: "#1C0807", Alert: "#FF4A35",
 			},

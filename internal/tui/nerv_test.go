@@ -31,43 +31,55 @@ func widest(block string) int {
 	return n
 }
 
-// ruleViolations is the contract of the two rules around the body.
-func ruleViolations(header, footer func(*Theme, int) string, theme *Theme) []string {
+// ruleViolations is the contract of the rules around the body: one line of the
+// width asked, drawn with thin lines only, and the title, when there is one,
+// at the left.
+func ruleViolations(rule func(*Theme, int, string) string, theme *Theme) []string {
 	var out []string
 	for _, w := range []int{1, 10, nervRuleMinWidth - 1, nervRuleMinWidth, 30, 40, 80, 200} {
-		top, bottom := ansi.Strip(header(theme, w)), ansi.Strip(footer(theme, w))
-		if ansi.StringWidth(top) != w || ansi.StringWidth(bottom) != w {
+		line := ansi.Strip(rule(theme, w, "Episodes"))
+		if ansi.StringWidth(line) != w || strings.Contains(line, "\n") {
 			out = append(out, "wrong width")
 		}
-		if strings.Contains(top, "╱") != (w >= nervRuleMinWidth) {
-			out = append(out, "stripes at the wrong widths")
+		if strings.ContainsAny(line, "╱╲▌█") {
+			out = append(out, "stripes on a plain rule")
+		}
+		if titled := strings.Contains(line, "Episodes"); titled != (w >= nervRuleMinWidth) {
+			out = append(out, "title at the wrong widths")
 		}
 	}
-	top := ansi.Strip(header(theme, 80))
-	if !strings.HasPrefix(top, "╱") || !strings.HasSuffix(top, "╱") || !strings.Contains(top, magiLabel) {
-		out = append(out, "stripes must frame the MAGI title")
+	if line := ansi.Strip(rule(theme, 80, "Episodes")); !strings.HasPrefix(line, "── Episodes ") {
+		out = append(out, "title not at the left")
 	}
-	if strings.Count(top, "╱") > 28 {
-		out = append(out, "stripes crowd out the rule")
-	}
-	if !strings.Contains(ansi.Strip(footer(theme, 80)), dogmaLabel) {
-		out = append(out, "footer is not signed")
+	if line := ansi.Strip(rule(theme, 80, "")); strings.Trim(line, "─") != "" {
+		out = append(out, "an untitled rule has text")
 	}
 	return out
 }
 
+func labelRule(th *Theme, w int, title string) string { return nervLabelRule(th, w, title, 0) }
+
 func TestNERVRules(t *testing.T) {
 	theme := nervTheme(t)
-	assert.Empty(t, ruleViolations(nervHeaderRule, nervFooterRule, &theme))
+	assert.Empty(t, ruleViolations(labelRule, &theme))
+	footer := ansi.Strip(nervFooterRule(&theme, 80))
+	assert.Equal(t, strings.Repeat("─", 80), footer, "the footer is not signed")
 }
 
 func TestNERVRulesMeta(t *testing.T) {
 	theme := nervTheme(t)
-	line := func(_ *Theme, w int) string { return strings.Repeat("─", w) }
-	assert.NotEmpty(t, ruleViolations(line, nervFooterRule, &theme), "header without stripes")
-	assert.NotEmpty(t, ruleViolations(nervHeaderRule, line, &theme), "unsigned footer")
-	short := func(th *Theme, w int) string { return ansi.Truncate(nervHeaderRule(th, w), w-1, "") }
-	assert.NotEmpty(t, ruleViolations(short, nervFooterRule, &theme), "one column short")
+	striped := func(th *Theme, w int, title string) string {
+		return hazardRun(&th.Primary, &th.Border, 4, 0, 1) + labelRule(th, w-4, title)
+	}
+	assert.NotEmpty(t, ruleViolations(striped, &theme), "stripes")
+	centered := func(th *Theme, w int, title string) string {
+		return th.Border.Render(strings.Repeat("─", 10)) + labelRule(th, w-10, title)
+	}
+	assert.NotEmpty(t, ruleViolations(centered, &theme), "title not at the left")
+	short := func(th *Theme, w int, title string) string { return ansi.Truncate(labelRule(th, w, title), w-1, "") }
+	assert.NotEmpty(t, ruleViolations(short, &theme), "one column short")
+	untitled := func(th *Theme, w int, _ string) string { return labelRule(th, w, "Episodes") }
+	assert.NotEmpty(t, ruleViolations(untitled, &theme), "an untitled rule with text")
 }
 
 // clockViolations is the contract of the big figures.
@@ -156,7 +168,7 @@ func frameViolations(draw func(*Theme, *panelContent, int, int) string, theme *T
 					out = append(out, "wrong width")
 				}
 			}
-			if !strings.HasPrefix(lines[len(lines)-1], "┗") {
+			if !strings.HasPrefix(lines[len(lines)-1], "└") {
 				out = append(out, "cut frame")
 			}
 		}
@@ -165,10 +177,13 @@ func frameViolations(draw func(*Theme, *panelContent, int, int) string, theme *T
 		return []string{"never drawn"}
 	}
 	full := ansi.Strip(draw(theme, &nervContent, 50, 60))
-	for _, want := range []string{"CONTINUE", "TIME REMAINING", "SYNCHRO RATIO", "50.3%", "Neon Genesis Evangelion", "resume", "a tip"} {
+	for _, want := range []string{"CONTINUE", "TIME REMAINING", "50.3%", "Neon Genesis Evangelion", "resume", "a tip"} {
 		if !strings.Contains(full, want) {
 			out = append(out, "missing "+want)
 		}
+	}
+	if strings.Contains(full, "SYNCHRO") {
+		out = append(out, "a second title inside the panel")
 	}
 	if strings.Count(full, "CONTINUE") != 1 {
 		out = append(out, "heading drawn twice")
@@ -309,7 +324,7 @@ func boxViolations(draw func(*Theme, string, int, bool) string, theme *Theme) []
 		}
 	}
 	text := ansi.Strip(draw(theme, "bocchi", 60, true))
-	if !strings.Contains(text, "MAGI SEARCH") || !strings.Contains(text, "bocchi") {
+	if !strings.Contains(text, "SEARCH") || !strings.Contains(text, "bocchi") {
 		out = append(out, "missing title or text")
 	}
 	return out
@@ -334,20 +349,19 @@ func TestNERVQueryBoxMeta(t *testing.T) {
 
 func TestNERVSectionAndBrand(t *testing.T) {
 	theme := nervTheme(t)
-	assert.Contains(t, ansi.Strip(nervSection(&theme, "CONTINUE", "再開")), "CONTINUE")
-	assert.True(t, strings.HasPrefix(ansi.Strip(nervSection(&theme, "CONTINUE", "")), "▌"))
-	assert.NotContains(t, ansi.Strip(nervSection(&theme, "CONTINUE", "")), "//")
-	assert.Equal(t, "特務機關 NERV", nervBrand(true))
-	assert.Equal(t, "NERV", nervBrand(false))
+	assert.Contains(t, ansi.Strip(nervSection(&theme, "CONTINUE")), "CONTINUE")
+	assert.True(t, strings.HasPrefix(ansi.Strip(nervSection(&theme, "CONTINUE")), "▌"))
+	assert.NotContains(t, ansi.Strip(nervSection(&theme, "CONTINUE")), "//")
 }
 
-func TestNERVHeaderShowsThePlateOnWideTerminalsOnly(t *testing.T) {
+func TestNERVHeaderCarriesNoPlateAndNoAgencyName(t *testing.T) {
 	theme := nervTheme(t)
 	shell := Shell{Theme: theme, Breadcrumb: "Search", Context: "6 sources on"}
-	wide := ansi.Strip(shell.header(nervPlateMinCol))
-	assert.Contains(t, wide, patternPlate)
-	assert.Contains(t, wide, "NERV")
-	assert.NotContains(t, ansi.Strip(shell.header(nervPlateMinCol-1)), patternPlate)
+	for _, w := range []int{100, 160} {
+		header := ansi.Strip(shell.header(w))
+		assert.NotContains(t, header, "PATTERN")
+		assert.NotContains(t, header, "NERV")
+	}
 	for _, w := range []int{20, 40, 60, 99, 100, 160} {
 		assert.LessOrEqual(t, ansi.StringWidth(shell.header(w)), w)
 	}
@@ -372,4 +386,98 @@ func TestEveryScreenUnderTheNERVLayout(t *testing.T) {
 			assert.False(t, seen, "%s at %v left %q to draw as a box:\n%s", name, size, string(r), without)
 		}
 	}
+}
+
+// alertInk is the escape sequence that starts the alert color.
+func alertInk(theme *Theme) string {
+	s := theme.Alert.Render("x")
+	ink, _, _ := strings.Cut(s, "x")
+	return ink
+}
+
+// countdownViolations is the contract of the countdown's color: calm until the
+// last tenth of the episode, red from there, and told in words as well.
+func countdownViolations(draw func(position float64) string, theme *Theme) []string {
+	var out []string
+	ink := alertInk(theme)
+	for _, calm := range []float64{0, .5, .89} {
+		got := draw(calm)
+		if strings.Contains(got, ink) {
+			out = append(out, "red before the last tenth")
+		}
+		if !strings.Contains(ansi.Strip(got), "TIME REMAINING") {
+			out = append(out, "no label while calm")
+		}
+	}
+	for _, late := range []float64{.9, .95, 1} {
+		got := draw(late)
+		if !strings.Contains(got, ink) {
+			out = append(out, "not red in the last tenth")
+		}
+		if !strings.Contains(ansi.Strip(got), "EMERGENCY") || strings.Contains(ansi.Strip(got), "TIME REMAINING") {
+			out = append(out, "the label does not turn to the emergency")
+		}
+	}
+	return out
+}
+
+func countdownAt(theme *Theme) func(float64) string {
+	return func(position float64) string {
+		id := func(s string) string { return s }
+		rows := nervCountdown(theme, &panelProgress{position: position * 1440, duration: 1440}, 40, nervLayout{big: true}, id, id)
+		return strings.Join(rows, "\n")
+	}
+}
+
+func TestNERVCountdownIsRedOnlyInTheLastTenth(t *testing.T) {
+	theme := nervTheme(t)
+	assert.Empty(t, countdownViolations(countdownAt(&theme), &theme))
+}
+
+func TestNERVCountdownMeta(t *testing.T) {
+	theme := nervTheme(t)
+	draw := countdownAt(&theme)
+	assert.NotEmpty(t, countdownViolations(func(p float64) string { return draw(min(p, .5)) }, &theme), "never an emergency")
+	assert.NotEmpty(t, countdownViolations(func(p float64) string { return draw(max(p, .95)) }, &theme), "always an emergency")
+	assert.NotEmpty(t, countdownViolations(func(p float64) string { return draw(p + .1) }, &theme), "the line drawn too early")
+	assert.NotEmpty(t, countdownViolations(func(p float64) string { return draw(p - .1) }, &theme), "the line drawn too late")
+}
+
+// captionViolations is the contract of Japanese in the layout: below the
+// header, only an episode's title card is written in it. Everything else is a
+// caption nobody needed.
+func captionViolations(screen string) []string {
+	body := strings.SplitN(ansi.Strip(screen), "\n", 2)
+	if len(body) < 2 {
+		return []string{"no body"}
+	}
+	text := strings.ReplaceAll(body[1], episodeCard(19), "")
+	var out []string
+	for _, r := range text {
+		if r >= 0x3000 {
+			out = append(out, "Japanese caption "+string(r))
+			break
+		}
+	}
+	return out
+}
+
+func TestJapaneseIsNotACaption(t *testing.T) {
+	theme := nervTheme(t)
+	for _, size := range [][2]int{{120, 36}, {80, 24}} {
+		assert.Empty(t, captionViolations(commandModel(t, size[0], size[1], 2).View().Content), "%v", size)
+	}
+	assert.Empty(t, captionViolations("header\n"+strings.Join(loadingScreen(&theme, "Show", 3, 100, 26), "\n")))
+	assert.Empty(t, captionViolations("header\n"+nervSources(&theme)), "the sources panel")
+}
+
+func nervSources(theme *Theme) string {
+	return nervSourcesPanel(theme, []string{"one", "two"}, 1, 3, true, 40, 20)
+}
+
+func TestJapaneseCaptionMeta(t *testing.T) {
+	assert.NotEmpty(t, captionViolations("header\nCONTINUE // 再開"), "a caption")
+	assert.NotEmpty(t, captionViolations("header\nSEARCH // 探索"), "another caption")
+	assert.NotEmpty(t, captionViolations(""), "nothing")
+	assert.Empty(t, captionViolations("header\nCONTINUE // "+episodeCard(19)), "the title card")
 }

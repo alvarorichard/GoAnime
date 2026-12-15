@@ -17,79 +17,43 @@ import (
 
 // Japanese of the layout. Each character must be in fonts/glyphs.txt.
 const (
-	nervGloss       = "特務機關"
-	countdownGloss  = "活動限界まで"
-	emergencyGloss  = "緊急事態"
-	syncRatioGloss  = "同調率"
-	nervName        = "NERV"
-	magiLabel       = "MAGI SYSTEM"
-	dogmaLabel      = "NERV // CENTRAL DOGMA"
-	patternPlate    = "PATTERN BLUE"
-	nervPlateMinCol = 100
+	nervGloss      = "特務機關"
+	emergencyGloss = "緊急事態"
+	nervName       = "NERV"
+	magiLabel      = "MAGI SYSTEM"
 )
 
-// nervRuleMinWidth is the narrowest terminal that gets stripes and a label on
-// a rule; below it the rule is plain.
+// nervRuleMinWidth is the narrowest terminal that gets a label on a rule;
+// below it the rule is plain.
 const nervRuleMinWidth = 24
 
 // boxSet is the line drawing of a frame.
 type boxSet struct{ tl, tr, bl, br, h, v, ml, mr string }
 
-// frame returns the heavy box lines, or ASCII where the console cannot draw
+// frame returns the light box lines, or ASCII where the console cannot draw
 // them.
 func frame() boxSet {
-	if !GlyphCovered('━') {
-		return boxSet{"+", "+", "+", "+", "=", "|", "+", "+"}
+	if !GlyphCovered('─') {
+		return boxSet{"+", "+", "+", "+", "-", "|", "+", "+"}
 	}
-	return boxSet{"┏", "┓", "┗", "┛", "━", "┃", "┣", "┫"}
+	return boxSet{"┌", "┐", "└", "┘", "─", "│", "├", "┤"}
 }
 
-// nervHeaderRule is the line under the header: warning stripes at both ends
-// and the MAGI title between them.
-func nervHeaderRule(theme *Theme, width int) string {
-	return nervLabelRule(theme, width, magiLabel, frameNo())
+// nervLabelRule is a thin rule with a title at its left. The warning stripes
+// are kept for what is wrong; a rule is only a rule.
+func nervLabelRule(theme *Theme, width int, title string, _ int) string {
+	title = singleLine(title)
+	if width < nervRuleMinWidth || title == "" {
+		return theme.Border.Render(strings.Repeat("─", max(width, 0)))
+	}
+	label := " " + ansi.Truncate(title, max(width-6, 1), "…") + " "
+	return theme.Border.Render("──") + theme.Selected.Render(label) +
+		theme.Border.Render(strings.Repeat("─", max(width-2-lipgloss.Width(label), 0)))
 }
 
-// nervLabelRule is warning stripes at both ends and title between them.
-func nervLabelRule(theme *Theme, width int, title string, frame int) string {
-	if width < nervRuleMinWidth {
-		return theme.Border.Render(strings.Repeat("─", width))
-	}
-	n := min(width/6, 14)
-	in := hazardRun(&theme.Primary, &theme.Border, n, frame, 1)
-	out := hazardRun(&theme.Primary, &theme.Border, n, frame, -1)
-	middle := width - 2*n
-	label := " " + title + " "
-	rest := middle - lipgloss.Width(label)
-	if rest < 2 {
-		return in + theme.Border.Render(strings.Repeat("─", middle)) + out
-	}
-	left := rest / 2
-	return in + theme.Border.Render(strings.Repeat("─", left)) + theme.Selected.Render(label) +
-		theme.Border.Render(strings.Repeat("─", rest-left)) + out
-}
-
-// nervFooterRule is the line above the keys, signed at the right.
+// nervFooterRule is the line above the keys.
 func nervFooterRule(theme *Theme, width int) string {
-	label := " " + dogmaLabel + " "
-	if width < len(label)+8 {
-		return theme.Border.Render(strings.Repeat("─", width))
-	}
-	station := " " + nervStation() + " "
-	if width < len(label)+len(station)+12 {
-		station = ""
-	}
-	return theme.PanelLabel.Render(station) + theme.Border.Render(strings.Repeat("─", width-len(label)-len(station)-2)) + theme.Primary.Render(label) +
-		theme.Border.Render("──")
-}
-
-// nervBrand is what stands beside the GOANIME block: the agency in Japanese
-// where the font draws it, in Latin letters otherwise.
-func nervBrand(japanese bool) string {
-	if japanese {
-		return nervGloss + " " + nervName
-	}
-	return nervName
+	return theme.Border.Render(strings.Repeat("─", max(width, 0)))
 }
 
 // nervTitleRule is a frame's top or divider line with a title in it:
@@ -193,14 +157,13 @@ func nervRows(theme *Theme, c *panelContent, width, inner int, l nervLayout) []s
 		out = append(out, nervCountdown(theme, p, inner, l, row, center)...)
 		if p.duration > 0 {
 			ratio := min(max(p.position/p.duration, 0), 1)
-			out = append(out, nervTitleRule(theme, &theme.NERVBorder, b.ml, b.mr, uiText("SYNCHRO RATIO", "TAXA DE SINCRONIA"), syncRatioGloss, width))
 			value := fmt.Sprintf("%5.1f%%", ratio*100)
 			barWidth := inner - lipgloss.Width(value) - 2
-			line := theme.PanelLabel.Render(value)
+			line := theme.PanelMuted.Render(value)
 			if barWidth >= 6 {
 				line += fill.Render("  ") + nervBar(theme, barWidth, ratio, frameNo())
 			}
-			out = append(out, row(line), nervTitleRule(theme, &theme.NERVBorder, b.ml, b.mr, "", "", width))
+			out = append(out, row(""), row(line), row(""))
 		}
 	}
 
@@ -231,34 +194,25 @@ func nervCountdown(theme *Theme, p *panelProgress, inner int, l nervLayout, row,
 	}
 	digits := bigClock(left)
 	if !l.big || lipgloss.Width(digits[0]) > inner {
-		return []string{row(theme.Alert.Render(FormatClock(max(p.duration-p.position, 0))) + theme.PanelMuted.Render("  "+title))}
+		return []string{row(theme.Primary.Render(FormatClock(max(p.duration-p.position, 0))) + theme.PanelMuted.Render("  "+title))}
 	}
 
-	// The last tenth of the episode is the series' emergency.
+	// Red is for the last tenth of the episode, the series' emergency; until
+	// then the figures are calm.
 	emergency := p.position >= p.duration*0.9
-	word, gloss := title, countdownGloss
+	figures, word := theme.Primary, title
 	if emergency {
-		word, gloss = uiText("EMERGENCY", "EMERGÊNCIA"), emergencyGloss
+		figures, word = theme.Alert, uiText("EMERGENCY", "EMERGÊNCIA")
 	}
-	banner := word
-	if ShowJapanese() && lipgloss.Width(gloss)+4 <= inner {
-		banner = gloss
-	}
-	banner = ansi.Truncate(" "+banner+" ", inner, "")
-	bannerStyle := theme.Alert
-	if emergency && f%8 >= 4 {
-		bannerStyle = bannerStyle.Reverse(true)
-	}
-	side := (inner - lipgloss.Width(banner)) / 2
-	out := []string{row(hazardRun(&theme.Alert, &theme.PanelTrack, side, f, 1) + bannerStyle.Render(banner) +
-		hazardRun(&theme.Alert, &theme.PanelTrack, inner-side-lipgloss.Width(banner), f, -1))}
+	out := make([]string, 0, len(digits)+1)
 	for _, d := range digits {
-		out = append(out, center(theme.Alert.Render(d)))
+		out = append(out, center(figures.Render(d)))
 	}
-	if banner != " "+title+" " {
-		out = append(out, center(theme.PanelMuted.Render(ansi.Truncate(title, inner, "…"))))
+	label := theme.PanelMuted
+	if emergency {
+		label = theme.Alert
 	}
-	return out
+	return append(out, center(label.Render(ansi.Truncate(word, inner, "…"))))
 }
 
 // nervQueryBox is the search box with the console's title in its top rule.
@@ -271,10 +225,7 @@ func nervQueryBox(theme *Theme, content string, width int, focused bool) string 
 	w := max(width, 10)
 	inner := w - 4
 	text := ansi.Truncate(content, inner, "")
-	title := uiText("MAGI SEARCH", "BUSCA MAGI")
-	if gloss := stepGlosses["search"]; ShowJapanese() && lipgloss.Width(title+" // "+gloss) <= w-6 {
-		title += " // " + gloss
-	}
+	title := uiText("SEARCH", "BUSCA")
 	title = " " + ansi.Truncate(title, max(w-6, 0), "") + " "
 	return strings.Join([]string{
 		border.Render(b.tl+b.h) + theme.Primary.Render(title) + border.Render(strings.Repeat(b.h, max(w-3-lipgloss.Width(title), 0))+b.tr),
@@ -283,24 +234,14 @@ func nervQueryBox(theme *Theme, content string, width int, focused bool) string 
 	}, "\n")
 }
 
-// nervSection is a list heading as a console label: a filled tab, the name and
-// its Japanese.
-func nervSection(theme *Theme, label, gloss string) string {
-	head := theme.Primary.Render(drawGlyph("▌", "|") + label)
-	if gloss != "" && ShowJapanese() {
-		head += theme.Faint.Render(" // ") + theme.Gloss.Render(gloss)
-	}
-	return head
+// nervSection is a list heading: a filled tab and the name.
+func nervSection(theme *Theme, label string) string {
+	return theme.Primary.Render(drawGlyph("▌", "|") + label)
 }
 
 // The three computers of the MAGI, which vote on the search as the sources
 // answer.
 var magiNames = [3]string{"MELCHIOR-1", "BALTHASAR-2", "CASPER-3"}
-
-const (
-	magiApprovedGloss = "可決"
-	magiPendingGloss  = "審議中"
-)
 
 // magiApprovals is how many of the three computers have voted: one for each
 // third of the sources that answered, all three only when every one did.
@@ -313,14 +254,11 @@ func magiApprovals(done, total int) int {
 
 // magiVote is one computer's line: its name, and whether it has voted.
 func magiVote(theme *Theme, name string, approved bool, inner int) string {
-	mark, word, gloss, style := drawGlyph("□", "."), uiText("THINKING", "ANALISANDO"), magiPendingGloss, theme.PanelMuted
+	mark, word, style := drawGlyph("□", "."), uiText("THINKING", "ANALISANDO"), theme.PanelMuted
 	if approved {
-		mark, word, gloss, style = drawGlyph("■", "#"), uiText("AGREE", "APROVADO"), magiApprovedGloss, theme.PanelLabel
+		mark, word, style = drawGlyph("■", "#"), uiText("AGREE", "APROVADO"), theme.PanelLabel
 	} else if frameNo()%8 >= 4 {
 		style = theme.PanelText // still deliberating: it pulses
-	}
-	if ShowJapanese() {
-		word = gloss
 	}
 	left := mark + " " + name
 	gap := max(inner-lipgloss.Width(left)-lipgloss.Width(word), 1)
@@ -338,16 +276,12 @@ func nervSourcesPanel(theme *Theme, lines []string, done, total int, vote bool, 
 		return theme.NERVBorder.Render(b.v) + theme.PanelText.Render(" ") + text +
 			theme.PanelText.Render(strings.Repeat(" ", max(inner-lipgloss.Width(text), 0)+1)) + theme.NERVBorder.Render(b.v)
 	}
-	out := []string{nervTitleRule(theme, &theme.NERVBorder, b.tl, b.tr, uiText("SOURCES", "FONTES"), "ソース", width)}
+	out := []string{nervTitleRule(theme, &theme.NERVBorder, b.tl, b.tr, uiText("SOURCES", "FONTES"), "", width)}
 	for _, line := range lines {
 		out = append(out, row(line))
 	}
 	if vote && len(out)+len(magiNames)+2 <= maxHeight {
-		gloss := magiPendingGloss
-		if magiApprovals(done, total) == len(magiNames) {
-			gloss = magiApprovedGloss
-		}
-		out = append(out, nervTitleRule(theme, &theme.NERVBorder, b.ml, b.mr, "MAGI", gloss, width))
+		out = append(out, nervTitleRule(theme, &theme.NERVBorder, b.ml, b.mr, "MAGI", "", width))
 		for i, name := range magiNames {
 			out = append(out, row(magiVote(theme, name, i < magiApprovals(done, total), inner)))
 		}

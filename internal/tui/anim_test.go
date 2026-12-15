@@ -142,10 +142,10 @@ func TestBootSequencePlaysOnceAndAnyKeyEndsIt(t *testing.T) {
 	shown := ansi.Strip(m.View().Content)
 	assert.Contains(t, shown, magiLabel)
 	assert.Contains(t, shown, magiNames[2])
-	assert.NotContains(t, shown, "MAGI SEARCH", "drawn over the screen")
+	assert.NotContains(t, shown, "SEARCH", "drawn over the screen")
 
 	_, _ = m.Update(keyMsg("n"))
-	assert.Contains(t, ansi.Strip(m.View().Content), "MAGI SEARCH", "a key ends it")
+	assert.Contains(t, ansi.Strip(m.View().Content), "SEARCH", "a key ends it")
 	assert.Equal(t, "n", home.input.Value(), "and still types")
 
 	again := newAnimated(newSearchHomeModel(SearchHomeOptions{}), moving)
@@ -232,10 +232,6 @@ func TestNERVEffectsMoveOnlyInColor(t *testing.T) {
 		"stripes left":  func(f int) string { return hazardRun(&theme.Primary, &theme.Border, 12, f, -1) },
 		"bar glint":     func(f int) string { return nervBar(&theme, 20, 0.5, f) },
 		"scan":          func(f int) string { return nervScan(&theme, "░", 20, 1, f) },
-		"header": func(f int) string {
-			atFrame(t, f)
-			return nervHeaderRule(&theme, 80)
-		},
 		"magi pulse": func(f int) string {
 			atFrame(t, f)
 			return magiVote(&theme, magiNames[0], false, 30)
@@ -280,8 +276,8 @@ func TestCountdownBlinksAndRaisesTheEmergency(t *testing.T) {
 	}
 	assert.NotEqual(t, draw(0, 500), draw(4, 500), "the colon blinks")
 	assert.Equal(t, draw(0, 500), draw(8, 500))
-	assert.NotContains(t, draw(0, 899), emergencyGloss)
-	assert.Contains(t, draw(0, 900), emergencyGloss)
+	assert.NotContains(t, draw(0, 899), "EMERGENCY")
+	assert.Contains(t, draw(0, 900), "EMERGENCY")
 }
 
 // bootViolations is the contract of one frame of the boot sequence: it fills

@@ -485,37 +485,40 @@ the palette of goanime.online and follows a dark or light terminal. Eleven more
 ship with it: `high-contrast`, `dracula`, `nord`, `gruvbox`, `catppuccin`,
 `tokyo-night`, `solarized-dark`, `solarized-light`, `evangelion`,
 `evangelion-unit01` and `evangelion-unit02`. The three Evangelion themes (orange
-on black, violet and green, red and yellow) also change the layout into the NERV
-control room: warning stripes under the header, framed panels, the time left of
-an episode as a battery countdown with its synchro ratio, and the three MAGI
-voting while the sources answer. A theme of yours with one of them as `base`
-keeps the layout.
+on black, violet and green, red and yellow) also change the layout into a
+quiet control room: thin rules, a framed search, the time left of an episode as a
+battery countdown with its synchro ratio, and the three MAGI voting while the
+sources answer. Nothing on screen is there only to decorate. Red and warning
+stripes appear only when something failed, and the countdown turns red in the
+last tenth of an episode. A theme of yours with one of them as `base` keeps the
+layout.
 
-These three themes also move: the warning stripes travel, the countdown blinks
-and turns to an emergency in the last tenth of an episode, a glint runs along
-the synchro bar, and a short boot sequence plays when GoAnime opens (typing or
-any other key skips it). The motion uses only colors and text, so it works in
-any terminal and over SSH. Set `GOANIME_NO_ANIMATION=1` to keep everything
-still; plain mode is always still.
+These three themes also move, a little: the countdown colon blinks, a glint runs
+along the synchro bar, and a short boot sequence plays when GoAnime opens
+(typing or any other key skips it). New screens open from the middle and
+loading takes the whole terminal with the name of what loads and a hairline
+that a bright stretch sweeps along; it claims no progress it does not know. The motion
+uses only colors and text, so it works in any terminal and over SSH. Set
+`GOANIME_NO_ANIMATION=1` to keep everything still; plain mode is always still.
 
-Every screen changes with them: each one sits inside a monitor frame under its
-own console title, new screens open from the middle, loading takes the whole
-terminal with the entry plug launch sequence, downloads report on a data
-transfer screen, and confirmations are console windows.
+One accent color carries the identity; structure is grey and red is only for
+failure. Japanese appears only where it means something: the opening, a
+finished or failed download, and an episode's title card (`第十九話`). Every
+screen has its own plain title on the header rule, downloads show the
+percentage in the countdown's figures with the real speed and time left, and
+confirmations are console windows.
 
-The NERV mission file stays in the terminal between screens. It shows the
-series title, episode count, source and audio when available. On a wide screen,
-the episode picker shows the highlighted episode and your watch progress for
-the whole series, even when you filter the list. The two moving traces on the
-sync graph are decorative. The watched count comes from your local history.
+The series briefing stays in the terminal between screens. It shows the series
+title, episode count, source and audio when available. On a wide screen, the
+episode picker shows the highlighted episode, numbered as the series writes its
+episodes, and your watch progress for the whole series, even when you filter the
+list. The watched count comes from your local history.
 
-The home screen is a command center of its own. On a wide terminal it has a
-title card, the console on the left (search, continue watching, favorites,
-history, SEELE's monoliths and a synchro graph) and a status board on the right:
-the battery countdown of the highlighted episode, numbered as the series writes
-its episodes, or the local time on standby, and the three MAGI counting your
-history, favorites and episodes in progress. Smaller terminals get the framed
-console alone, and very small ones the usual home screen.
+The home screen is quiet: a title card, the console on the left (search,
+continue watching, favorites and recent searches) and, on a wide terminal, one
+instrument on the right: the battery countdown of the highlighted episode, or
+the local time when there is none. Smaller terminals get the console
+alone, and very small ones the usual home screen.
 
 A theme with one palette
 keeps it on a dark or a light terminal; `goanime` and `high-contrast` have both

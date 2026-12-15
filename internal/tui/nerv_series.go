@@ -63,10 +63,7 @@ func seriesBriefing(t *Theme, title, source, audio string, total int, tv bool, w
 			info += "  /  " + value
 		}
 	}
-	panelWidth := width
-	if width >= 76 {
-		panelWidth -= 32
-	}
+	panelWidth := min(width, 76)
 	digits := bigClock(fmt.Sprint(total))
 	// The text count takes priority over the large figures.
 	if lipgloss.Width(digits[0])+lipgloss.Width(count)+9 > panelWidth {
@@ -76,16 +73,7 @@ func seriesBriefing(t *Theme, title, source, audio string, total int, tv bool, w
 	for i := range details {
 		details[i] = t.Primary.Render(digits[i]) + t.Border.Render("  │  ") + details[i]
 	}
-	label := "NERV // " + uiText("MISSION FILE", "ARQUIVO DA MISSÃO")
-	lines := nervSectionBox(t, label, "出動", strings.Join(details, "\n"), panelWidth)
-	if width >= 76 {
-		scope := syncScope(t, width-panelWidth-1, len(lines), 0)
-		for i := range lines {
-			lines[i] += " " + scope[i]
-		}
-		lines = append(lines, nervLabelRule(t, width, "MAGI SYSTEM  //  "+nervStation(), 0))
-	}
-	return strings.Join(lines, "\n")
+	return strings.Join(nervSectionBox(t, uiText("SERIES", "SÉRIE"), "", strings.Join(details, "\n"), panelWidth), "\n")
 }
 
 // PrintNERVStatus keeps handoffs to the player and filesystem on the same
@@ -125,7 +113,7 @@ func (m *pickerModel) sortieStrip(width, height int) bool {
 
 func (m *pickerModel) sortieSummary(width int) string {
 	t := &m.theme
-	lead := "MAGI"
+	lead := uiText("EPISODES", "EPISÓDIOS")
 	if item, ok := m.entries.SelectedItem().(pickEntry); ok {
 		lead = fmt.Sprintf("EP.%02d", item.item.Episode)
 		if ShowJapanese() {
@@ -165,7 +153,6 @@ func (m *pickerModel) sortieView(height int) string {
 	body = append(body, t.PanelLabel.Render(count)+"  "+bar)
 	out := nervSectionBox(t, title, episodeCard(entry.item.Episode), strings.Join(body, "\n"), nervBoardWidth)
 
-	// Keep the saved playback clock ahead of decorative instrumentation.
 	if m.panel != nil {
 		if panel := fitPanel(t, m.panelContent(), nervBoardWidth, height-len(out)); panel != "" {
 			out = append(out, strings.Split(panel, "\n")...)
@@ -174,9 +161,6 @@ func (m *pickerModel) sortieView(height int) string {
 	actions := m.actionsSection()
 	if actions != "" && len(out)+lipgloss.Height(actions) <= height {
 		out = append(out, strings.Split(fitBlock(actions, nervBoardWidth, height-len(out)), "\n")...)
-	}
-	if room := height - len(out); room >= 5 {
-		out = append(out, syncScope(t, nervBoardWidth, min(room, 9), frame)...)
 	}
 	return strings.Join(out, "\n")
 }

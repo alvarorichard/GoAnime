@@ -20,14 +20,14 @@ func TestSeriesBriefingFitsAndSanitizes(t *testing.T) {
 			assert.Contains(t, ansi.Strip(got), "500 EPISODES")
 		}
 		if w >= 76 {
-			assert.Contains(t, ansi.Strip(got), "SYNC GRAPH")
-			assert.Contains(t, ansi.Strip(got), "MAGI SYSTEM")
-			assert.Len(t, strings.Split(got, "\n"), 6)
+			assert.NotContains(t, ansi.Strip(got), "SYNC GRAPH")
+			assert.NotContains(t, ansi.Strip(got), "MAGI")
+			assert.Len(t, strings.Split(got, "\n"), 5)
 		}
 	}
 	t.Setenv("GOANIME_LANG", "pt-BR")
 	got := ansi.Strip(seriesBriefing(&theme, "Teste", "Fonte", "DUB", 1, true, 99))
-	for _, label := range []string{"ARQUIVO DA MISSÃO", "Teste", "1 EPISÓDIO", "SÉRIE DE TV", "Fonte", "DUB"} {
+	for _, label := range []string{"SÉRIE", "Teste", "1 EPISÓDIO", "SÉRIE DE TV", "Fonte", "DUB"} {
 		assert.Contains(t, got, label)
 	}
 }
@@ -45,7 +45,7 @@ func TestSortieSelectionTracksOriginalEpisode(t *testing.T) {
 	view := ansi.Strip(sized(m, 99, 24))
 	assert.Contains(t, view, "EPISODE 01")
 	assert.Contains(t, view, "23/500 WATCHED")
-	assert.Contains(t, view, "SYNC GRAPH")
+	assert.NotContains(t, view, "SYNC GRAPH")
 	regPress(m, "down")
 	assert.Contains(t, ansi.Strip(m.View().Content), "EPISODE 02")
 	m.entries.SetFilterText("Special")
@@ -71,28 +71,16 @@ func TestNERVWaitAndFirstLoadingFrame(t *testing.T) {
 	nervTheme(t)
 	m := newLoadingModel("test", make(chan struct{}))
 	m.motion = func() bool { return true }
-	assert.NotContains(t, ansi.Strip(m.View().Content), loadingPhases[3].en)
+	moving := m.View().Content
 	m.motion = func() bool { return false }
-	assert.Contains(t, ansi.Strip(m.View().Content), loadingPhases[3].en)
+	still := m.View().Content
+	assert.NotEqual(t, moving, still, "the first moving frame already shows the sweep")
+	assert.Equal(t, ansi.Strip(moving), ansi.Strip(still), "and the layout does not move")
 	work := 0
 	waitWithDisplay(func() { work++ }, time.Hour, func(<-chan struct{}) { t.Fatal("fast work opened a screen") })
 	release := make(chan struct{})
 	waitWithDisplay(func() { <-release; work++ }, 0, func(<-chan struct{}) { close(release) })
 	assert.Equal(t, 2, work)
-}
-
-func TestScopeFramesKeepTheirGeometry(t *testing.T) {
-	theme := nervTheme(t)
-	for _, h := range []int{1, 2, 3, 7} {
-		for frame := range 32 {
-			lines := nervScope(&theme, 37, h, frame)
-			require.Len(t, lines, h)
-			for _, line := range lines {
-				assert.Equal(t, 37, ansi.StringWidth(line))
-			}
-		}
-	}
-	assert.NotEqual(t, nervScope(&theme, 37, 6, 1), nervScope(&theme, 37, 6, 5))
 }
 
 func TestSortieBoardPreservesResumeAndThemeOptions(t *testing.T) {
@@ -127,7 +115,6 @@ func TestNERVAnimationMilestones(t *testing.T) {
 	assert.Equal(t, 125*time.Millisecond, animInterval)
 	assert.NotContains(t, strings.Join(bootText(&theme, 10), ""), "TOKYO-3")
 	assert.Contains(t, ansi.Strip(strings.Join(bootScreen(&theme, 11, 110, 24), "\n")), "GOANIME  // TOKYO-3")
-	assert.Contains(t, ansi.Strip(nervFooterRule(&theme, 90)), "TOKYO-3")
 	_, left := commandColumns(91)
 	_, right := commandColumns(92)
 	assert.Zero(t, left)
@@ -139,15 +126,8 @@ func TestNERVAnimationMilestones(t *testing.T) {
 	}
 	transfer := &Transfer{Label: "Download", Percent: .5, State: TransferRunning}
 	progress := ansi.Strip(renderNERVTransfer(&theme, transfer, 80, 3))
-	assert.Contains(t, progress, "│  ")
-	transfer.State = TransferDone
-	assert.NotContains(t, ansi.Strip(renderNERVTransfer(&theme, transfer, 80, 3)), "│  ")
-	assert.Contains(t, ansi.Strip(strings.Join(loadingScreen(&theme, "Opening", 1, 90, 24), "\n")), "NERV  /  TOKYO-3")
-	// A wide waveform must move with the frame and retain a silent grid.
-	still := ansi.Strip(strings.Join(nervScope(&theme, 65, 7, 0), "\n"))
-	live := ansi.Strip(strings.Join(nervScope(&theme, 65, 7, 1), "\n"))
-	assert.NotContains(t, still, "│")
-	assert.Contains(t, live, "│")
+	assert.NotContains(t, progress, "│", "no decorative trace beside the figures")
+	assert.NotContains(t, ansi.Strip(strings.Join(loadingScreen(&theme, "Opening", 1, 90, 24), "\n")), "NERV")
 }
 
 func TestNERVLibraryIdentity(t *testing.T) {
@@ -155,7 +135,7 @@ func TestNERVLibraryIdentity(t *testing.T) {
 	m.shell.Theme = nervTheme(t)
 	m.shell.Resize(110, 24)
 	view := ansi.Strip(m.View().Content)
-	assert.Contains(t, view, "MEDIA ARCHIVE")
+	assert.Contains(t, view, "── DOWNLOADS ", "the screen's name on the header rule")
 	assert.Contains(t, view, "ダウンロード")
 	assert.Contains(t, view, "DETAILS")
 }

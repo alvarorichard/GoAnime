@@ -133,9 +133,6 @@ func bootText(theme *Theme, frame int) []string {
 			continue
 		}
 		mark, word := drawGlyph("■", "#"), uiText("AGREE", "APROVADO")
-		if ShowJapanese() {
-			word = magiApprovedGloss
-		}
 		// Padded to one width, so the three line up.
 		pad := strings.Repeat(" ", len(magiNames[1])-len(name))
 		lines[2+i] = theme.Primary.Render(mark+" "+name+pad) + theme.PanelLabel.Render("  "+word+" ")
@@ -164,8 +161,7 @@ func bootScreen(theme *Theme, frame, width, height int) []string {
 		}
 	}
 
-	stripes := nervLabelRule(theme, width, "NERV  //  A.T. FIELD", frame)
-	out := []string{stripes, ""}
+	out := []string{nervLabelRule(theme, width, "A.T. FIELD", frame), ""}
 	text := bootText(theme, frame)
 	top := (len(canvas) - len(text)) / 2
 	// The words get a clear window of one width, whatever frame it is, so no
@@ -200,7 +196,6 @@ func bootScreen(theme *Theme, frame, width, height int) []string {
 		out = append(out, line)
 	}
 	skip := uiText("any key skips", "qualquer tecla pula")
-	out = append(out, strings.Repeat(" ", max((width-ansi.StringWidth(skip))/2, 0))+theme.Faint.Render(skip),
-		hazardRun(&theme.Primary, &theme.Border, width, frame, -1))
+	out = append(out, strings.Repeat(" ", max((width-ansi.StringWidth(skip))/2, 0))+theme.Faint.Render(skip), "")
 	return out
 }
