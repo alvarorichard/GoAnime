@@ -83,7 +83,7 @@ func welcomeSupported(ansiTerminal, plain bool, covered func(rune) bool) bool {
 
 // Levels 1–6 model the scales. Levels 7–9 are ember, flame and white-hot core.
 func welcomePalette() [10]color.Color {
-	tone := lipgloss.LightDark(IsDark())
+	tone := lipgloss.LightDark(ThemeIsDark())
 	return [10]color.Color{
 		nil,
 		tone(lipgloss.Color("#28191A"), lipgloss.Color("#542225")),
@@ -176,7 +176,7 @@ func firePixel(d, y, frame int) int {
 // half keeps the user's terminal background along the silhouette.
 func (m *searchHomeModel) welcomeView(width, height int) string {
 	frame := m.welcomeFrame
-	title := renderWelcomeTitle(width, IsDark())
+	title := renderWelcomeTitle(width, ThemeIsDark())
 	if frame < 21 {
 		title = strings.Repeat("\n", lipgloss.Height(title)-1)
 	}

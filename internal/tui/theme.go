@@ -1,6 +1,10 @@
 package tui
 
-import "charm.land/lipgloss/v2"
+import (
+	"charm.land/lipgloss/v2"
+
+	"github.com/alvarorichard/Goanime/v2/internal/themes"
+)
 
 // Theme contains the shared visual language for GoAnime's interactive screens.
 //
@@ -46,66 +50,53 @@ type Theme struct {
 	MeterEmpty lipgloss.Style // the rest of a bar
 }
 
-// NewTheme builds a deterministic light or dark GoAnime theme.
+// NewTheme builds the deterministic light or dark GoAnime theme.
 func NewTheme(isDark bool) Theme {
-	lightDark := lipgloss.LightDark(isDark)
+	p, _ := themes.Builtin()[0].Palette(isDark)
+	return BuildTheme(&p)
+}
 
-	ink := lipgloss.Color("#0B0B0E")
-	paper := lipgloss.Color("#F5F7FA")
-	crimson := lipgloss.Color("#A3001F")
-	white := lipgloss.Color("#FFFFFF")
-
-	text := lightDark(ink, lipgloss.Color("#E6EBF0"))
-	soft := lightDark(lipgloss.Color("#3A3F47"), lipgloss.Color("#C9CED6"))
-	muted := lightDark(lipgloss.Color("#5B606B"), lipgloss.Color("#8E93A0"))
-	faint := lightDark(lipgloss.Color("#A9AEB8"), lipgloss.Color("#4A4A56"))
-	primary := lightDark(crimson, lipgloss.Color("#FF5C70"))
-	border := lightDark(lipgloss.Color("#C9CED6"), lipgloss.Color("#34343F"))
-	raised := lightDark(lipgloss.Color("#E6EBF0"), lipgloss.Color("#17171D"))
-	tagFg := lightDark(lipgloss.Color("#E6EBF0"), ink)
-	tagBg := lightDark(ink, lipgloss.Color("#E6EBF0"))
-
-	panel := lightDark(lipgloss.Color("#111116"), paper)
-	panelText := lightDark(lipgloss.Color("#E6EBF0"), ink)
-	panelMuted := lightDark(lipgloss.Color("#A9AEB8"), lipgloss.Color("#3A3F47"))
-	panelLabel := lightDark(lipgloss.Color("#FF5C70"), crimson)
-	panelTone := lightDark(lipgloss.Color("#3A3F47"), lipgloss.Color("#9AA3AD"))
-
-	onPanel := lipgloss.NewStyle().Background(panel)
-	onCrimson := lipgloss.NewStyle().Background(crimson)
+// BuildTheme turns a resolved palette into the styles every screen draws with.
+// Every theme, built-in or written by the user, goes through here, so a color
+// the palette sets reaches every screen the same way.
+func BuildTheme(p *themes.Palette) Theme {
+	c := func(s string) lipgloss.Style { return lipgloss.NewStyle().Foreground(lipgloss.Color(s)) }
+	onPanel := lipgloss.NewStyle().Background(lipgloss.Color(p.Panel))
+	onAccent := lipgloss.NewStyle().Background(lipgloss.Color(p.Accent))
+	primary := lipgloss.Color(p.Primary)
 
 	return Theme{
-		Text:    lipgloss.NewStyle().Foreground(text),
-		Soft:    lipgloss.NewStyle().Foreground(soft),
-		Muted:   lipgloss.NewStyle().Foreground(muted),
-		Faint:   lipgloss.NewStyle().Foreground(faint),
-		Primary: lipgloss.NewStyle().Foreground(primary).Bold(true),
+		Text:    c(p.Text),
+		Soft:    c(p.Soft),
+		Muted:   c(p.Muted),
+		Faint:   c(p.Faint),
+		Primary: c(p.Primary).Bold(true),
 
-		Header: onCrimson.Foreground(white).Bold(true).Padding(0, 1),
-		Gloss:  lipgloss.NewStyle().Foreground(muted),
-		Border: lipgloss.NewStyle().Foreground(border),
-		Keycap: lipgloss.NewStyle().Foreground(soft).Background(raised).Padding(0, 1),
-		Footer: lipgloss.NewStyle().Foreground(muted),
+		Header: onAccent.Foreground(lipgloss.Color(p.OnAccent)).Bold(true).Padding(0, 1),
+		Gloss:  c(p.Muted),
+		Border: c(p.Border),
+		Keycap: c(p.Soft).Background(lipgloss.Color(p.Raised)).Padding(0, 1),
+		Footer: c(p.Muted),
 
-		Selected:      onCrimson.Foreground(white).Bold(true),
-		SelectedMuted: onCrimson.Foreground(lipgloss.Color("#FFD9DF")),
-		SelectedFaint: onCrimson.Foreground(lipgloss.Color("#D9707F")),
+		Selected:      onAccent.Foreground(lipgloss.Color(p.OnAccent)).Bold(true),
+		SelectedMuted: onAccent.Foreground(lipgloss.Color(p.SelectedMuted)),
+		SelectedFaint: onAccent.Foreground(lipgloss.Color(p.SelectedFaint)),
 		FilterMatch:   lipgloss.NewStyle().Foreground(primary).Underline(true),
-		Tag:           lipgloss.NewStyle().Foreground(tagFg).Background(tagBg).Bold(true).Padding(0, 1),
-		Notice:        onCrimson.Foreground(white).Bold(true).Padding(0, 1),
+		Tag:           c(p.Background).Background(lipgloss.Color(p.Text)).Bold(true).Padding(0, 1),
+		Notice:        onAccent.Foreground(lipgloss.Color(p.OnAccent)).Bold(true).Padding(0, 1),
 
-		Panel:      onPanel.Foreground(panelText).Padding(1, 2),
-		PanelLabel: onPanel.Foreground(panelLabel).Bold(true),
-		PanelText:  onPanel.Foreground(panelText),
-		PanelMuted: onPanel.Foreground(panelMuted),
-		PanelValue: onPanel.Foreground(panelText).Bold(true),
-		PanelTone:  onPanel.Foreground(panelTone),
-		PanelCode:  lipgloss.NewStyle().Foreground(lipgloss.Color("#E6EBF0")).Background(lightDark(lipgloss.Color("#24242C"), ink)),
-		PanelBar:   onPanel.Foreground(panelLabel),
-		PanelTrack: onPanel.Foreground(lightDark(lipgloss.Color("#34343F"), lipgloss.Color("#C9CED6"))),
-		Shadow:     lipgloss.NewStyle().Foreground(crimson),
+		Panel:      onPanel.Foreground(lipgloss.Color(p.PanelText)).Padding(1, 2),
+		PanelLabel: onPanel.Foreground(lipgloss.Color(p.PanelLabel)).Bold(true),
+		PanelText:  onPanel.Foreground(lipgloss.Color(p.PanelText)),
+		PanelMuted: onPanel.Foreground(lipgloss.Color(p.PanelMuted)),
+		PanelValue: onPanel.Foreground(lipgloss.Color(p.PanelText)).Bold(true),
+		PanelTone:  onPanel.Foreground(lipgloss.Color(p.PanelTone)),
+		PanelCode:  c(p.PanelCodeText).Background(lipgloss.Color(p.PanelCode)),
+		PanelBar:   onPanel.Foreground(lipgloss.Color(p.PanelLabel)),
+		PanelTrack: onPanel.Foreground(lipgloss.Color(p.PanelTrack)),
+		Shadow:     c(p.Accent),
 
-		Meter:      lipgloss.NewStyle().Foreground(primary),
-		MeterEmpty: lipgloss.NewStyle().Foreground(border),
+		Meter:      c(p.Primary),
+		MeterEmpty: c(p.Border),
 	}
 }

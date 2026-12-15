@@ -50,6 +50,12 @@ func main() {
 	}
 	tui.LoadInterfaceLanguage()
 
+	// The color theme: GOANIME_THEME, else the one saved from the themes screen
+	// or --set-theme. A theme file that cannot be read is reported and skipped.
+	for _, warning := range tui.LoadTheme() {
+		fmt.Fprintf(os.Stderr, "Warning: %s\n", warning)
+	}
+
 	// Finish housekeeping from a previous --update: remove the backup and
 	// staged files only after this binary has started and its digest matches
 	// the one recorded by the updater. No marker means nothing to clean up.
@@ -204,6 +210,13 @@ func main() {
 		if err == util.ErrClearRequested {
 			if clearErr := handlers.HandleClearRequest(); clearErr != nil {
 				fail(clearErr)
+			}
+			return
+		}
+		// Check if error is a theme command (--list-themes, --set-theme, --new-theme)
+		if err == util.ErrThemeRequested {
+			if themeErr := handlers.HandleThemeRequest(); themeErr != nil {
+				fail(themeErr)
 			}
 			return
 		}

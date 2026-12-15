@@ -397,7 +397,7 @@ common needs:
 | ----------------------------- | ------------------------------------------------------------------------ |
 | `GOANIME_ENABLED_SOURCES`     | Comma-separated sources to enable, such as `goyabu`                      |
 | `GOANIME_DISABLED_SOURCES`    | Comma-separated sources to skip                                          |
-| `GOANIME_THEME`               | `dark`, `light` or `auto` (default): `auto` asks the terminal once for its background |
+| `GOANIME_THEME`               | `dark`, `light` or `auto` (default): `auto` asks the terminal once for its background. Any other value is the name of a [color theme](#themes) |
 | `GOANIME_LANG`                | `pt-BR` enables Portuguese throughout the interactive interface, from search and episode selection to playback and downloads. The default is English. |
 | `GOANIME_TERMINAL`            | `conhost` keeps Windows GoAnime in the classic console instead of reopening it in Windows Terminal |
 | `GOANIME_PLAIN`               | Set to `1` for the plain interface: no colors, no Japanese glosses, ASCII only (same as `--plain`, `NO_COLOR` or `TERM=dumb`) |
@@ -422,6 +422,76 @@ Press `F2` on the search home screen to choose the interface language. Use the a
 The address variables point a source at a new domain when its site moves,
 without waiting for a new release.
 
+### Themes
+
+GoAnime draws every screen from one color theme. The default, `goanime`, uses
+the palette of goanime.online and follows a dark or light terminal. Eight more
+ship with it: `high-contrast`, `dracula`, `nord`, `gruvbox`, `catppuccin`,
+`tokyo-night`, `solarized-dark` and `solarized-light`. A theme with one palette
+keeps it on a dark or a light terminal; `goanime` and `high-contrast` have both
+and follow the terminal.
+
+Press `F3` (or `Ctrl+T`) on the search home screen to open the themes screen.
+Moving the highlight applies that theme to the whole screen at once, with no
+restart. `Enter` keeps the highlighted theme and saves it for the next launch,
+and `Esc` puts the previous theme back. `n` writes a copy of the highlighted
+theme for you to edit, and `r` reads your theme files again. The screens opened
+afterwards use the same theme. With `--plain`, `NO_COLOR` or `TERM=dumb` there
+are no colors to change, so themes have no effect.
+
+From the command line:
+
+```bash
+goanime --list-themes                          # every theme, and the folder for your own
+goanime --theme nord                           # use a theme for this run
+goanime --set-theme dracula                    # save a theme as the default
+goanime --new-theme mine --theme-base nord     # create a theme file to edit
+```
+
+The theme comes from `--theme`, then `GOANIME_THEME` with a theme name, then the
+saved choice, then `goanime`. A name that does not exist is an error for
+`--theme` and `--set-theme`, and is skipped with a warning for the other two.
+
+Your own themes are JSON files in the `themes` folder (see [Files](#files)).
+`--new-theme` writes one with every color filled in. A file can also start from
+a built-in theme with `base` and set only the colors it changes:
+
+```json
+{
+  "version": 1,
+  "name": "midnight",
+  "description": "Nord with a pink accent",
+  "base": "nord",
+  "colors": {
+    "accent": "#D6336C",
+    "primary": "#F783AC",
+    "on_accent": "#FFFFFF"
+  }
+}
+```
+
+| Field         | Meaning                                                                                      |
+| ------------- | -------------------------------------------------------------------------------------------- |
+| `name`        | Lower-case letters, digits, `-` and `_`, up to 32 characters. Defaults to the file name. A built-in name, `dark`, `light`, `auto`, `default` and `none` are taken. |
+| `description` | Shown beside the name on the themes screen and in `--list-themes`.                           |
+| `base`        | A built-in theme to take the colors from.                                                    |
+| `variant`     | `dark` (default) or `light`: the palette to take from `base`, and whether the theme is drawn as a dark or a light terminal. |
+| `colors`      | Colors as `#RGB` or `#RRGGBB`. Without `base`, the fourteen required ones must all be set.   |
+
+The required colors are `background`, `text`, `soft`, `muted`, `faint`,
+`border`, `raised`, `primary`, `accent`, `on_accent`, `panel`, `panel_text`,
+`panel_muted` and `panel_label`. The optional ones, `selected_muted`,
+`selected_faint`, `panel_tone`, `panel_track`, `panel_code` and
+`panel_code_text`, are worked out from the others when left out. `accent` fills
+the header and the highlighted row, with `on_accent` for the text on it, and
+`panel` is the fill of the details panel.
+
+A file that is not valid JSON, has an unknown or unreadable color, or has a bad
+name is skipped; GoAnime says which at startup and `--list-themes` lists it. A
+theme whose colors are hard to read (below 4.5:1 for text, soft text, panel text
+and the text on the accent, or 3:1 for muted text and the accents) still loads, and is marked `low contrast` on the themes screen and
+in `--list-themes`.
+
 ## Files
 
 | What            | Linux                                   | macOS                                                     | Windows                                       |
@@ -430,10 +500,12 @@ without waiting for a new release.
 | Downloads       | `~/.local/goanime/downloads/`           | `~/.local/goanime/downloads/`                             | `%USERPROFILE%\.local\goanime\downloads\`     |
 | Debug logs      | `~/.local/share/goanime/logs/`          | `~/Library/Logs/GoAnime/`                                 | `%LOCALAPPDATA%\GoAnime\logs\`                 |
 | Anime4K shaders | `~/.config/goanime/anime4k-shaders/`    | `~/Library/Application Support/goanime/anime4k-shaders/`  | `%APPDATA%\goanime\anime4k-shaders\`           |
+| Chosen theme    | `~/.config/goanime/theme.json`          | `~/Library/Application Support/goanime/theme.json`        | `%APPDATA%\goanime\theme.json`                |
+| Your themes     | `~/.config/goanime/themes/`             | `~/Library/Application Support/goanime/themes/`           | `%APPDATA%\goanime\themes\`                   |
 | yt-dlp          | `~/.cache/go-ytdlp/`                    | `~/Library/Caches/go-ytdlp/`                              | `%LOCALAPPDATA%\go-ytdlp\`                      |
 | Japanese font   | `~/.local/share/fonts/goanime/`         | —                                                         | —                                             |
 
-On Linux, the shader and yt-dlp folders follow `XDG_CONFIG_HOME` and
+On Linux, the shader, theme and yt-dlp folders follow `XDG_CONFIG_HOME` and
 `XDG_CACHE_HOME` when they are set, and the font folder follows
 `XDG_DATA_HOME`. Deleting the watch history file resets
 all progress. To uninstall GoAnime, remove the executable (or, with the

@@ -341,6 +341,11 @@ func FlagParser() (string, error) {
 	clearHistoryFlag := fs.Bool("clear-history", false, "empty both the CONTINUE list and the RECENT searches, and exit")
 	yesFlag := fs.Bool("yes", false, "with --clear-*, do not ask before clearing")
 	yesShortFlag := fs.Bool("y", false, "same as --yes")
+	themeFlag := fs.String("theme", "", "color theme for this run (see --list-themes); GOANIME_THEME=name does the same")
+	listThemesFlag := fs.Bool("list-themes", false, "list the color themes and the folder for your own, and exit")
+	setThemeFlag := fs.String("set-theme", "", "save a color theme as the default and exit")
+	newThemeFlag := fs.String("new-theme", "", "create a theme file to edit, started from --theme-base (default: the theme in use), and exit")
+	themeBaseFlag := fs.String("theme-base", "", "with --new-theme, the theme the new file starts from")
 	plainFlag := fs.Bool("plain", false, "plain interface: no colors, no Japanese glosses, ASCII only (also with NO_COLOR, TERM=dumb or GOANIME_PLAIN=1)")
 
 	// Upscale flags
@@ -378,8 +383,17 @@ func FlagParser() (string, error) {
 	// The clear commands print plain text and ask their question on stdin, so
 	// they skip the terminal probes: a probe the terminal never answers leaves
 	// a reader on stdin that swallows the answer to the question.
+	themeRequest, themeErr := themeRequestFrom(*listThemesFlag, *setThemeFlag, *newThemeFlag, *themeBaseFlag)
+	if themeErr != nil {
+		return "", themeErr
+	}
+	if *themeFlag != "" {
+		if err := tui.SetActiveTheme(*themeFlag); err != nil {
+			return "", err
+		}
+	}
 	clearRequest := clearRequestFrom(*clearContinueFlag, *clearRecentFlag, *clearHistoryFlag, *yesFlag || *yesShortFlag)
-	if clearRequest == nil {
+	if clearRequest == nil && themeRequest == nil {
 		probeTerminal()
 	}
 
@@ -429,6 +443,12 @@ func FlagParser() (string, error) {
 	if clearRequest != nil {
 		GlobalClearRequest = clearRequest
 		return "", ErrClearRequested
+	}
+
+	// Themes: --list-themes, --set-theme, --new-theme.
+	if themeRequest != nil {
+		GlobalThemeRequest = themeRequest
+		return "", ErrThemeRequested
 	}
 
 	// Handle download mode

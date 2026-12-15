@@ -38,7 +38,7 @@ RECENT  最近|
      namakura gatana                                                                                                               5 results|
      momotarou                                                                                                                      1 result|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  resume    ↑↓  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    ctrl+c  quit|
+ enter  resume    ↑↓  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === rich 100x30 remove an episode ===
  GOANIME  ゴーアニメ  SEARCH  検索                                         6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -146,7 +146,7 @@ RECENT  最近|
      namakura gatana                                                                                                               5 results|
      momotarou                                                                                                                      1 result|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open favorite    ↑↓  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    ctrl+c  quit|
+ enter  open favorite    ↑↓  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === rich 100x30 remove a favorite ===
  GOANIME  ゴーアニメ  SEARCH  検索                                         6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -263,7 +263,7 @@ RECENT  最近|
      namakura gatana                                                                                                               5 results|
      momotarou                                                                                                                      1 result|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- ↑↓  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ ↑↓  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === rich 100x30 remove a search ===
  GOANIME  ゴーアニメ  SEARCH  検索                                         6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -294,7 +294,7 @@ FAVORITES|
      Pokémon: Aventuras Pokémon                                                1999 · Anime   Goyabu|
      Dark                                                                      2017 · TV   Pobreflix|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- ↑↓  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ ↑↓  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === rich 80x24 remove a search ===
  GOANIME  ゴーアニメ  SEARCH  検索                     6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────|
@@ -319,7 +319,7 @@ FAVORITES|
      Cowboy Bebop                                                 1998   HiAnime|
      Fullmetal Alchemist: Brotherhood and the Extr… 2009 · Anime   AnimesDigital|
 ────────────────────────────────────────────────────────────────────────────────|
- ↑↓  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ ↑↓  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === rich 60x20 remove a search ===
  GOANIME  ゴーアニメ  SEARCH  検索|
 ────────────────────────────────────────────────────────────|
@@ -381,7 +381,7 @@ RECENT  最近|
      namakura gatana                                                                                                               5 results|
      momotarou                                                                                                                      1 result|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  resume    ↑↓  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    ctrl+c  quit|
+ enter  resume    ↑↓  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === rich 100x30 clear CONTINUE ===
  GOANIME  ゴーアニメ  SEARCH  検索                                         6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -489,7 +489,7 @@ RECENT  最近|
      namakura gatana                                                                                                               5 results|
      momotarou                                                                                                                      1 result|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open favorite    ↑↓  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    ctrl+c  quit|
+ enter  open favorite    ↑↓  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === rich 100x30 clear FAVORITES ===
  GOANIME  ゴーアニメ  SEARCH  検索                                         6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -605,7 +605,7 @@ RECENT  最近|
      namakura gatana                                                                                                               5 results|
      momotarou                                                                                                                      1 result|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  search    ↑↓  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ enter  search    ↑↓  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === rich 100x30 clear RECENT ===
  GOANIME  ゴーアニメ  SEARCH  検索                                         6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -636,7 +636,7 @@ FAVORITES|
      Dark                                                                      2017 · TV   Pobreflix|
      Mushishi                                                                           2005 · Anime|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  search    ↑↓  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ enter  search    ↑↓  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === rich 80x24 clear RECENT ===
  GOANIME  ゴーアニメ  SEARCH  検索                     6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────|
@@ -700,7 +700,7 @@ FAVORITES  5|
      Dark                                                                                                              2017 · TV   Pobreflix|
      Mushishi                                                                                                                   2005 · Anime|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open favorite    ↑↓  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    ctrl+c  quit|
+ enter  open favorite    ↑↓  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === rich 100x30 remove a favorite on the tab ===
  GOANIME  ゴーアニメ  SEARCH  検索                                         6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -794,7 +794,7 @@ RECENT  最近|
      namakura gatana                                                                                                               5 results|
      momotarou                                                                                                                      1 result|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  resume    ↑↓  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    ctrl+c  quit|
+ enter  resume    ↑↓  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === rich 100x30 the notice goes at the next key ===
  GOANIME  ゴーアニメ  SEARCH  検索                                         6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -910,7 +910,7 @@ RECENT|
      namakura gatana                                                                                                               5 results|
      momotarou                                                                                                                      1 result|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  resume    up/dn  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    ctrl+c  quit|
+ enter  resume    up/dn  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === plain 100x30 remove an episode ===
  GOANIME   SEARCH                                                          6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -1018,7 +1018,7 @@ RECENT|
      namakura gatana                                                                                                               5 results|
      momotarou                                                                                                                      1 result|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open favorite    up/dn  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    ctrl+c  quit|
+ enter  open favorite    up/dn  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === plain 100x30 remove a favorite ===
  GOANIME   SEARCH                                                          6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -1133,7 +1133,7 @@ RECENT|
      namakura gatana                                                                                                               5 results|
      momotarou                                                                                                                      1 result|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- up/dn  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ up/dn  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === plain 100x30 remove a search ===
  GOANIME   SEARCH                                                          6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -1164,7 +1164,7 @@ FAVORITES|
      Mushishi                                                                           2005 · Anime|
      Spirited Away                                                                   Movie   TopCine|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- up/dn  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ up/dn  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === plain 80x24 remove a search ===
  GOANIME   SEARCH                                      6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────|
@@ -1249,7 +1249,7 @@ RECENT|
      namakura gatana                                                                                                               5 results|
      momotarou                                                                                                                      1 result|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  resume    up/dn  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    ctrl+c  quit|
+ enter  resume    up/dn  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === plain 100x30 clear CONTINUE ===
  GOANIME   SEARCH                                                          6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -1357,7 +1357,7 @@ RECENT|
      namakura gatana                                                                                                               5 results|
      momotarou                                                                                                                      1 result|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open favorite    up/dn  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    ctrl+c  quit|
+ enter  open favorite    up/dn  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === plain 100x30 clear FAVORITES ===
  GOANIME   SEARCH                                                          6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -1471,7 +1471,7 @@ RECENT|
      namakura gatana                                                                                                               5 results|
      momotarou                                                                                                                      1 result|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  search    up/dn  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ enter  search    up/dn  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === plain 100x30 clear RECENT ===
  GOANIME   SEARCH                                                          6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -1502,7 +1502,7 @@ FAVORITES|
      Spirited Away                                                                   Movie   TopCine|
      Cowboy Bebop                                                                     1998   HiAnime|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  search    up/dn  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ enter  search    up/dn  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === plain 80x24 clear RECENT ===
  GOANIME   SEARCH                                      6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────|
@@ -1566,7 +1566,7 @@ FAVORITES  5|
      Dark                                                                                                              2017 · TV   Pobreflix|
      Mushishi                                                                                                                   2005 · Anime|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open favorite    up/dn  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    ctrl+c  quit|
+ enter  open favorite    up/dn  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === plain 100x30 remove a favorite on the tab ===
  GOANIME   SEARCH                                                          6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -1658,7 +1658,7 @@ RECENT|
      namakura gatana                                                                                                               5 results|
      momotarou                                                                                                                      1 result|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  resume    up/dn  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    ctrl+c  quit|
+ enter  resume    up/dn  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === plain 100x30 the notice goes at the next key ===
  GOANIME   SEARCH                                                          6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|

@@ -178,11 +178,12 @@ func IsDark() bool {
 	return detectedIsDark
 }
 
-// CurrentTheme builds the theme for this process: dark or light following
-// IsDark(), with reverse-video selection when plain (no color to mark the
+// CurrentTheme builds the theme for this process: the active theme, in the
+// variant IsDark() asks for, with reverse-video selection when plain (no color to mark the
 // cursor row with).
 func CurrentTheme() Theme {
-	t := NewTheme(IsDark())
+	palette, _ := ActiveThemeDef().Palette(IsDark())
+	t := BuildTheme(&palette)
 	if Plain() {
 		applyPlainSelection(&t)
 	}

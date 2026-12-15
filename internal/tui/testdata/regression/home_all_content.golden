@@ -26,7 +26,7 @@ FAVORITES|
      Heat                                                                                                           1995 · Movie   StartFlix|
      Pokémon: Aventuras Pokémon                                                                                        1999 · Anime   Goyabu|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- ↑↓  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ ↑↓  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === rich 100x30 continue only ===
  GOANIME  ゴーアニメ  SEARCH  検索                                         6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -55,7 +55,7 @@ FAVORITES|
      Heat                                                                   1995 · Movie   StartFlix|
      Pokémon: Aventuras Pokémon                                                1999 · Anime   Goyabu|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- ↑↓  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ ↑↓  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === rich 80x24 continue only ===
  GOANIME  ゴーアニメ  SEARCH  検索                     6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────|
@@ -74,7 +74,7 @@ FAVORITES|
      Heat                                               1995 · Movie   StartFlix|
      Pokémon: Aventuras Pokémon                            1999 · Anime   Goyabu|
 ────────────────────────────────────────────────────────────────────────────────|
- ↑↓  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ ↑↓  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === rich 60x20 continue only ===
  GOANIME  ゴーアニメ  SEARCH  検索|
 ────────────────────────────────────────────────────────────|
@@ -111,7 +111,7 @@ RECENT  最近|
      namakura gatana                                                                                                               5 results|
      momotarou                                                                                                                      1 result|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- ↑↓  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ ↑↓  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === rich 100x30 recent only ===
  GOANIME  ゴーアニメ  SEARCH  検索                                         6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -129,7 +129,7 @@ RECENT  最近|
      namakura gatana                                                                       5 results|
      momotarou                                                                              1 result|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- ↑↓  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ ↑↓  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === rich 80x24 recent only ===
  GOANIME  ゴーアニメ  SEARCH  検索                     6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────|
@@ -147,7 +147,7 @@ RECENT  最近|
      namakura gatana                                                   5 results|
      momotarou                                                          1 result|
 ────────────────────────────────────────────────────────────────────────────────|
- ↑↓  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ ↑↓  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === rich 60x20 recent only ===
  GOANIME  ゴーアニメ  SEARCH  検索|
 ────────────────────────────────────────────────────────────|
@@ -196,7 +196,7 @@ RECENT  最近|
      namakura gatana                                                                                                               5 results|
      momotarou                                                                                                                      1 result|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- ↑↓  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ ↑↓  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === rich 100x30 continue and recent, no favorites ===
  GOANIME  ゴーアニメ  SEARCH  検索                                         6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -227,7 +227,7 @@ RECENT  最近|
      namakura gatana                                                                       5 results|
      momotarou                                                                              1 result|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- ↑↓  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ ↑↓  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === rich 80x24 continue and recent, no favorites ===
  GOANIME  ゴーアニメ  SEARCH  検索                     6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────|
@@ -248,7 +248,7 @@ RECENT  最近|
      namakura gatana                                                   5 results|
      momotarou                                                          1 result|
 ────────────────────────────────────────────────────────────────────────────────|
- ↑↓  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ ↑↓  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === rich 60x20 continue and recent, no favorites ===
  GOANIME  ゴーアニメ  SEARCH  検索|
 ────────────────────────────────────────────────────────────|
@@ -298,7 +298,7 @@ FAVORITES|
      Heat                                                                                                           1995 · Movie   StartFlix|
      Pokémon: Aventuras Pokémon                                                                                        1999 · Anime   Goyabu|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  resume    ↑↓  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    ctrl+c  quit|
+ enter  resume    ↑↓  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === rich 100x30 continue only, row focus on the first ===
  GOANIME  ゴーアニメ  SEARCH  検索                                         6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -383,7 +383,7 @@ RECENT  最近|
  ▶   namakura gatana                                                                                                               5 results|
      momotarou                                                                                                                      1 result|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  search again    ↑↓  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    ctrl+c  quit|
+ enter  search again    ↑↓  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === rich 100x30 recent only, row focus on the first ===
  GOANIME  ゴーアニメ  SEARCH  検索                                         6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -469,7 +469,7 @@ RECENT  最近|
      namakura gatana                                                                                                               5 results|
      momotarou                                                                                                                      1 result|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  search    ↑↓  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ enter  search    ↑↓  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === rich 100x30 query kept in the box ===
  GOANIME  ゴーアニメ  SEARCH  検索                                         6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -500,7 +500,7 @@ FAVORITES|
 RECENT  最近|
      namakura gatana                                                                       5 results|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  search    ↑↓  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ enter  search    ↑↓  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === rich 80x24 query kept in the box ===
  GOANIME  ゴーアニメ  SEARCH  検索                     6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────|
@@ -577,7 +577,7 @@ RECENT  最近|
      namakura gatana                                                                                                               5 results|
      momotarou                                                                                                                      1 result|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- ↑↓  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ ↑↓  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === rich 100x30 a notice from the host ===
  GOANIME  ゴーアニメ  SEARCH  検索                                         6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -608,7 +608,7 @@ FAVORITES|
      Frieren: Beyond Journey's End                                          2023 · Anime   AnimeFire|
      Heat                                                                   1995 · Movie   StartFlix|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- ↑↓  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ ↑↓  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === rich 80x24 a notice from the host ===
  GOANIME  ゴーアニメ  SEARCH  検索                     6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────|
@@ -633,7 +633,7 @@ RECENT  最近|
      namakura gatana                                                   5 results|
      momotarou                                                          1 result|
 ────────────────────────────────────────────────────────────────────────────────|
- ↑↓  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ ↑↓  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === rich 60x20 a notice from the host ===
  GOANIME  ゴーアニメ  SEARCH  検索|
 ────────────────────────────────────────────────────────────|
@@ -681,7 +681,7 @@ FAVORITES|
      Heat                                                                                                           1995 · Movie   StartFlix|
      Pokémon: Aventuras Pokémon                                                                                        1999 · Anime   Goyabu|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- up/dn  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ up/dn  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === plain 100x30 continue only ===
  GOANIME   SEARCH                                                          6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -708,7 +708,7 @@ FAVORITES|
      Heat                                                                   1995 · Movie   StartFlix|
      Pokémon: Aventuras Pokémon                                                1999 · Anime   Goyabu|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- up/dn  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ up/dn  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === plain 80x24 continue only ===
  GOANIME   SEARCH                                      6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────|
@@ -772,7 +772,7 @@ RECENT|
      namakura gatana                                                                                                               5 results|
      momotarou                                                                                                                      1 result|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- up/dn  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ up/dn  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === plain 100x30 recent only ===
  GOANIME   SEARCH                                                          6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -790,7 +790,7 @@ RECENT|
      namakura gatana                                                                       5 results|
      momotarou                                                                              1 result|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- up/dn  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ up/dn  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === plain 80x24 recent only ===
  GOANIME   SEARCH                                      6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────|
@@ -856,7 +856,7 @@ RECENT|
      namakura gatana                                                                                                               5 results|
      momotarou                                                                                                                      1 result|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- up/dn  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ up/dn  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === plain 100x30 continue and recent, no favorites ===
  GOANIME   SEARCH                                                          6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -885,7 +885,7 @@ RECENT|
      namakura gatana                                                                       5 results|
      momotarou                                                                              1 result|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- up/dn  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ up/dn  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === plain 80x24 continue and recent, no favorites ===
  GOANIME   SEARCH                                      6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────|
@@ -958,7 +958,7 @@ FAVORITES|
      Heat                                                                                                           1995 · Movie   StartFlix|
      Pokémon: Aventuras Pokémon                                                                                        1999 · Anime   Goyabu|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  resume    up/dn  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    ctrl+c  quit|
+ enter  resume    up/dn  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === plain 100x30 continue only, row focus on the first ===
  GOANIME   SEARCH                                                          6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -1049,7 +1049,7 @@ RECENT|
 >   namakura gatana                                                                                                                5 results|
      momotarou                                                                                                                      1 result|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  search again    up/dn  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    ctrl+c  quit|
+ enter  search again    up/dn  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === plain 100x30 recent only, row focus on the first ===
  GOANIME   SEARCH                                                          6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -1134,7 +1134,7 @@ RECENT|
      namakura gatana                                                                                                               5 results|
      momotarou                                                                                                                      1 result|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  search    up/dn  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ enter  search    up/dn  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === plain 100x30 query kept in the box ===
  GOANIME   SEARCH                                                          6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -1164,7 +1164,7 @@ RECENT|
      namakura gatana                                                                       5 results|
      momotarou                                                                              1 result|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  search    up/dn  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ enter  search    up/dn  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === plain 80x24 query kept in the box ===
  GOANIME   SEARCH                                      6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────|
@@ -1242,7 +1242,7 @@ RECENT|
      namakura gatana                                                                                                               5 results|
      momotarou                                                                                                                      1 result|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- up/dn  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ up/dn  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === plain 100x30 a notice from the host ===
  GOANIME   SEARCH                                                          6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -1273,7 +1273,7 @@ FAVORITES|
 |
 RECENT|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- up/dn  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ up/dn  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === plain 80x24 a notice from the host ===
  GOANIME   SEARCH                                      6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────|

@@ -9,11 +9,11 @@
   enter open, play, resume enter search, resume                                                                                            █|
   esc one step back tab change scope; FAVORITES lists your favorites                                                                       █|
   ctrl+c quit GoAnime ctrl+s choose sources                                                                                                █|
-  f1 this help r from the start                                                                                                            █|
-  e episodes                                                                                                                               █|
-  LISTS x remove                                                                                                                           █|
-  type filter the list X clear the list                                                                                                    █|
-  g G first, last                                                                                                                          █|
+  f1 this help f3 ctrl+t choose a theme                                                                                                    █|
+  r from the start                                                                                                                         █|
+  LISTS e episodes                                                                                                                         █|
+  type filter the list x remove                                                                                                            █|
+  g G first, last X clear the list                                                                                                         █|
   pgup pgdn page                                                                                                                           █|
                                                                                                                                            █|
   esc never quits. ctrl+c always does.                                                                                                     █|
@@ -32,11 +32,11 @@
   enter open, play, resume enter search, resume                                                    █|
   esc one step back tab change scope; FAVORITES lists your favorites                               █|
   ctrl+c quit GoAnime ctrl+s choose sources                                                        █|
-  f1 this help r from the start                                                                    █|
-  e episodes                                                                                       █|
-  LISTS x remove                                                                                   █|
-  type filter the list X clear the list                                                            █|
-  g G first, last                                                                                  █|
+  f1 this help f3 ctrl+t choose a theme                                                            █|
+  r from the start                                                                                 █|
+  LISTS e episodes                                                                                 █|
+  type filter the list x remove                                                                    █|
+  g G first, last X clear the list                                                                 █|
   pgup pgdn page                                                                                   █|
                                                                                                    █|
   esc never quits. ctrl+c always does.                                                             █|
@@ -55,11 +55,11 @@
   enter open, play, resume enter search, resume                                █|
   esc one step back tab change scope; FAVORITES lists your favorites           █|
   ctrl+c quit GoAnime ctrl+s choose sources                                    █|
-  f1 this help r from the start                                                █|
-  e episodes                                                                   █|
-  LISTS x remove                                                               █|
-  type filter the list X clear the list                                        █|
-  g G first, last                                                              █|
+  f1 this help f3 ctrl+t choose a theme                                        █|
+  r from the start                                                             █|
+  LISTS e episodes                                                             █|
+  type filter the list x remove                                                █|
+  g G first, last X clear the list                                             █|
   pgup pgdn page                                                               █|
                                                                                █|
   esc never quits. ctrl+c always does.                                         █|
@@ -71,15 +71,15 @@
  GOANIME  ゴーアニメ  SEARCH  検索|
 ────────────────────────────────────────────────────────────|
 EVERY SCREEN    THIS SCREEN · SEARCH|
- ↑↓ j k      move     f2       interface language|
- enter       open, play, resume     enter    search, resume|
- esc         one step back     tab      change scope; FAVORI|
- ctrl+c      quit GoAnime     ctrl+s   choose sources|
- f1          this help     r        from the start|
-     e        episodes|
-LISTS     x        remove|
- type        filter the list     X        clear the list|
- g G         first, last|
+ ↑↓ j k      move     f2          interface language|
+ enter       open, play, resume     enter       search, resu|
+ esc         one step back     tab         change scope; FAV|
+ ctrl+c      quit GoAnime     ctrl+s      choose sources|
+ f1          this help     f3 ctrl+t   choose a theme|
+     r           from the start|
+LISTS     e           episodes|
+ type        filter the list     x           remove|
+ g G         first, last     X           clear the list|
  pgup pgdn   page|
 |
 esc never quits. ctrl+c always does.|
@@ -96,11 +96,11 @@ esc never quits. ctrl+c always does.|
   enter open, play, resume enter search, resume                                                                                            █|
   esc one step back tab change scope; FAVORITES lists your favorites                                                                       █|
   ctrl+c quit GoAnime ctrl+s choose sources                                                                                                █|
-  f1 this help r from the start                                                                                                            █|
-  e episodes                                                                                                                               █|
-  LISTS x remove                                                                                                                           █|
-  type filter the list X clear the list                                                                                                    █|
-  g G first, last                                                                                                                          █|
+  f1 this help f3 ctrl+t choose a theme                                                                                                    █|
+  r from the start                                                                                                                         █|
+  LISTS e episodes                                                                                                                         █|
+  type filter the list x remove                                                                                                            █|
+  g G first, last X clear the list                                                                                                         █|
   pgup pgdn page                                                                                                                           █|
                                                                                                                                            █|
   esc never quits. ctrl+c always does.                                                                                                     █|
@@ -119,11 +119,11 @@ esc never quits. ctrl+c always does.|
   enter open, play, resume enter search, resume                                                    █|
   esc one step back tab change scope; FAVORITES lists your favorites                               █|
   ctrl+c quit GoAnime ctrl+s choose sources                                                        █|
-  f1 this help r from the start                                                                    █|
-  e episodes                                                                                       █|
-  LISTS x remove                                                                                   █|
-  type filter the list X clear the list                                                            █|
-  g G first, last                                                                                  █|
+  f1 this help f3 ctrl+t choose a theme                                                            █|
+  r from the start                                                                                 █|
+  LISTS e episodes                                                                                 █|
+  type filter the list x remove                                                                    █|
+  g G first, last X clear the list                                                                 █|
   pgup pgdn page                                                                                   █|
                                                                                                    █|
   esc never quits. ctrl+c always does.                                                             █|
@@ -142,11 +142,11 @@ esc never quits. ctrl+c always does.|
   enter open, play, resume enter search, resume                                █|
   esc one step back tab change scope; FAVORITES lists your favorites           █|
   ctrl+c quit GoAnime ctrl+s choose sources                                    █|
-  f1 this help r from the start                                                █|
-  e episodes                                                                   █|
-  LISTS x remove                                                               █|
-  type filter the list X clear the list                                        █|
-  g G first, last                                                              █|
+  f1 this help f3 ctrl+t choose a theme                                        █|
+  r from the start                                                             █|
+  LISTS e episodes                                                             █|
+  type filter the list x remove                                                █|
+  g G first, last X clear the list                                             █|
   pgup pgdn page                                                               █|
                                                                                █|
   esc never quits. ctrl+c always does.                                         █|
@@ -158,15 +158,15 @@ esc never quits. ctrl+c always does.|
  GOANIME  ゴーアニメ  SEARCH  検索|
 ────────────────────────────────────────────────────────────|
 EVERY SCREEN    THIS SCREEN · SEARCH|
- ↑↓ j k      move     f2       interface language|
- enter       open, play, resume     enter    search, resume|
- esc         one step back     tab      change scope; FAVORI|
- ctrl+c      quit GoAnime     ctrl+s   choose sources|
- f1          this help     r        from the start|
-     e        episodes|
-LISTS     x        remove|
- type        filter the list     X        clear the list|
- g G         first, last|
+ ↑↓ j k      move     f2          interface language|
+ enter       open, play, resume     enter       search, resu|
+ esc         one step back     tab         change scope; FAV|
+ ctrl+c      quit GoAnime     ctrl+s      choose sources|
+ f1          this help     f3 ctrl+t   choose a theme|
+     r           from the start|
+LISTS     e           episodes|
+ type        filter the list     x           remove|
+ g G         first, last     X           clear the list|
  pgup pgdn   page|
 |
 esc never quits. ctrl+c always does.|
@@ -183,11 +183,11 @@ esc never quits. ctrl+c always does.|
   enter open, play, resume enter search, resume                                                                                            █|
   esc one step back tab change scope; FAVORITES lists your favorites                                                                       █|
   ctrl+c quit GoAnime ctrl+s choose sources                                                                                                █|
-  f1 this help r from the start                                                                                                            █|
-  e episodes                                                                                                                               █|
-  LISTS x remove                                                                                                                           █|
-  type filter the list X clear the list                                                                                                    █|
-  g G first, last                                                                                                                          █|
+  f1 this help f3 ctrl+t choose a theme                                                                                                    █|
+  r from the start                                                                                                                         █|
+  LISTS e episodes                                                                                                                         █|
+  type filter the list x remove                                                                                                            █|
+  g G first, last X clear the list                                                                                                         █|
   pgup pgdn page                                                                                                                           █|
                                                                                                                                            █|
   esc never quits. ctrl+c always does.                                                                                                     █|
@@ -206,11 +206,11 @@ esc never quits. ctrl+c always does.|
   enter open, play, resume enter search, resume                                                    █|
   esc one step back tab change scope; FAVORITES lists your favorites                               █|
   ctrl+c quit GoAnime ctrl+s choose sources                                                        █|
-  f1 this help r from the start                                                                    █|
-  e episodes                                                                                       █|
-  LISTS x remove                                                                                   █|
-  type filter the list X clear the list                                                            █|
-  g G first, last                                                                                  █|
+  f1 this help f3 ctrl+t choose a theme                                                            █|
+  r from the start                                                                                 █|
+  LISTS e episodes                                                                                 █|
+  type filter the list x remove                                                                    █|
+  g G first, last X clear the list                                                                 █|
   pgup pgdn page                                                                                   █|
                                                                                                    █|
   esc never quits. ctrl+c always does.                                                             █|
@@ -229,11 +229,11 @@ esc never quits. ctrl+c always does.|
   enter open, play, resume enter search, resume                                █|
   esc one step back tab change scope; FAVORITES lists your favorites           █|
   ctrl+c quit GoAnime ctrl+s choose sources                                    █|
-  f1 this help r from the start                                                █|
-  e episodes                                                                   █|
-  LISTS x remove                                                               █|
-  type filter the list X clear the list                                        █|
-  g G first, last                                                              █|
+  f1 this help f3 ctrl+t choose a theme                                        █|
+  r from the start                                                             █|
+  LISTS e episodes                                                             █|
+  type filter the list x remove                                                █|
+  g G first, last X clear the list                                             █|
   pgup pgdn page                                                               █|
                                                                                █|
   esc never quits. ctrl+c always does.                                         █|
@@ -245,15 +245,15 @@ esc never quits. ctrl+c always does.|
  GOANIME  ゴーアニメ  SEARCH  検索|
 ────────────────────────────────────────────────────────────|
 EVERY SCREEN    THIS SCREEN · SEARCH|
- ↑↓ j k      move     f2       interface language|
- enter       open, play, resume     enter    search, resume|
- esc         one step back     tab      change scope; FAVORI|
- ctrl+c      quit GoAnime     ctrl+s   choose sources|
- f1          this help     r        from the start|
-     e        episodes|
-LISTS     x        remove|
- type        filter the list     X        clear the list|
- g G         first, last|
+ ↑↓ j k      move     f2          interface language|
+ enter       open, play, resume     enter       search, resu|
+ esc         one step back     tab         change scope; FAV|
+ ctrl+c      quit GoAnime     ctrl+s      choose sources|
+ f1          this help     f3 ctrl+t   choose a theme|
+     r           from the start|
+LISTS     e           episodes|
+ type        filter the list     x           remove|
+ g G         first, last     X           clear the list|
  pgup pgdn   page|
 |
 esc never quits. ctrl+c always does.|
@@ -265,15 +265,15 @@ esc never quits. ctrl+c always does.|
 KEYS|
 |
 EVERY SCREEN    THIS SCREEN - SEARCH|
- up/dn j k   move     f2       interface language|
- enter       open, play, resume     enter    search, resume|
- esc         one step back     tab      change scope; FAVORITES lists your favorites|
- ctrl+c      quit GoAnime     ctrl+s   choose sources|
- f1          this help     r        from the start|
-     e        episodes|
-LISTS     x        remove|
- type        filter the list     X        clear the list|
- g G         first, last|
+ up/dn j k   move     f2          interface language|
+ enter       open, play, resume     enter       search, resume|
+ esc         one step back     tab         change scope; FAVORITES lists your favorites|
+ ctrl+c      quit GoAnime     ctrl+s      choose sources|
+ f1          this help     f3 ctrl+t   choose a theme|
+     r           from the start|
+LISTS     e           episodes|
+ type        filter the list     x           remove|
+ g G         first, last     X           clear the list|
  pgup pgdn   page|
 |
 esc never quits. ctrl+c always does.|
@@ -285,15 +285,15 @@ esc never quits. ctrl+c always does.|
 KEYS|
 |
 EVERY SCREEN    THIS SCREEN - SEARCH|
- up/dn j k   move     f2       interface language|
- enter       open, play, resume     enter    search, resume|
- esc         one step back     tab      change scope; FAVORITES lists your favorites|
- ctrl+c      quit GoAnime     ctrl+s   choose sources|
- f1          this help     r        from the start|
-     e        episodes|
-LISTS     x        remove|
- type        filter the list     X        clear the list|
- g G         first, last|
+ up/dn j k   move     f2          interface language|
+ enter       open, play, resume     enter       search, resume|
+ esc         one step back     tab         change scope; FAVORITES lists your favorites|
+ ctrl+c      quit GoAnime     ctrl+s      choose sources|
+ f1          this help     f3 ctrl+t   choose a theme|
+     r           from the start|
+LISTS     e           episodes|
+ type        filter the list     x           remove|
+ g G         first, last     X           clear the list|
  pgup pgdn   page|
 |
 esc never quits. ctrl+c always does.|
@@ -305,15 +305,15 @@ esc never quits. ctrl+c always does.|
 KEYS|
 |
 EVERY SCREEN    THIS SCREEN - SEARCH|
- up/dn j k   move     f2       interface language|
- enter       open, play, resume     enter    search, resume|
- esc         one step back     tab      change scope; FAVORITES lists your favor|
- ctrl+c      quit GoAnime     ctrl+s   choose sources|
- f1          this help     r        from the start|
-     e        episodes|
-LISTS     x        remove|
- type        filter the list     X        clear the list|
- g G         first, last|
+ up/dn j k   move     f2          interface language|
+ enter       open, play, resume     enter       search, resume|
+ esc         one step back     tab         change scope; FAVORITES lists your fa|
+ ctrl+c      quit GoAnime     ctrl+s      choose sources|
+ f1          this help     f3 ctrl+t   choose a theme|
+     r           from the start|
+LISTS     e           episodes|
+ type        filter the list     x           remove|
+ g G         first, last     X           clear the list|
  pgup pgdn   page|
 |
 esc never quits. ctrl+c always does.|
@@ -325,15 +325,15 @@ esc never quits. ctrl+c always does.|
 KEYS|
 |
 EVERY SCREEN    THIS SCREEN - SEARCH|
- up/dn j k   move     f2       interface language|
- enter       open, play, resume     enter    search, resume|
- esc         one step back     tab      change scope; FAVORI|
- ctrl+c      quit GoAnime     ctrl+s   choose sources|
- f1          this help     r        from the start|
-     e        episodes|
-LISTS     x        remove|
- type        filter the list     X        clear the list|
- g G         first, last|
+ up/dn j k   move     f2          interface language|
+ enter       open, play, resume     enter       search, resu|
+ esc         one step back     tab         change scope; FAV|
+ ctrl+c      quit GoAnime     ctrl+s      choose sources|
+ f1          this help     f3 ctrl+t   choose a theme|
+     r           from the start|
+LISTS     e           episodes|
+ type        filter the list     x           remove|
+ g G         first, last     X           clear the list|
  pgup pgdn   page|
 |
 esc never quits. ctrl+c always does.|
@@ -345,15 +345,15 @@ esc never quits. ctrl+c always does.|
 KEYS|
 |
 EVERY SCREEN    THIS SCREEN - SEARCH|
- up/dn j k   move     f2       interface language|
- enter       open, play, resume     enter    search, resume|
- esc         one step back     tab      change scope; FAVORITES lists your favorites|
- ctrl+c      quit GoAnime     ctrl+s   choose sources|
- f1          this help     r        from the start|
-     e        episodes|
-LISTS     x        remove|
- type        filter the list     X        clear the list|
- g G         first, last|
+ up/dn j k   move     f2          interface language|
+ enter       open, play, resume     enter       search, resume|
+ esc         one step back     tab         change scope; FAVORITES lists your favorites|
+ ctrl+c      quit GoAnime     ctrl+s      choose sources|
+ f1          this help     f3 ctrl+t   choose a theme|
+     r           from the start|
+LISTS     e           episodes|
+ type        filter the list     x           remove|
+ g G         first, last     X           clear the list|
  pgup pgdn   page|
 |
 esc never quits. ctrl+c always does.|
@@ -365,15 +365,15 @@ esc never quits. ctrl+c always does.|
 KEYS|
 |
 EVERY SCREEN    THIS SCREEN - SEARCH|
- up/dn j k   move     f2       interface language|
- enter       open, play, resume     enter    search, resume|
- esc         one step back     tab      change scope; FAVORITES lists your favorites|
- ctrl+c      quit GoAnime     ctrl+s   choose sources|
- f1          this help     r        from the start|
-     e        episodes|
-LISTS     x        remove|
- type        filter the list     X        clear the list|
- g G         first, last|
+ up/dn j k   move     f2          interface language|
+ enter       open, play, resume     enter       search, resume|
+ esc         one step back     tab         change scope; FAVORITES lists your favorites|
+ ctrl+c      quit GoAnime     ctrl+s      choose sources|
+ f1          this help     f3 ctrl+t   choose a theme|
+     r           from the start|
+LISTS     e           episodes|
+ type        filter the list     x           remove|
+ g G         first, last     X           clear the list|
  pgup pgdn   page|
 |
 esc never quits. ctrl+c always does.|
@@ -385,15 +385,15 @@ esc never quits. ctrl+c always does.|
 KEYS|
 |
 EVERY SCREEN    THIS SCREEN - SEARCH|
- up/dn j k   move     f2       interface language|
- enter       open, play, resume     enter    search, resume|
- esc         one step back     tab      change scope; FAVORITES lists your favor|
- ctrl+c      quit GoAnime     ctrl+s   choose sources|
- f1          this help     r        from the start|
-     e        episodes|
-LISTS     x        remove|
- type        filter the list     X        clear the list|
- g G         first, last|
+ up/dn j k   move     f2          interface language|
+ enter       open, play, resume     enter       search, resume|
+ esc         one step back     tab         change scope; FAVORITES lists your fa|
+ ctrl+c      quit GoAnime     ctrl+s      choose sources|
+ f1          this help     f3 ctrl+t   choose a theme|
+     r           from the start|
+LISTS     e           episodes|
+ type        filter the list     x           remove|
+ g G         first, last     X           clear the list|
  pgup pgdn   page|
 |
 esc never quits. ctrl+c always does.|
@@ -405,15 +405,15 @@ esc never quits. ctrl+c always does.|
 KEYS|
 |
 EVERY SCREEN    THIS SCREEN - SEARCH|
- up/dn j k   move     f2       interface language|
- enter       open, play, resume     enter    search, resume|
- esc         one step back     tab      change scope; FAVORI|
- ctrl+c      quit GoAnime     ctrl+s   choose sources|
- f1          this help     r        from the start|
-     e        episodes|
-LISTS     x        remove|
- type        filter the list     X        clear the list|
- g G         first, last|
+ up/dn j k   move     f2          interface language|
+ enter       open, play, resume     enter       search, resu|
+ esc         one step back     tab         change scope; FAV|
+ ctrl+c      quit GoAnime     ctrl+s      choose sources|
+ f1          this help     f3 ctrl+t   choose a theme|
+     r           from the start|
+LISTS     e           episodes|
+ type        filter the list     x           remove|
+ g G         first, last     X           clear the list|
  pgup pgdn   page|
 |
 esc never quits. ctrl+c always does.|
@@ -425,15 +425,15 @@ esc never quits. ctrl+c always does.|
 KEYS|
 |
 EVERY SCREEN    THIS SCREEN - SEARCH|
- up/dn j k   move     f2       interface language|
- enter       open, play, resume     enter    search, resume|
- esc         one step back     tab      change scope; FAVORITES lists your favorites|
- ctrl+c      quit GoAnime     ctrl+s   choose sources|
- f1          this help     r        from the start|
-     e        episodes|
-LISTS     x        remove|
- type        filter the list     X        clear the list|
- g G         first, last|
+ up/dn j k   move     f2          interface language|
+ enter       open, play, resume     enter       search, resume|
+ esc         one step back     tab         change scope; FAVORITES lists your favorites|
+ ctrl+c      quit GoAnime     ctrl+s      choose sources|
+ f1          this help     f3 ctrl+t   choose a theme|
+     r           from the start|
+LISTS     e           episodes|
+ type        filter the list     x           remove|
+ g G         first, last     X           clear the list|
  pgup pgdn   page|
 |
 esc never quits. ctrl+c always does.|
@@ -445,15 +445,15 @@ esc never quits. ctrl+c always does.|
 KEYS|
 |
 EVERY SCREEN    THIS SCREEN - SEARCH|
- up/dn j k   move     f2       interface language|
- enter       open, play, resume     enter    search, resume|
- esc         one step back     tab      change scope; FAVORITES lists your favorites|
- ctrl+c      quit GoAnime     ctrl+s   choose sources|
- f1          this help     r        from the start|
-     e        episodes|
-LISTS     x        remove|
- type        filter the list     X        clear the list|
- g G         first, last|
+ up/dn j k   move     f2          interface language|
+ enter       open, play, resume     enter       search, resume|
+ esc         one step back     tab         change scope; FAVORITES lists your favorites|
+ ctrl+c      quit GoAnime     ctrl+s      choose sources|
+ f1          this help     f3 ctrl+t   choose a theme|
+     r           from the start|
+LISTS     e           episodes|
+ type        filter the list     x           remove|
+ g G         first, last     X           clear the list|
  pgup pgdn   page|
 |
 esc never quits. ctrl+c always does.|
@@ -465,15 +465,15 @@ esc never quits. ctrl+c always does.|
 KEYS|
 |
 EVERY SCREEN    THIS SCREEN - SEARCH|
- up/dn j k   move     f2       interface language|
- enter       open, play, resume     enter    search, resume|
- esc         one step back     tab      change scope; FAVORITES lists your favor|
- ctrl+c      quit GoAnime     ctrl+s   choose sources|
- f1          this help     r        from the start|
-     e        episodes|
-LISTS     x        remove|
- type        filter the list     X        clear the list|
- g G         first, last|
+ up/dn j k   move     f2          interface language|
+ enter       open, play, resume     enter       search, resume|
+ esc         one step back     tab         change scope; FAVORITES lists your fa|
+ ctrl+c      quit GoAnime     ctrl+s      choose sources|
+ f1          this help     f3 ctrl+t   choose a theme|
+     r           from the start|
+LISTS     e           episodes|
+ type        filter the list     x           remove|
+ g G         first, last     X           clear the list|
  pgup pgdn   page|
 |
 esc never quits. ctrl+c always does.|
@@ -485,15 +485,15 @@ esc never quits. ctrl+c always does.|
 KEYS|
 |
 EVERY SCREEN    THIS SCREEN - SEARCH|
- up/dn j k   move     f2       interface language|
- enter       open, play, resume     enter    search, resume|
- esc         one step back     tab      change scope; FAVORI|
- ctrl+c      quit GoAnime     ctrl+s   choose sources|
- f1          this help     r        from the start|
-     e        episodes|
-LISTS     x        remove|
- type        filter the list     X        clear the list|
- g G         first, last|
+ up/dn j k   move     f2          interface language|
+ enter       open, play, resume     enter       search, resu|
+ esc         one step back     tab         change scope; FAV|
+ ctrl+c      quit GoAnime     ctrl+s      choose sources|
+ f1          this help     f3 ctrl+t   choose a theme|
+     r           from the start|
+LISTS     e           episodes|
+ type        filter the list     x           remove|
+ g G         first, last     X           clear the list|
  pgup pgdn   page|
 |
 esc never quits. ctrl+c always does.|

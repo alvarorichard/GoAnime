@@ -349,7 +349,7 @@ ambiente cobrem casos menos comuns:
 | ----------------------------- | ------------------------------------------------------------------------ |
 | `GOANIME_ENABLED_SOURCES`     | Fontes a ativar, separadas por vírgula, como `goyabu`                    |
 | `GOANIME_DISABLED_SOURCES`    | Fontes a ignorar, separadas por vírgula                                  |
-| `GOANIME_THEME`               | `dark`, `light` ou `auto` (padrão): `auto` pergunta o fundo ao terminal uma vez |
+| `GOANIME_THEME`               | `dark`, `light` ou `auto` (padrão): `auto` pergunta o fundo ao terminal uma vez. Qualquer outro valor é o nome de um [tema de cores](#temas) |
 | `GOANIME_LANG`                | `pt-BR` ativa português na interface interativa, da busca à seleção de episódios, reprodução e downloads. O padrão é inglês. |
 | `GOANIME_TERMINAL`            | `conhost` mantém o GoAnime no console clássico do Windows em vez de reabri-lo no Windows Terminal |
 | `GOANIME_PLAIN`               | `1` para o modo simples: sem cores, sem glosas em japonês, só ASCII (igual a `--plain`, `NO_COLOR` ou `TERM=dumb`) |
@@ -374,6 +374,78 @@ Na tela inicial, pressione `F2` para escolher o idioma da interface. Use as seta
 As variáveis de endereço apontam uma fonte para um novo domínio quando o site
 muda, sem esperar uma nova versão.
 
+### Temas
+
+O GoAnime desenha todas as telas a partir de um tema de cores. O padrão,
+`goanime`, usa a paleta do goanime.online e acompanha um terminal escuro ou
+claro. Outros oito acompanham o programa: `high-contrast`, `dracula`, `nord`,
+`gruvbox`, `catppuccin`, `tokyo-night`, `solarized-dark` e `solarized-light`.
+Um tema com uma só paleta a mantém em terminal escuro ou claro; `goanime` e
+`high-contrast` têm as duas e acompanham o terminal.
+
+Na tela inicial, pressione `F3` (ou `Ctrl+T`) para abrir a tela de temas. Mover
+o destaque aplica aquele tema em toda a tela na hora, sem reiniciar. `Enter`
+mantém o tema destacado e o salva para a próxima vez, e `Esc` devolve o tema
+anterior. `n` grava uma cópia do tema destacado para você editar, e `r` lê os
+seus arquivos de tema de novo. As telas abertas depois usam o mesmo tema. Com
+`--plain`, `NO_COLOR` ou `TERM=dumb` não há cores para mudar, então os temas não
+têm efeito.
+
+Pela linha de comando:
+
+```bash
+goanime --list-themes                          # todos os temas e a pasta dos seus
+goanime --theme nord                           # usa um tema nesta execução
+goanime --set-theme dracula                    # salva um tema como padrão
+goanime --new-theme meu --theme-base nord      # cria um arquivo de tema para editar
+```
+
+O tema vem de `--theme`, depois de `GOANIME_THEME` com o nome de um tema, depois
+da escolha salva, depois de `goanime`. Um nome que não existe é um erro em
+`--theme` e `--set-theme`, e é ignorado com um aviso nos outros dois.
+
+Seus próprios temas são arquivos JSON na pasta `themes` (veja
+[Arquivos](#arquivos)). `--new-theme` grava um com todas as cores preenchidas.
+Um arquivo também pode partir de um tema embutido com `base` e definir só as
+cores que muda:
+
+```json
+{
+  "version": 1,
+  "name": "midnight",
+  "description": "Nord com destaque rosa",
+  "base": "nord",
+  "colors": {
+    "accent": "#D6336C",
+    "primary": "#F783AC",
+    "on_accent": "#FFFFFF"
+  }
+}
+```
+
+| Campo         | Significado                                                                                  |
+| ------------- | -------------------------------------------------------------------------------------------- |
+| `name`        | Letras minúsculas, dígitos, `-` e `_`, até 32 caracteres. Padrão: o nome do arquivo. Nomes de temas embutidos, `dark`, `light`, `auto`, `default` e `none` já estão em uso. |
+| `description` | Aparece ao lado do nome na tela de temas e em `--list-themes`.                               |
+| `base`        | Um tema embutido de onde vêm as cores.                                                       |
+| `variant`     | `dark` (padrão) ou `light`: a paleta a usar de `base` e se o tema é desenhado como terminal escuro ou claro. |
+| `colors`      | Cores como `#RGB` ou `#RRGGBB`. Sem `base`, as quatorze obrigatórias precisam estar definidas. |
+
+As cores obrigatórias são `background`, `text`, `soft`, `muted`, `faint`,
+`border`, `raised`, `primary`, `accent`, `on_accent`, `panel`, `panel_text`,
+`panel_muted` e `panel_label`. As opcionais, `selected_muted`,
+`selected_faint`, `panel_tone`, `panel_track`, `panel_code` e
+`panel_code_text`, são calculadas a partir das outras quando faltam. `accent`
+preenche o cabeçalho e a linha destacada, com `on_accent` para o texto sobre
+ela, e `panel` é o fundo do painel de detalhes.
+
+Um arquivo que não é JSON válido, tem uma cor desconhecida ou ilegível, ou um
+nome inválido é ignorado; o GoAnime diz qual na inicialização e `--list-themes`
+o lista. Um tema com cores difíceis de ler (abaixo de 4,5:1 para texto, texto
+suave, texto do painel e texto sobre o destaque, ou 3:1 para texto discreto e
+os destaques) ainda é carregado e aparece como `contraste baixo` na tela de
+temas e como `low contrast` em `--list-themes`.
+
 ## Arquivos
 
 | O quê                   | Linux                                   | macOS                                                     | Windows                                       |
@@ -382,10 +454,12 @@ muda, sem esperar uma nova versão.
 | Downloads               | `~/.local/goanime/downloads/`           | `~/.local/goanime/downloads/`                             | `%USERPROFILE%\.local\goanime\downloads\`     |
 | Logs de depuração       | `~/.local/share/goanime/logs/`          | `~/Library/Logs/GoAnime/`                                 | `%LOCALAPPDATA%\GoAnime\logs\`                 |
 | Shaders do Anime4K      | `~/.config/goanime/anime4k-shaders/`    | `~/Library/Application Support/goanime/anime4k-shaders/`  | `%APPDATA%\goanime\anime4k-shaders\`           |
+| Tema escolhido          | `~/.config/goanime/theme.json`          | `~/Library/Application Support/goanime/theme.json`        | `%APPDATA%\goanime\theme.json`                |
+| Seus temas              | `~/.config/goanime/themes/`             | `~/Library/Application Support/goanime/themes/`           | `%APPDATA%\goanime\themes\`                   |
 | yt-dlp                  | `~/.cache/go-ytdlp/`                    | `~/Library/Caches/go-ytdlp/`                              | `%LOCALAPPDATA%\go-ytdlp\`                      |
 | Fonte japonesa          | `~/.local/share/fonts/goanime/`         | —                                                         | —                                             |
 
-No Linux, as pastas dos shaders e do yt-dlp seguem `XDG_CONFIG_HOME` e
+No Linux, as pastas dos shaders, dos temas e do yt-dlp seguem `XDG_CONFIG_HOME` e
 `XDG_CACHE_HOME` quando estão definidas, e a pasta da fonte segue
 `XDG_DATA_HOME`. Apagar o arquivo de histórico zera
 todo o progresso. Para desinstalar o GoAnime, remova o executável (ou, com o

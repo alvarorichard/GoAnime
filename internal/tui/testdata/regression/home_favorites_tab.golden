@@ -9,7 +9,7 @@ in ALL   PT-BR   ENGLISH   MOVIES/TV    FAVORITES       tab  change|
 FAVORITES|
   You have no favorites yet. Search for a title, then press ctrl+f on it to add it here.|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- ↑↓  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ ↑↓  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === rich 100x30 empty ===
  GOANIME  ゴーアニメ  SEARCH  検索                                         6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -21,7 +21,7 @@ in ALL   PT-BR   ENGLISH   MOVIES/TV    FAVORITES       tab  change|
 FAVORITES|
   You have no favorites yet. Search for a title, then press ctrl+f on it to add it here.|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- ↑↓  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ ↑↓  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === rich 80x24 empty ===
  GOANIME  ゴーアニメ  SEARCH  検索                     6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────|
@@ -33,7 +33,7 @@ in ALL   PT-BR   ENGLISH   MOVIES/TV    FAVORITES       tab  change|
 FAVORITES|
   You have no favorites yet. Search for a title, then press ctrl+f on it to add|
 ────────────────────────────────────────────────────────────────────────────────|
- ↑↓  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ ↑↓  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === rich 60x20 empty ===
  GOANIME  ゴーアニメ  SEARCH  検索|
 ────────────────────────────────────────────────────────────|
@@ -58,7 +58,7 @@ in ALL   PT-BR   ENGLISH   MOVIES/TV    FAVORITES       tab  change|
 FAVORITES|
   You have no favorites yet. Search for a title, then press ctrl+f on it to add it here.|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- ↑↓  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ ↑↓  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === rich 100x30 empty with a query ===
  GOANIME  ゴーアニメ  SEARCH  検索                                         6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -70,7 +70,7 @@ in ALL   PT-BR   ENGLISH   MOVIES/TV    FAVORITES       tab  change|
 FAVORITES|
   You have no favorites yet. Search for a title, then press ctrl+f on it to add it here.|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- ↑↓  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ ↑↓  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === rich 80x24 empty with a query ===
  GOANIME  ゴーアニメ  SEARCH  検索                     6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────|
@@ -82,7 +82,7 @@ in ALL   PT-BR   ENGLISH   MOVIES/TV    FAVORITES       tab  change|
 FAVORITES|
   You have no favorites yet. Search for a title, then press ctrl+f on it to add|
 ────────────────────────────────────────────────────────────────────────────────|
- ↑↓  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ ↑↓  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === rich 60x20 empty with a query ===
  GOANIME  ゴーアニメ  SEARCH  検索|
 ────────────────────────────────────────────────────────────|
@@ -106,7 +106,7 @@ in ALL   PT-BR   ENGLISH   MOVIES/TV    FAVORITES       tab  change|
 FAVORITES  1|
      Frieren: Beyond Journey's End                                                                                  2023 · Anime   AnimeFire|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open favorite    ↑↓  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ enter  open favorite    ↑↓  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === rich 100x30 1 ===
  GOANIME  ゴーアニメ  SEARCH  検索                                         6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -159,7 +159,7 @@ FAVORITES  5|
      Dark                                                                                                              2017 · TV   Pobreflix|
      Mushishi                                                                                                                   2005 · Anime|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open favorite    ↑↓  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ enter  open favorite    ↑↓  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === rich 100x30 5 ===
  GOANIME  ゴーアニメ  SEARCH  検索                                         6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -224,7 +224,7 @@ FAVORITES  5|
      Dark                                                                                                              2017 · TV   Pobreflix|
      Mushishi                                                                                                                   2005 · Anime|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open favorite    ↑↓  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    ctrl+c  quit|
+ enter  open favorite    ↑↓  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === rich 100x30 5 row 3 ===
  GOANIME  ゴーアニメ  SEARCH  検索                                         6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -297,7 +297,7 @@ FAVORITES  13|
      Severance                                                                                                         2022 · TV   Pobreflix|
      Akira                                                                                                         1988 · Movie   AnimesROLL|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open favorite    ↑↓  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ enter  open favorite    ↑↓  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === rich 100x30 13 ===
  GOANIME  ゴーアニメ  SEARCH  検索                                         6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -389,7 +389,7 @@ FAVORITES  13|
      Severance                                                                                                         2022 · TV   Pobreflix|
      Akira                                                                                                         1988 · Movie   AnimesROLL|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open favorite    ↑↓  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    ctrl+c  quit|
+ enter  open favorite    ↑↓  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === rich 100x30 13 row 1 ===
  GOANIME  ゴーアニメ  SEARCH  検索                                         6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -481,7 +481,7 @@ FAVORITES  13|
      Severance                                                                                                         2022 · TV   Pobreflix|
      Akira                                                                                                         1988 · Movie   AnimesROLL|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open favorite    ↑↓  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    ctrl+c  quit|
+ enter  open favorite    ↑↓  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === rich 100x30 13 row 7 ===
  GOANIME  ゴーアニメ  SEARCH  検索                                         6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -574,7 +574,7 @@ FAVORITES  13|
  ▶   Severance                                                                                                         2022 · TV   Pobreflix|
      Akira                                                                                                         1988 · Movie   AnimesROLL|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open favorite    ↑↓  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    ctrl+c  quit|
+ enter  open favorite    ↑↓  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === rich 100x30 13 row 12 ===
  GOANIME  ゴーアニメ  SEARCH  検索                                         6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -666,7 +666,7 @@ FAVORITES  13|
      Severance                                                                                                         2022 · TV   Pobreflix|
  ▶   Akira                                                                                                         1988 · Movie   AnimesROLL|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open favorite    ↑↓  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    ctrl+c  quit|
+ enter  open favorite    ↑↓  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === rich 100x30 13 last ===
  GOANIME  ゴーアニメ  SEARCH  検索                                         6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -758,7 +758,7 @@ FAVORITES  13|
      Severance                                                                                                         2022 · TV   Pobreflix|
      Akira                                                                                                         1988 · Movie   AnimesROLL|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open favorite    ↑↓  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    ctrl+c  quit|
+ enter  open favorite    ↑↓  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === rich 100x30 13 last then home ===
  GOANIME  ゴーアニメ  SEARCH  検索                                         6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -850,7 +850,7 @@ FAVORITES  13|
      Severance                                                                                                         2022 · TV   Pobreflix|
      Akira                                                                                                         1988 · Movie   AnimesROLL|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open favorite    ↑↓  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    ctrl+c  quit|
+ enter  open favorite    ↑↓  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === rich 100x30 13 pgdown ===
  GOANIME  ゴーアニメ  SEARCH  検索                                         6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -942,7 +942,7 @@ FAVORITES  13|
      Severance                                                                                                         2022 · TV   Pobreflix|
      Akira                                                                                                         1988 · Movie   AnimesROLL|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open favorite    ↑↓  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    ctrl+c  quit|
+ enter  open favorite    ↑↓  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === rich 100x30 13 pgdown pgdown pgup ===
  GOANIME  ゴーアニメ  SEARCH  検索                                         6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -1025,7 +1025,7 @@ FAVORITES  4 of 13|
      The Matrix                                                                                                     1999 · Movie   StartFlix|
      Akira                                                                                                         1988 · Movie   AnimesROLL|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open favorite    ↑↓  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ enter  open favorite    ↑↓  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === rich 100x30 filter movie ===
  GOANIME  ゴーアニメ  SEARCH  検索                                         6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -1085,7 +1085,7 @@ FAVORITES  4 of 13|
      The Matrix                                                                                                     1999 · Movie   StartFlix|
      Akira                                                                                                         1988 · Movie   AnimesROLL|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open favorite    ↑↓  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    ctrl+c  quit|
+ enter  open favorite    ↑↓  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === rich 100x30 filter movie row 2 ===
  GOANIME  ゴーアニメ  SEARCH  検索                                         6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -1142,7 +1142,7 @@ in ALL   PT-BR   ENGLISH   MOVIES/TV    FAVORITES       tab  change|
 FAVORITES  1 of 13|
      Pokémon: Aventuras Pokémon                                                                                        1999 · Anime   Goyabu|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open favorite    ↑↓  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ enter  open favorite    ↑↓  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === rich 100x30 filter accent-less pokemon ===
  GOANIME  ゴーアニメ  SEARCH  検索                                         6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -1190,7 +1190,7 @@ in ALL   PT-BR   ENGLISH   MOVIES/TV    FAVORITES       tab  change|
 FAVORITES  1 of 13|
      Pokémon: Aventuras Pokémon                                                                                        1999 · Anime   Goyabu|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open favorite    ↑↓  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ enter  open favorite    ↑↓  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === rich 100x30 filter two words ===
  GOANIME  ゴーアニメ  SEARCH  検索                                         6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -1239,7 +1239,7 @@ FAVORITES  2 of 13|
      Frieren: Beyond Journey's End                                                                                  2023 · Anime   AnimeFire|
      Dandadan                                                                                                       2024 · Anime   AnimeFire|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open favorite    ↑↓  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ enter  open favorite    ↑↓  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === rich 100x30 filter by source ===
  GOANIME  ゴーアニメ  SEARCH  検索                                         6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -1290,7 +1290,7 @@ in ALL   PT-BR   ENGLISH   MOVIES/TV    FAVORITES       tab  change|
 FAVORITES  1 of 13|
      Dandadan                                                                                                       2024 · Anime   AnimeFire|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open favorite    ↑↓  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ enter  open favorite    ↑↓  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === rich 100x30 filter typed ===
  GOANIME  ゴーアニメ  SEARCH  検索                                         6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -1350,7 +1350,7 @@ FAVORITES  13|
      Severance                                                                                                         2022 · TV   Pobreflix|
      Akira                                                                                                         1988 · Movie   AnimesROLL|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open favorite    ↑↓  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    ctrl+c  quit|
+ enter  open favorite    ↑↓  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === rich 100x30 filter typed then row ===
  GOANIME  ゴーアニメ  SEARCH  検索                                         6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -1430,7 +1430,7 @@ in ALL   PT-BR   ENGLISH   MOVIES/TV    FAVORITES       tab  change|
 FAVORITES|
   No favorite matches "zzz qq". Delete a letter to see them all.|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- ↑↓  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ ↑↓  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === rich 100x30 no match ===
  GOANIME  ゴーアニメ  SEARCH  検索                                         6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -1442,7 +1442,7 @@ in ALL   PT-BR   ENGLISH   MOVIES/TV    FAVORITES       tab  change|
 FAVORITES|
   No favorite matches "zzz qq". Delete a letter to see them all.|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- ↑↓  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ ↑↓  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === rich 80x24 no match ===
  GOANIME  ゴーアニメ  SEARCH  検索                     6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────|
@@ -1454,7 +1454,7 @@ in ALL   PT-BR   ENGLISH   MOVIES/TV    FAVORITES       tab  change|
 FAVORITES|
   No favorite matches "zzz qq". Delete a letter to see them all.|
 ────────────────────────────────────────────────────────────────────────────────|
- ↑↓  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ ↑↓  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === rich 60x20 no match ===
  GOANIME  ゴーアニメ  SEARCH  検索|
 ────────────────────────────────────────────────────────────|
@@ -1478,7 +1478,7 @@ in ALL   PT-BR   ENGLISH   MOVIES/TV    FAVORITES       tab  change|
 FAVORITES|
   No favorite matches "zzz". Delete a letter to see them all.|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- ↑↓  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ ↑↓  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === rich 100x30 no match typed ===
  GOANIME  ゴーアニメ  SEARCH  検索                                         6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -1490,7 +1490,7 @@ in ALL   PT-BR   ENGLISH   MOVIES/TV    FAVORITES       tab  change|
 FAVORITES|
   No favorite matches "zzz". Delete a letter to see them all.|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- ↑↓  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ ↑↓  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === rich 80x24 no match typed ===
  GOANIME  ゴーアニメ  SEARCH  検索                     6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────|
@@ -1502,7 +1502,7 @@ in ALL   PT-BR   ENGLISH   MOVIES/TV    FAVORITES       tab  change|
 FAVORITES|
   No favorite matches "zzz". Delete a letter to see them all.|
 ────────────────────────────────────────────────────────────────────────────────|
- ↑↓  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ ↑↓  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === rich 60x20 no match typed ===
  GOANIME  ゴーアニメ  SEARCH  検索|
 ────────────────────────────────────────────────────────────|
@@ -1528,7 +1528,7 @@ in ALL   PT-BR   ENGLISH   MOVIES/TV    FAVORITES       tab  change|
 FAVORITES|
   You have no favorites yet. Search for a title, then press ctrl+f on it to add it here.|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- ↑↓  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ ↑↓  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === rich 100x30 damaged-file notice ===
  GOANIME  ゴーアニメ  SEARCH  検索                                         6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -1543,7 +1543,7 @@ in ALL   PT-BR   ENGLISH   MOVIES/TV    FAVORITES       tab  change|
 FAVORITES|
   You have no favorites yet. Search for a title, then press ctrl+f on it to add it here.|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- ↑↓  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ ↑↓  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === rich 80x24 damaged-file notice ===
  GOANIME  ゴーアニメ  SEARCH  検索                     6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────|
@@ -1558,7 +1558,7 @@ in ALL   PT-BR   ENGLISH   MOVIES/TV    FAVORITES       tab  change|
 FAVORITES|
   You have no favorites yet. Search for a title, then press ctrl+f on it to add|
 ────────────────────────────────────────────────────────────────────────────────|
- ↑↓  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ ↑↓  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === rich 60x20 damaged-file notice ===
  GOANIME  ゴーアニメ  SEARCH  検索|
 ────────────────────────────────────────────────────────────|
@@ -1592,7 +1592,7 @@ FAVORITES  5|
      Dark                                                                                                              2017 · TV   Pobreflix|
      Mushishi                                                                                                                   2005 · Anime|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open favorite    ↑↓  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ enter  open favorite    ↑↓  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === rich 100x30 damaged-file notice with favorites ===
  GOANIME  ゴーアニメ  SEARCH  検索                                         6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -1758,7 +1758,7 @@ in ALL   PT-BR   ENGLISH   MOVIES/TV    FAVORITES       tab  change|
 FAVORITES|
   You have no favorites yet. Search for a title, then press ctrl+f on it to add it here.|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- ↑↓  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ ↑↓  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === rich 100x30 clear question after yes ===
  GOANIME  ゴーアニメ  SEARCH  検索                                         6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -1770,7 +1770,7 @@ in ALL   PT-BR   ENGLISH   MOVIES/TV    FAVORITES       tab  change|
 FAVORITES|
   You have no favorites yet. Search for a title, then press ctrl+f on it to add it here.|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- ↑↓  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ ↑↓  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === rich 80x24 clear question after yes ===
  GOANIME  ゴーアニメ  SEARCH  検索                     6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────|
@@ -1782,7 +1782,7 @@ in ALL   PT-BR   ENGLISH   MOVIES/TV    FAVORITES       tab  change|
 FAVORITES|
   You have no favorites yet. Search for a title, then press ctrl+f on it to add|
 ────────────────────────────────────────────────────────────────────────────────|
- ↑↓  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ ↑↓  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === rich 60x20 clear question after yes ===
  GOANIME  ゴーアニメ  SEARCH  検索|
 ────────────────────────────────────────────────────────────|
@@ -1810,7 +1810,7 @@ FAVORITES  4|
      Dark                                                                                                              2017 · TV   Pobreflix|
      Mushishi                                                                                                                   2005 · Anime|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open favorite    ↑↓  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    ctrl+c  quit|
+ enter  open favorite    ↑↓  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === rich 100x30 remove the first ===
  GOANIME  ゴーアニメ  SEARCH  検索                                         6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -1869,7 +1869,7 @@ FAVORITES  2 of 5|
      Heat                                                                                                           1995 · Movie   StartFlix|
      Dark                                                                                                              2017 · TV   Pobreflix|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open favorite    ↑↓  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ enter  open favorite    ↑↓  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === rich 100x30 remove the last of 5 ===
  GOANIME  ゴーアニメ  SEARCH  検索                                         6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -1931,7 +1931,7 @@ FAVORITES  12|
      Dandadan                                                                                                       2024 · Anime   AnimeFire|
  ▶   Severance                                                                                                         2022 · TV   Pobreflix|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open favorite    ↑↓  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    ctrl+c  quit|
+ enter  open favorite    ↑↓  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === rich 100x30 remove while scrolled ===
  GOANIME  ゴーアニメ  SEARCH  検索                                         6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -2032,7 +2032,7 @@ RECENT  最近|
      namakura gatana                                                                                                               5 results|
      momotarou                                                                                                                      1 result|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- ↑↓  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ ↑↓  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === rich 100x30 from the tab back to ALL ===
  GOANIME  ゴーアニメ  SEARCH  検索                                         6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -2063,7 +2063,7 @@ FAVORITES|
      Dark                                                                      2017 · TV   Pobreflix|
      Mushishi                                                                           2005 · Anime|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- ↑↓  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ ↑↓  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === rich 80x24 from the tab back to ALL ===
  GOANIME  ゴーアニメ  SEARCH  検索                     6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────|
@@ -2088,7 +2088,7 @@ RECENT  最近|
      namakura gatana                                                   5 results|
      momotarou                                                          1 result|
 ────────────────────────────────────────────────────────────────────────────────|
- ↑↓  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ ↑↓  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === rich 60x20 from the tab back to ALL ===
  GOANIME  ゴーアニメ  SEARCH  検索|
 ────────────────────────────────────────────────────────────|
@@ -2121,7 +2121,7 @@ in ALL   PT-BR   ENGLISH   MOVIES/TV    FAVORITES       tab  change|
 FAVORITES  1 of 5|
      Heat                                                                                                           1995 · Movie   StartFlix|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open favorite    ↑↓  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ enter  open favorite    ↑↓  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === rich 100x30 tab keeps the typed query ===
  GOANIME  ゴーアニメ  SEARCH  検索                                         6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -2169,7 +2169,7 @@ in ALL   PT-BR   ENGLISH   MOVIES/TV    [FAVORITES]       tab  change|
 FAVORITES|
   You have no favorites yet. Search for a title, then press ctrl+f on it to add it here.|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- up/dn  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ up/dn  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === plain 100x30 empty ===
  GOANIME   SEARCH                                                          6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -2181,7 +2181,7 @@ in ALL   PT-BR   ENGLISH   MOVIES/TV    [FAVORITES]       tab  change|
 FAVORITES|
   You have no favorites yet. Search for a title, then press ctrl+f on it to add it here.|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- up/dn  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ up/dn  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === plain 80x24 empty ===
  GOANIME   SEARCH                                      6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────|
@@ -2218,7 +2218,7 @@ in ALL   PT-BR   ENGLISH   MOVIES/TV    [FAVORITES]       tab  change|
 FAVORITES|
   You have no favorites yet. Search for a title, then press ctrl+f on it to add it here.|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- up/dn  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ up/dn  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === plain 100x30 empty with a query ===
  GOANIME   SEARCH                                                          6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -2230,7 +2230,7 @@ in ALL   PT-BR   ENGLISH   MOVIES/TV    [FAVORITES]       tab  change|
 FAVORITES|
   You have no favorites yet. Search for a title, then press ctrl+f on it to add it here.|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- up/dn  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ up/dn  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === plain 80x24 empty with a query ===
  GOANIME   SEARCH                                      6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────|
@@ -2266,7 +2266,7 @@ in ALL   PT-BR   ENGLISH   MOVIES/TV    [FAVORITES]       tab  change|
 FAVORITES  1|
      Frieren: Beyond Journey's End                                                                                  2023 · Anime   AnimeFire|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open favorite    up/dn  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ enter  open favorite    up/dn  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === plain 100x30 1 ===
  GOANIME   SEARCH                                                          6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -2319,7 +2319,7 @@ FAVORITES  5|
      Dark                                                                                                              2017 · TV   Pobreflix|
      Mushishi                                                                                                                   2005 · Anime|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open favorite    up/dn  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ enter  open favorite    up/dn  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === plain 100x30 5 ===
  GOANIME   SEARCH                                                          6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -2384,7 +2384,7 @@ FAVORITES  5|
      Dark                                                                                                              2017 · TV   Pobreflix|
      Mushishi                                                                                                                   2005 · Anime|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open favorite    up/dn  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    ctrl+c  quit|
+ enter  open favorite    up/dn  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === plain 100x30 5 row 3 ===
  GOANIME   SEARCH                                                          6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -2457,7 +2457,7 @@ FAVORITES  13|
      Severance                                                                                                         2022 · TV   Pobreflix|
      Akira                                                                                                         1988 · Movie   AnimesROLL|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open favorite    up/dn  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ enter  open favorite    up/dn  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === plain 100x30 13 ===
  GOANIME   SEARCH                                                          6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -2549,7 +2549,7 @@ FAVORITES  13|
      Severance                                                                                                         2022 · TV   Pobreflix|
      Akira                                                                                                         1988 · Movie   AnimesROLL|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open favorite    up/dn  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    ctrl+c  quit|
+ enter  open favorite    up/dn  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === plain 100x30 13 row 1 ===
  GOANIME   SEARCH                                                          6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -2641,7 +2641,7 @@ FAVORITES  13|
      Severance                                                                                                         2022 · TV   Pobreflix|
      Akira                                                                                                         1988 · Movie   AnimesROLL|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open favorite    up/dn  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    ctrl+c  quit|
+ enter  open favorite    up/dn  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === plain 100x30 13 row 7 ===
  GOANIME   SEARCH                                                          6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -2734,7 +2734,7 @@ FAVORITES  13|
 >   Severance                                                                                                          2022 · TV   Pobreflix|
      Akira                                                                                                         1988 · Movie   AnimesROLL|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open favorite    up/dn  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    ctrl+c  quit|
+ enter  open favorite    up/dn  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === plain 100x30 13 row 12 ===
  GOANIME   SEARCH                                                          6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -2826,7 +2826,7 @@ FAVORITES  13|
      Severance                                                                                                         2022 · TV   Pobreflix|
 >   Akira                                                                                                          1988 · Movie   AnimesROLL|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open favorite    up/dn  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    ctrl+c  quit|
+ enter  open favorite    up/dn  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === plain 100x30 13 last ===
  GOANIME   SEARCH                                                          6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -2918,7 +2918,7 @@ FAVORITES  13|
      Severance                                                                                                         2022 · TV   Pobreflix|
      Akira                                                                                                         1988 · Movie   AnimesROLL|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open favorite    up/dn  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    ctrl+c  quit|
+ enter  open favorite    up/dn  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === plain 100x30 13 last then home ===
  GOANIME   SEARCH                                                          6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -3010,7 +3010,7 @@ FAVORITES  13|
      Severance                                                                                                         2022 · TV   Pobreflix|
      Akira                                                                                                         1988 · Movie   AnimesROLL|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open favorite    up/dn  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    ctrl+c  quit|
+ enter  open favorite    up/dn  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === plain 100x30 13 pgdown ===
  GOANIME   SEARCH                                                          6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -3102,7 +3102,7 @@ FAVORITES  13|
      Severance                                                                                                         2022 · TV   Pobreflix|
      Akira                                                                                                         1988 · Movie   AnimesROLL|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open favorite    up/dn  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    ctrl+c  quit|
+ enter  open favorite    up/dn  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === plain 100x30 13 pgdown pgdown pgup ===
  GOANIME   SEARCH                                                          6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -3185,7 +3185,7 @@ FAVORITES  4 of 13|
      The Matrix                                                                                                     1999 · Movie   StartFlix|
      Akira                                                                                                         1988 · Movie   AnimesROLL|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open favorite    up/dn  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ enter  open favorite    up/dn  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === plain 100x30 filter movie ===
  GOANIME   SEARCH                                                          6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -3245,7 +3245,7 @@ FAVORITES  4 of 13|
      The Matrix                                                                                                     1999 · Movie   StartFlix|
      Akira                                                                                                         1988 · Movie   AnimesROLL|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open favorite    up/dn  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    ctrl+c  quit|
+ enter  open favorite    up/dn  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === plain 100x30 filter movie row 2 ===
  GOANIME   SEARCH                                                          6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -3302,7 +3302,7 @@ in ALL   PT-BR   ENGLISH   MOVIES/TV    [FAVORITES]       tab  change|
 FAVORITES  1 of 13|
      Pokémon: Aventuras Pokémon                                                                                        1999 · Anime   Goyabu|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open favorite    up/dn  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ enter  open favorite    up/dn  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === plain 100x30 filter accent-less pokemon ===
  GOANIME   SEARCH                                                          6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -3350,7 +3350,7 @@ in ALL   PT-BR   ENGLISH   MOVIES/TV    [FAVORITES]       tab  change|
 FAVORITES  1 of 13|
      Pokémon: Aventuras Pokémon                                                                                        1999 · Anime   Goyabu|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open favorite    up/dn  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ enter  open favorite    up/dn  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === plain 100x30 filter two words ===
  GOANIME   SEARCH                                                          6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -3399,7 +3399,7 @@ FAVORITES  2 of 13|
      Frieren: Beyond Journey's End                                                                                  2023 · Anime   AnimeFire|
      Dandadan                                                                                                       2024 · Anime   AnimeFire|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open favorite    up/dn  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ enter  open favorite    up/dn  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === plain 100x30 filter by source ===
  GOANIME   SEARCH                                                          6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -3450,7 +3450,7 @@ in ALL   PT-BR   ENGLISH   MOVIES/TV    [FAVORITES]       tab  change|
 FAVORITES  1 of 13|
      Dandadan                                                                                                       2024 · Anime   AnimeFire|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open favorite    up/dn  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ enter  open favorite    up/dn  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === plain 100x30 filter typed ===
  GOANIME   SEARCH                                                          6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -3510,7 +3510,7 @@ FAVORITES  13|
      Severance                                                                                                         2022 · TV   Pobreflix|
      Akira                                                                                                         1988 · Movie   AnimesROLL|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open favorite    up/dn  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    ctrl+c  quit|
+ enter  open favorite    up/dn  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === plain 100x30 filter typed then row ===
  GOANIME   SEARCH                                                          6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -3590,7 +3590,7 @@ in ALL   PT-BR   ENGLISH   MOVIES/TV    [FAVORITES]       tab  change|
 FAVORITES|
   No favorite matches "zzz qq". Delete a letter to see them all.|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- up/dn  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ up/dn  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === plain 100x30 no match ===
  GOANIME   SEARCH                                                          6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -3602,7 +3602,7 @@ in ALL   PT-BR   ENGLISH   MOVIES/TV    [FAVORITES]       tab  change|
 FAVORITES|
   No favorite matches "zzz qq". Delete a letter to see them all.|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- up/dn  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ up/dn  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === plain 80x24 no match ===
  GOANIME   SEARCH                                      6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────|
@@ -3638,7 +3638,7 @@ in ALL   PT-BR   ENGLISH   MOVIES/TV    [FAVORITES]       tab  change|
 FAVORITES|
   No favorite matches "zzz". Delete a letter to see them all.|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- up/dn  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ up/dn  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === plain 100x30 no match typed ===
  GOANIME   SEARCH                                                          6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -3650,7 +3650,7 @@ in ALL   PT-BR   ENGLISH   MOVIES/TV    [FAVORITES]       tab  change|
 FAVORITES|
   No favorite matches "zzz". Delete a letter to see them all.|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- up/dn  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ up/dn  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === plain 80x24 no match typed ===
  GOANIME   SEARCH                                      6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────|
@@ -3688,7 +3688,7 @@ in ALL   PT-BR   ENGLISH   MOVIES/TV    [FAVORITES]       tab  change|
 FAVORITES|
   You have no favorites yet. Search for a title, then press ctrl+f on it to add it here.|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- up/dn  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ up/dn  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === plain 100x30 damaged-file notice ===
  GOANIME   SEARCH                                                          6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -3703,7 +3703,7 @@ in ALL   PT-BR   ENGLISH   MOVIES/TV    [FAVORITES]       tab  change|
 FAVORITES|
   You have no favorites yet. Search for a title, then press ctrl+f on it to add it here.|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- up/dn  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ up/dn  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === plain 80x24 damaged-file notice ===
  GOANIME   SEARCH                                      6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────|
@@ -3752,7 +3752,7 @@ FAVORITES  5|
      Dark                                                                                                              2017 · TV   Pobreflix|
      Mushishi                                                                                                                   2005 · Anime|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open favorite    up/dn  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ enter  open favorite    up/dn  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === plain 100x30 damaged-file notice with favorites ===
  GOANIME   SEARCH                                                          6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -3918,7 +3918,7 @@ in ALL   PT-BR   ENGLISH   MOVIES/TV    [FAVORITES]       tab  change|
 FAVORITES|
   You have no favorites yet. Search for a title, then press ctrl+f on it to add it here.|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- up/dn  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ up/dn  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === plain 100x30 clear question after yes ===
  GOANIME   SEARCH                                                          6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -3930,7 +3930,7 @@ in ALL   PT-BR   ENGLISH   MOVIES/TV    [FAVORITES]       tab  change|
 FAVORITES|
   You have no favorites yet. Search for a title, then press ctrl+f on it to add it here.|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- up/dn  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ up/dn  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === plain 80x24 clear question after yes ===
  GOANIME   SEARCH                                      6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────|
@@ -3970,7 +3970,7 @@ FAVORITES  4|
      Dark                                                                                                              2017 · TV   Pobreflix|
      Mushishi                                                                                                                   2005 · Anime|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open favorite    up/dn  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    ctrl+c  quit|
+ enter  open favorite    up/dn  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === plain 100x30 remove the first ===
  GOANIME   SEARCH                                                          6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -4029,7 +4029,7 @@ FAVORITES  2 of 5|
      Heat                                                                                                           1995 · Movie   StartFlix|
      Dark                                                                                                              2017 · TV   Pobreflix|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open favorite    up/dn  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ enter  open favorite    up/dn  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === plain 100x30 remove the last of 5 ===
  GOANIME   SEARCH                                                          6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -4091,7 +4091,7 @@ FAVORITES  12|
      Dandadan                                                                                                       2024 · Anime   AnimeFire|
 >   Severance                                                                                                          2022 · TV   Pobreflix|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open favorite    up/dn  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    ctrl+c  quit|
+ enter  open favorite    up/dn  move    tab  scope    x  remove    X  clear list    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === plain 100x30 remove while scrolled ===
  GOANIME   SEARCH                                                          6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -4190,7 +4190,7 @@ RECENT|
      namakura gatana                                                                                                               5 results|
      momotarou                                                                                                                      1 result|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- up/dn  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ up/dn  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === plain 100x30 from the tab back to ALL ===
  GOANIME   SEARCH                                                          6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
@@ -4221,7 +4221,7 @@ FAVORITES|
 |
 RECENT|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|
- up/dn  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ up/dn  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === plain 80x24 from the tab back to ALL ===
  GOANIME   SEARCH                                      6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────|
@@ -4279,7 +4279,7 @@ in ALL   PT-BR   ENGLISH   MOVIES/TV    [FAVORITES]       tab  change|
 FAVORITES  1 of 5|
      Heat                                                                                                           1995 · Movie   StartFlix|
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
- enter  open favorite    up/dn  move    tab  scope    f1  help    f2  language    ctrl+c  quit|
+ enter  open favorite    up/dn  move    tab  scope    f1  help    f2  language    f3  theme    ctrl+c  quit|
 === plain 100x30 tab keeps the typed query ===
  GOANIME   SEARCH                                                          6 sources on · Goyabu off|
 ────────────────────────────────────────────────────────────────────────────────────────────────────|

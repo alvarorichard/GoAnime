@@ -338,6 +338,11 @@ type searchHomeModel struct {
 	setSource   SetSourceFunc
 	sources     *sourcesPanel
 
+	// The f3 themes screen: themes is non-nil while it is open. Moving the
+	// highlight re-colors the whole screen at once (applyTheme).
+	themeHost themeHost
+	themes    *themePanel
+
 	result       SearchHomeResult
 	restore      HomeRestore // where the screen was when result was decided
 	err          error
@@ -355,15 +360,7 @@ func newSearchHomeModel(opts SearchHomeOptions) *searchHomeModel { //nolint:gocr
 	input := textinput.New()
 	input.Prompt = drawGlyph("❯ ", "> ")
 	input.Placeholder = searchInputPlaceholder()
-	styles := textinput.DefaultStyles(themeIsDark())
-	styles.Focused.Text = theme.Text
-	styles.Focused.Placeholder = theme.Muted
-	styles.Focused.Prompt = theme.Primary
-	styles.Blurred = styles.Focused
-	styles.Focused.Suggestion = theme.Muted
-	styles.Blurred.Suggestion = theme.Muted
-	styles.Cursor.Color = theme.Primary.GetForeground()
-	styles.Cursor.Shape = tea.CursorBlock
+	styles := homeInputStyles(&theme)
 	input.SetStyles(styles)
 	// The inline ghost text (the rest of the best suggestion, drawn after the
 	// cursor) is driven by syncGhost; the widget's own accept/cycle keys would
@@ -406,6 +403,7 @@ func newSearchHomeModel(opts SearchHomeOptions) *searchHomeModel { //nolint:gocr
 		loadSources:    opts.Sources,
 		setSource:      opts.SetSource,
 		saveLanguage:   saveInterfaceLanguage,
+		themeHost:      realThemeHost(),
 		debounce:       suggestDebounce,
 		sugCursor:      -1,
 	}
@@ -425,9 +423,90 @@ func newSearchHomeModel(opts SearchHomeOptions) *searchHomeModel { //nolint:gocr
 	return m
 }
 
+// homeInputStyles styles the search box from a theme.
+func homeInputStyles(theme *Theme) textinput.Styles {
+	styles := textinput.DefaultStyles(themeIsDark())
+	styles.Focused.Text = theme.Text
+	styles.Focused.Placeholder = theme.Muted
+	styles.Focused.Prompt = theme.Primary
+	styles.Blurred = styles.Focused
+	styles.Focused.Suggestion = theme.Muted
+	styles.Blurred.Suggestion = theme.Muted
+	styles.Cursor.Color = theme.Primary.GetForeground()
+	styles.Cursor.Shape = tea.CursorBlock
+	return styles
+}
+
+// applyTheme re-colors the screen with the theme now in use: the styles every
+// panel draws with, the header and footer, the search box and the name box of
+// the lists. The panels point at m.theme, so they follow without being rebuilt.
+func (m *searchHomeModel) applyTheme() {
+	m.theme = CurrentTheme()
+	m.shell.Theme = m.theme
+	styles := homeInputStyles(&m.theme)
+	m.input.SetStyles(styles)
+	if m.lists != nil {
+		m.lists.restyle(&styles)
+	}
+}
+
+// dialogOpen reports whether the sources or the themes screen is open.
+func (m *searchHomeModel) dialogOpen() bool {
+	return m.themes != nil || m.sources != nil
+}
+
+// updateDialog feeds a key to whichever of the two screens is open.
+func (m *searchHomeModel) updateDialog(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
+	if m.themes != nil {
+		return m.updateThemes(msg)
+	}
+	return m.updateSources(msg)
+}
+
+// openDialog opens the screen a key asks for: ctrl+s the sources, f3 and
+// ctrl+t the themes.
+func (m *searchHomeModel) openDialog(key string) {
+	if isThemeKey(key) {
+		m.openThemes()
+		return
+	}
+	m.openSources()
+}
+
+// openThemes opens the themes screen.
+func (m *searchHomeModel) openThemes() {
+	m.dropSuggestions()
+	m.themes = newThemePanel(&m.theme, m.themeHost)
+}
+
+// updateThemes feeds a key to the open themes screen. A key that changed the
+// colors restyles the whole screen before the next frame, so the theme shows
+// while the screen is still open, as in an editor's theme picker.
+func (m *searchHomeModel) updateThemes(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
+	if msg.String() == "ctrl+c" {
+		m.themes.update(tea.KeyPressMsg{Code: tea.KeyEscape})
+		m.err = ErrSearchHomeCancelled
+		return m, tea.Quit
+	}
+	res := m.themes.update(msg)
+	if res.changed {
+		m.applyTheme()
+	}
+	if res.closed {
+		m.themes = nil
+		if res.message != "" {
+			m.notice = res.message
+			if res.bad {
+				m.notice = singleLine(res.message)
+			}
+		}
+	}
+	return m, nil
+}
+
 // themeIsDark reports the process theme for the input's base styles.
 func themeIsDark() bool {
-	return IsDark()
+	return ThemeIsDark()
 }
 
 func (m *searchHomeModel) rebuildRows() {
@@ -611,8 +690,8 @@ func (m *searchHomeModel) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m, nil
 		}
 		m.notice = ""
-		if m.sources != nil {
-			return m.updateSources(msg)
+		if m.dialogOpen() {
+			return m.updateDialog(msg)
 		}
 		if m.clearing != clearNothing {
 			return m.updateClearQuestion(msg)
@@ -629,8 +708,8 @@ func (m *searchHomeModel) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				m.showHelp = true
 				return m, nil
 			}
-		case "ctrl+s":
-			m.openSources()
+		case "ctrl+s", themeKey, themeKeyAlias:
+			m.openDialog(msg.String())
 			return m, nil
 		case "tab":
 			m.scopeIdx = (m.scopeIdx + 1) % len(m.scopes)
@@ -1206,6 +1285,9 @@ func (e *HomeContinueEntry) enterHint() string {
 
 // dialogHints describes the controls of the active dialog.
 func (m *searchHomeModel) dialogHints() (string, []Hint) {
+	if m.themes != nil {
+		return uiText("Themes", "Temas"), m.themes.hints()
+	}
 	if m.sources != nil {
 		return uiText("Sources", "Fontes"), m.sources.hints()
 	}
@@ -1243,6 +1325,7 @@ func (m *searchHomeModel) hints() []Hint {
 		{Key: "tab", Desc: uiText("scope", "escopo")},
 		helpHint(),
 		{Key: languageKey, Desc: uiText("language", "idioma"), Essential: true},
+		{Key: themeKey, Desc: uiText("theme", "tema")},
 		{Key: "ctrl+c", Desc: uiText("quit", "sair"), Essential: true},
 	}
 	if !m.focusInput {
@@ -1285,6 +1368,8 @@ func (m *searchHomeModel) screenContent() string {
 		body = m.languageMenuView()
 	case m.showHelp:
 		body = m.helpView(width, height)
+	case m.themes != nil:
+		body = m.themes.view(width, height)
 	case m.sources != nil:
 		body = m.sources.view(width)
 	default:
@@ -1302,6 +1387,7 @@ func (m *searchHomeModel) helpView(width, height int) string {
 		{Key: "enter", Desc: uiText("search, resume", "buscar ou retomar")},
 		{Key: "tab", Desc: uiText("change scope; FAVORITES lists your favorites", "mudar escopo ou abrir FAVORITOS")},
 		{Key: "ctrl+s", Desc: uiText("choose sources", "escolher fontes")},
+		{Key: themeKey + " " + themeKeyAlias, Desc: uiText("choose a theme", "escolher um tema")},
 		{Key: "r", Desc: uiText("from the start", "do início")},
 		{Key: "e", Desc: uiText("episodes", "episódios")},
 		{Key: "x", Desc: uiText("remove", "remover")},

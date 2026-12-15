@@ -67,7 +67,7 @@ func SpinnerTheme() spinner.Theme {
 
 func formStyles() *huh.Styles {
 	t := CurrentTheme()
-	s := huh.ThemeBase(IsDark())
+	s := huh.ThemeBase(ThemeIsDark())
 	accent := t.Primary.UnsetBold()
 
 	selector, checked, unchecked := drawGlyph("▶ ", "> "), drawGlyph("✓ ", "x "), drawGlyph("• ", "- ")
