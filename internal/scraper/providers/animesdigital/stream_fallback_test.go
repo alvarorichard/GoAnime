@@ -547,30 +547,67 @@ func TestBlogHosts(t *testing.T) {
 	}
 }
 
-// The caller may leave while a player is being asked: the answer is then that
-// they left, not a fallback and not an episode declared offline.
+// Simulate a response that has already been buffered when cancellation
+// reaches the transport. The caller still observes the original context.
+type bufferedPlayerResponse struct {
+	http.RoundTripper
+	path string
+}
+
+func (b bufferedPlayerResponse) RoundTrip(req *http.Request) (*http.Response, error) {
+	if req.URL.Path == b.path {
+		req = req.WithContext(context.WithoutCancel(req.Context()))
+	}
+	return b.RoundTripper.RoundTrip(req)
+}
+
+// The caller may leave while a player is being asked. Exercise both an
+// interrupted request and a successful response racing the cancellation.
 func TestStreamStopsWhenTheCallerLeavesWhileAPlayerIsAsked(t *testing.T) {
-	for name, path := range map[string]string{"player 1's playlist": fbPlaylist, "player 2's post": "/2026/10/cyberp-ed-2.html"} {
-		t.Run(name, func(t *testing.T) {
+	const post = "/2026/10/cyberp-ed-2.html"
+	const cdn = "/cdn/v1.AbC-token_1"
+	for _, tc := range []struct {
+		name, path string
+		buffered   bool
+	}{
+		{"player 1's playlist", fbPlaylist, false},
+		{"player 2's post", post, false},
+		{"buffered episode page", fbEpisode, true},
+		{"buffered player 1 page", cdn, true},
+		{"buffered player 1 piece", fbPiece, true},
+		{"buffered player 2 post", post, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
 			s, c := newFBSite(t)
 			ctx, cancel := context.WithCancel(t.Context())
 			defer cancel()
+			if tc.buffered {
+				c.http.Transport = bufferedPlayerResponse{c.http.Transport, tc.path}
+			}
 			s.set(func() {
-				s.playlistStatus = 520
+				if tc.path == cdn {
+					s.playerOne = fbCDNIframe
+				}
+				if tc.path == post || tc.path == fbPlaylist {
+					s.playlistStatus = 520
+				}
 				s.onHit = func(hit string) {
-					if hit == path {
+					if hit == tc.path {
 						cancel()
 					}
 				}
 			})
 			got, err := c.GetEpisodeStreamURLContext(ctx, s.srv.URL+fbEpisode)
-			if got != "" || !errors.Is(err, context.Canceled) {
+			if got != "" || !errors.Is(err, context.Canceled) || errors.Is(err, netx.ErrMediaOffline) {
 				t.Fatalf("stream = %q, err = %v; want context.Canceled and nothing", got, err)
 			}
-			if errors.Is(err, netx.ErrMediaOffline) {
-				t.Fatal("a caller who left is not an episode that is offline")
+			if s.hit(tc.path) != 1 {
+				t.Fatalf("expected exactly one request to %s", tc.path)
 			}
-			if path == fbPlaylist && s.hit("/2026/10/cyberp-ed-2.html") != 0 {
+			if (tc.path == fbEpisode || tc.path == cdn) && s.hit(fbPlaylist) != 0 {
+				t.Fatal("the playlist was requested after the caller left")
+			}
+			if tc.path != post && s.hit(post) != 0 {
 				t.Fatal("player 2 was tried after the caller left")
 			}
 		})

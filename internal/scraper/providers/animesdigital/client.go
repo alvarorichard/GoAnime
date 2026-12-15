@@ -527,6 +527,11 @@ func (c *Client) GetEpisodeStreamURL(episodeURL string) (string, error) {
 // GetEpisodeStreamURLContext is the cancellable stream implementation.
 func (c *Client) GetEpisodeStreamURLContext(ctx context.Context, episodeURL string) (string, error) {
 	page, err := c.getDocument(ctx, episodeURL, "stream")
+	// A buffered HTTP response can succeed even after cancellation. Check
+	// the caller's context before accepting each result or trying a fallback.
+	if ctxErr := ctx.Err(); ctxErr != nil {
+		return "", ctxErr
+	}
 	if err != nil {
 		return "", err
 	}
@@ -563,10 +568,11 @@ func (c *Client) GetEpisodeStreamURLContext(ctx context.Context, episodeURL stri
 	// videohls.php?d=<playlist> address is kept for episodes that still use it.
 	var cdnErr error
 	if playerOne == "" && cdnPlayer != "" {
-		if playerOne, cdnErr = c.cdnPlayerFile(ctx, cdnPlayer, episodeURL); cdnErr != nil {
-			if ctx.Err() != nil {
-				return "", ctx.Err()
-			}
+		playerOne, cdnErr = c.cdnPlayerFile(ctx, cdnPlayer, episodeURL)
+		if ctxErr := ctx.Err(); ctxErr != nil {
+			return "", ctxErr
+		}
+		if cdnErr != nil {
 			util.Debug("AnimesDigital player 1's page gave no playlist", "error", cdnErr)
 		}
 	}
@@ -582,21 +588,22 @@ func (c *Client) GetEpisodeStreamURLContext(ctx context.Context, episodeURL stri
 		if err != nil {
 			return "", err
 		}
-		if playerOneErr = c.playlistAnswers(ctx, stream); playerOneErr == nil {
-			return stream, nil
+		playerOneErr = c.playlistAnswers(ctx, stream)
+		if ctxErr := ctx.Err(); ctxErr != nil {
+			return "", ctxErr
 		}
-		if ctx.Err() != nil {
-			return "", ctx.Err()
+		if playerOneErr == nil {
+			return stream, nil
 		}
 		util.Debug("AnimesDigital player 1 does not answer", "error", playerOneErr)
 	}
 	if alternate != "" {
 		stream, err := c.playerTwoStream(ctx, alternate)
+		if ctxErr := ctx.Err(); ctxErr != nil {
+			return "", ctxErr
+		}
 		if err == nil {
 			return stream, nil
-		}
-		if ctx.Err() != nil {
-			return "", ctx.Err()
 		}
 		util.Debug("AnimesDigital player 2 is unusable", "error", err)
 		if playerOne == "" {
