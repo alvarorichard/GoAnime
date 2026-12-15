@@ -114,8 +114,43 @@ func (m *loadingModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 // View fills the terminal with the loading screen.
 func (m *loadingModel) View() tea.View {
-	view := tea.NewView(strings.Join(loadingScreen(&m.theme, m.title, m.frame, max(m.width, 1), max(m.height, 1)), "\n"))
+	frame := 0
+	if m.motion() {
+		// Frame zero is the complete static illustration. Start the live
+		// sequence at the first phase, even before the first tick.
+		frame = m.frame + 1
+	}
+	view := tea.NewView(strings.Join(loadingScreen(&m.theme, m.title, frame, max(m.width, 1), max(m.height, 1)), "\n"))
 	view.AltScreen = true
 	view.WindowTitle = "GoAnime"
 	return view
+}
+
+// RunNERVWait covers slow, non-interactive work between pickers. Fast lookups
+// never switch buffers. Unlike a launch sequence this wait has no minimum
+// duration and always joins the work, even if the renderer exits early.
+func RunNERVWait(title string, work func()) {
+	if !nervInteractive() || !animationsOn() {
+		work()
+		return
+	}
+	waitWithDisplay(work, 2*animInterval, func(done <-chan struct{}) {
+		m := newLoadingModel(title, done)
+		m.minimum = 0
+		_, _ = NewProgram(m, tea.WithInput(nil)).Run()
+	})
+}
+
+func waitWithDisplay(work func(), delay time.Duration, display func(<-chan struct{})) {
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		work()
+	}()
+	select {
+	case <-done:
+	case <-time.After(delay):
+		display(done)
+		<-done
+	}
 }

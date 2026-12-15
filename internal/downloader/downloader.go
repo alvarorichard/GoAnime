@@ -197,9 +197,8 @@ func NewEpisodeDownloaderWithAnime(episodes []models.Episode, animeURL string, a
 		}
 	} else {
 		// Fallback to URL-based directory for backward compatibility
-		userHome, _ := os.UserHomeDir()
 		safeAnimeName := strings.ReplaceAll(player.DownloadFolderFormatter(animeURL), " ", "_")
-		outputDir = filepath.Join(userHome, ".local", "goanime", "downloads", "anime", safeAnimeName)
+		outputDir = filepath.Join(baseDir, safeAnimeName)
 	}
 
 	d := &EpisodeDownloader{

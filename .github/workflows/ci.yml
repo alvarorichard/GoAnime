@@ -311,6 +311,11 @@ jobs:
         shell: bash
         run: go test -count=1 -timeout 20m ./internal/sourcesguard -run '^TestSourcesGuardKillsMutants$'
 
+      - name: Download and NERV guards
+        if: matrix.shard == 'rest'
+        shell: bash
+        run: go test -count=1 -parallel=3 -timeout 20m ./internal/sourcesguard -run '^TestDownload(GuardKillsMutants|FunctionsAreFullyCovered)$'
+
   # The binaries below bundle cfsolve built from upstream's latest commit, as a
   # release does. The cache keeps each platform's binary until upstream moves,
   # so most runs compile nothing.

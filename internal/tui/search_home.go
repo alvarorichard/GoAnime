@@ -288,9 +288,10 @@ const (
 )
 
 type searchHomeModel struct {
-	theme Theme
-	shell Shell
-	input textinput.Model
+	library *downloadBrowser
+	theme   Theme
+	shell   Shell
+	input   textinput.Model
 
 	claimWelcome func() bool
 	welcomeFrame int
@@ -640,6 +641,13 @@ func (m *searchHomeModel) Init() tea.Cmd {
 // Update handles resize, typing, scope tabs, navigation and actions, then
 // refreshes the inline ghost text to match the resulting state.
 func (m *searchHomeModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+	if m.library != nil || (m.language == languageUnset && !m.showHelp && !m.dialogOpen() && m.clearing == clearNothing && (m.lists == nil || m.lists.entry == homeEntryNone)) {
+		if cmd, handled := updateLibrary(&m.library, &m.shell, msg); handled {
+			m.claimWelcome = nil
+			m.welcomeFrame = 0
+			return m, cmd
+		}
+	}
 	if key, ok := msg.(tea.KeyPressMsg); ok && m.handleLanguageKey(key.String()) {
 		if m.err != nil {
 			return m, tea.Quit
@@ -1347,6 +1355,9 @@ func (m *searchHomeModel) hints() []Hint {
 		}
 		hints = append(hints[:2], append([]Hint{{Key: right, Desc: uiText("complete", "completar")}}, hints[2:]...)...)
 	}
+	if localDownloads.lib != nil {
+		hints = append(hints[:len(hints)-1], libraryHint(), hints[len(hints)-1])
+	}
 	hints = m.listsFooter(hints)
 	if hints[0].Desc == "" {
 		return hints[1:]
@@ -1357,6 +1368,9 @@ func (m *searchHomeModel) hints() []Hint {
 // View renders the search box, the scope tabs, the continue and recent
 // lists, and the details panel of the highlighted continue row.
 func (m *searchHomeModel) View() tea.View {
+	if m.library != nil {
+		return m.library.View()
+	}
 	view := tea.NewView(m.screenContent())
 	view.AltScreen = true
 	view.WindowTitle = "GoAnime"
@@ -1398,6 +1412,9 @@ func (m *searchHomeModel) helpView(width, height int) string {
 		{Key: "e", Desc: uiText("episodes", "episódios")},
 		{Key: "x", Desc: uiText("remove", "remover")},
 		{Key: "X", Desc: uiText("clear the list", "limpar a lista")},
+	}
+	if localDownloads.lib != nil {
+		rows = append([]HelpRow{{Key: "f4 ctrl+o", Desc: uiText("downloads and save folder", "downloads e pasta de destino")}}, rows...)
 	}
 	return RenderHelp(&m.theme, uiText("Search", "Busca"), append(rows, m.listsHelpRows()...), nil, width, height)
 }
@@ -1854,6 +1871,9 @@ func (m *searchHomeModel) windowLines(head string, items []homeRowItem, win rowW
 func (m *searchHomeModel) favoritesView(width int) string {
 	if len(m.favoriteAll) == 0 {
 		// Always on the menu, so it can be found before the first favorite.
+		if m.theme.NERV && width < 64 {
+			return m.theme.Muted.Render(uiText("  ctrl+f on a result to save it", "  ctrl+f para salvar um resultado"))
+		}
 		return m.theme.Muted.Render(uiText("  Nothing here yet · press ctrl+f on a result to add it", "  Sem favoritos. Pressione ctrl+f em um resultado para salvá-lo."))
 	}
 	shown := m.favoriteAll[:min(len(m.favoriteAll), homeFavoritesShown)]

@@ -32,6 +32,7 @@ var stepGlosses = map[string]string{
 	"audio":       "音声",
 	"subtitles":   "字幕",
 	"download":    "ダウンロード",
+	"downloads":   "ダウンロード",
 	"offline":     "オフライン",
 	"watch":       "鑑賞",
 	"watch range": "区間",
@@ -41,7 +42,7 @@ var stepPortuguese = map[string]string{
 	"search": "BUSCA", "searching": "BUSCANDO", "results": "RESULTADOS",
 	"seasons": "TEMPORADAS", "episodes": "EPISÓDIOS", "quality": "QUALIDADE",
 	"playback": "REPRODUÇÃO", "player": "REPRODUÇÃO", "next": "A SEGUIR",
-	"audio": "ÁUDIO", "subtitles": "LEGENDAS", "download": "DOWNLOAD",
+	"audio": "ÁUDIO", "subtitles": "LEGENDAS", "download": "DOWNLOAD", "downloads": "DOWNLOADS",
 	"offline": "OFFLINE", "watch": "ASSISTIR", "watch range": "ASSISTIR INTERVALO",
 	"options": "OPÇÕES",
 }

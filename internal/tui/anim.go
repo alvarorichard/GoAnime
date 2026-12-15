@@ -17,7 +17,7 @@ import (
 
 // animInterval is one frame. About eight a second reads as motion and costs a
 // slow link very little: only the cells that changed are sent.
-const animInterval = 120 * time.Millisecond
+const animInterval = time.Second / 8
 
 // NoAnimationEnv turns the motion off when set to anything but "" or "0".
 const NoAnimationEnv = "GOANIME_NO_ANIMATION"

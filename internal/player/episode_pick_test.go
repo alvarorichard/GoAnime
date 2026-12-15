@@ -77,6 +77,8 @@ func TestEpisodePickItems(t *testing.T) {
 	}
 	got := episodePickItems(eps)
 	require.Len(t, got, 2)
+	assert.Equal(t, 1, got[0].Episode)
+	assert.Equal(t, 2, got[1].Episode)
 	assert.Equal(t, "1 · Start", got[0].Label)
 	assert.Equal(t, "2", got[1].Label)
 	assert.Equal(t, "2020-02-02", got[1].Details)

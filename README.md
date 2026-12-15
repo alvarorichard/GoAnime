@@ -220,8 +220,53 @@ goanime "one piece"
 
 Use spaces in the name, not hyphens.
 
-Anime downloads go to `~/.local/goanime/downloads/anime/` unless you pass
-`-o`:
+### Download library
+
+Press **F4** or **Ctrl+O** from Search or Episodes. The library keeps your
+search text and selection intact while you browse.
+
+```bash
+goanime --downloads                           # open the library
+goanime --list-downloads                      # print dates, sizes and paths
+goanime --set-download-dir "$HOME/My Videos"  # save a destination
+goanime --reset-download-dir                  # restore the default folders
+```
+
+| Key | Action |
+| --- | --- |
+| ↑ ↓ or j k | Move through the list |
+| Enter or → | Open a folder or play a video in mpv |
+| ← or Backspace | Go to the parent folder |
+| Tab | Switch between all videos and library folders |
+| / | Search by title, season or file name |
+| o | Sort by date, name or size |
+| i / r | Show details / refresh |
+| n | Create a default folder or paste a path |
+| d | Choose an existing folder as the default |
+| 0 | Restore the original folders |
+| F1 / Esc | Show shortcuts / go back one step |
+
+To create a **new default folder**, press **n** in the library and type a
+path such as `~/Videos/Anime`. Press **Enter** to review, then **Enter** again
+to create and save the folder. Press **Esc** to edit your entry.
+
+To use an **existing folder**, press **d**, highlight the folder and press
+**s**. You can also open it with **Enter** and select **Use this folder**.
+Press **.** to show hidden folders. Inside the folder picker, **n** creates a
+subfolder in the open folder. Changes take effect only after confirmation.
+
+GoAnime remembers the saved folder for anime, movies and TV.
+Use `-o` or `--download-dir` to override it for a single run.
+
+The library includes videos in the default folders, the saved folder and any
+current `-o` folder, including videos you added yourself. Changing destinations
+leaves existing files in place. To revisit an earlier folder, run
+`goanime --downloads -o ~/OldFolder`. Without an interactive terminal,
+`--downloads` prints the list.
+
+### Download from the command line
+
+Anime downloads go to `~/.local/goanime/downloads/anime/` by default.
 
 ```bash
 goanime -d "one piece" 1                  # episode 1
@@ -231,9 +276,9 @@ goanime -d --quality 720p "frieren" 1     # a specific quality
 goanime -d -o ~/Anime "bleach" 10         # a custom directory
 ```
 
-The directory given to `-o` must be inside your home folder.
+Choose a directory inside your home folder without symlinks in the path.
 
-Movies and TV shows use `-dm` and go to `~/.local/goanime/downloads/movies/`:
+Movies and TV shows use `-dm` and default to `~/.local/goanime/downloads/movies/`:
 
 ```bash
 goanime -dm "Interstellar"                # a movie
@@ -447,6 +492,12 @@ Every screen changes with them: each one sits inside a monitor frame under its
 own console title, new screens open from the middle, loading takes the whole
 terminal with the entry plug launch sequence, downloads report on a data
 transfer screen, and confirmations are console windows.
+
+The NERV mission file stays in the terminal between screens. It shows the
+series title, episode count, source and audio when available. On a wide screen,
+the episode picker shows the highlighted episode and your watch progress for
+the whole series, even when you filter the list. The two moving traces on the
+sync graph are decorative. The watched count comes from your local history.
 
 The home screen is a command center of its own. On a wide terminal it has a
 title card, the console on the left (search, continue watching, favorites,

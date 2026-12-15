@@ -222,8 +222,53 @@ goanime "one piece"
 
 Use espaços no nome, não hífens.
 
-Os downloads de anime vão para `~/.local/goanime/downloads/anime/`, a menos
-que você use `-o`:
+### Biblioteca de downloads
+
+Pressione **F4** ou **Ctrl+O** na busca ou na lista de episódios para abrir a
+biblioteca. A seleção e o texto da busca ficam guardados enquanto você navega.
+
+```bash
+goanime --downloads                           # abrir a biblioteca
+goanime --list-downloads                      # listar vídeos, datas, tamanhos e caminhos
+goanime --set-download-dir "$HOME/Meus vídeos" # guardar uma pasta para os próximos downloads
+goanime --reset-download-dir                  # restaurar as pastas padrão
+```
+
+| Tecla | Ação |
+| --- | --- |
+| ↑ ↓ ou j k | Percorrer a lista |
+| Enter ou → | Abrir pasta ou assistir ao vídeo no mpv |
+| ← ou Backspace | Subir uma pasta |
+| Tab | Alternar entre todos os vídeos e as pastas da biblioteca |
+| / | Buscar por título, temporada ou arquivo |
+| o | Ordenar por data, nome ou tamanho |
+| i / r | Ver detalhes / atualizar a lista |
+| n | Criar uma pasta padrão ou colar um caminho |
+| d | Escolher uma pasta existente como padrão |
+| 0 | Restaurar as pastas originais |
+| F1 / Esc | Ver atalhos / voltar um passo |
+
+Para criar uma **nova pasta padrão**, pressione **n** na biblioteca e digite
+`~/Vídeos/Animes`, por exemplo. Pressione **Enter** para revisar o caminho e
+**Enter** de novo para criar e salvar. **Esc** volta para corrigir o texto.
+
+Para usar uma **pasta existente**, pressione **d**, destaque a pasta e use
+**s**. Você também pode entrar com **Enter** e selecionar **Usar esta pasta**.
+Use **.** para ver pastas ocultas. Dentro do seletor, **n** cria uma subpasta
+na pasta aberta. A troca só acontece após a confirmação.
+
+O GoAnime lembra o destino para animes, filmes e séries. Para trocar só nesta
+execução, use `-o` ou `--download-dir`.
+
+A biblioteca lista os vídeos nas pastas padrão, na pasta salva e na pasta
+de `-o` desta execução. Isso inclui outros vídeos que já estavam nessas pastas.
+Mudar de destino não move nem exclui arquivos. Para consultar uma pasta antiga,
+use `goanime --downloads -o ~/PastaAntiga`. Sem terminal interativo,
+`--downloads` imprime a lista.
+
+### Baixar por linha de comando
+
+Por padrão, os animes vão para `~/.local/goanime/downloads/anime/`.
 
 ```bash
 goanime -d "one piece" 1                  # episódio 1
@@ -233,9 +278,9 @@ goanime -d --quality 720p "frieren" 1     # uma qualidade específica
 goanime -d -o ~/Anime "bleach" 10         # outra pasta
 ```
 
-A pasta passada em `-o` precisa estar dentro da sua pasta pessoal.
+Escolha uma pasta dentro da sua pasta pessoal, sem links simbólicos no caminho.
 
-Filmes e séries usam `-dm` e vão para `~/.local/goanime/downloads/movies/`:
+Filmes e séries usam `-dm` e, por padrão, vão para `~/.local/goanime/downloads/movies/`:
 
 ```bash
 goanime -dm "Interestelar"                # um filme
@@ -400,6 +445,12 @@ sob seu próprio título de console, telas novas abrem a partir do meio, o
 carregamento ocupa o terminal inteiro com a sequência de lançamento do plugue de
 entrada, os downloads aparecem em uma tela de transferência de dados e as
 confirmações são janelas do console.
+
+Entre as telas, o arquivo da missão da NERV fica visível no terminal com
+o título, o total de episódios e, quando disponíveis, a fonte e o áudio.
+Em janelas largas, o painel acompanha o episódio destacado. Mesmo ao filtrar
+a lista, a contagem de episódios vistos considera a série inteira e usa o
+histórico local. As duas ondas do gráfico de sincronia são decorativas.
 
 A tela inicial é um centro de comando próprio. Em um terminal largo ela tem um
 cartão de título, o console à esquerda (busca, continuar assistindo, favoritos,

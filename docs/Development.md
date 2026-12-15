@@ -170,6 +170,22 @@ tests when a function has several cases. Tests that wait on timeouts or
 retries belong in a `testing/synctest` bubble, described under
 [Go 1.27 conventions](#slow-tests-testingsynctest-and-httptestnewtestserver).
 
+### Downloads and NERV tests
+
+Run the library and terminal guards from the repository root.
+
+```bash
+go test -short -race ./...
+go test -count=1 -parallel=3 -timeout 20m ./internal/sourcesguard -run '^TestDownload' -v
+```
+
+The mutation suite runs the named tests on the original code first, then
+builds each change with a temporary Go overlay. The coverage check measures
+all statements in the new files and the guarded blocks in shared files.
+To include every changed block in the shared files, set `GOANIME_COVER_BASE`
+to the Git revision before your changes. The coverage test runs its own
+package tests and rejects missing files or uncovered statements.
+
 ## Code style
 
 - Format with `gofmt` and follow standard Go naming.

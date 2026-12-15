@@ -21,7 +21,7 @@ const (
 	nervConsoleMinWidth  = 60
 	nervConsoleMinHeight = 18
 	// The status board needs a second column.
-	nervBoardMinWidth = 98
+	nervBoardMinWidth = 92
 	nervBoardWidth    = 42
 	// The title card needs this many rows.
 	nervHeroMinHeight = 28
@@ -174,13 +174,13 @@ func (m *searchHomeModel) nervConsole(width, height int, alone bool) []string {
 	// Spare rows go to SEELE and the synchro graph; they never push a row of
 	// the lists off the screen.
 	if !alone {
-		if plates := seelePlates(&m.theme, width, frameNo()); len(lines)+len(plates)+1 <= height {
+		const scopeRows = 5 // leave space for both traces and their frame
+		if plates := seelePlates(&m.theme, width, frameNo()); len(lines)+len(plates)+1+scopeRows <= height {
 			lines = append(append(lines, ""), plates...)
 		}
-		if rows := min(height-len(lines)-2, 3); rows > 0 {
-			wave := nervWave(&m.theme.Meter, width-4, rows, frameNo())
-			lines = append(lines, nervSectionBox(&m.theme, uiText("SYNC GRAPH", "GRÁFICO DE SINCRONIA"), "同調波形", strings.Join(wave, "\n"), width)...)
-		}
+	}
+	if room := height - len(lines); room >= 3 {
+		lines = append(lines, syncScope(&m.theme, width, min(room, 8), frameNo())...)
 	}
 	return visibleHomeLines(lines, focusLine, height, noticeStart, notice)
 }
@@ -188,7 +188,7 @@ func (m *searchHomeModel) nervConsole(width, height int, alone bool) []string {
 // nervBoard is the right column: as many of its instruments as fit, the
 // countdown first.
 func (m *searchHomeModel) nervBoard(width, height int) []string {
-	const magiRows = 10
+	const magiRows = 11
 	room := height
 	if room >= 14+magiRows {
 		room -= magiRows // keep the MAGI on screen beside the countdown
@@ -250,7 +250,7 @@ func magiTriad(theme *Theme, stats [3]magiStat, width, frame int) []string {
 	computer := func(i int) []string {
 		style := theme.Muted
 		if i == lit {
-			style = theme.Primary
+			style = theme.PanelLabel.UnsetBackground()
 		}
 		cell := func(text string, s lipgloss.Style) string {
 			text = ansi.Truncate(text, box-2, "")

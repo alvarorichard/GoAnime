@@ -218,10 +218,26 @@ func movieStreamFailedNotice(anime *models.Anime, err error) string {
 var (
 	videoURLFor    = player.GetVideoURLForEpisodeEnhanced
 	episodeDataFor = api.GetEpisodeData
+	episodeStatus  = tui.PrintNERVStatus
 )
 
 func PlayEpisode(
 	ctx context.Context,
+	anime *models.Anime,
+	episodes []models.Episode,
+	episodeNum int,
+	episodeURL string,
+	episodeNumberStr string,
+	discordEnabled bool,
+	isPaused *bool,
+	animeMutex *sync.Mutex,
+) error {
+	return playEpisodeIn(ctx, realFlow(), anime, episodes, episodeNum, episodeURL, episodeNumberStr, discordEnabled, isPaused, animeMutex)
+}
+
+func playEpisodeIn(
+	ctx context.Context,
+	env flowEnv,
 	anime *models.Anime,
 	episodes []models.Episode,
 	episodeNum int,
@@ -282,7 +298,12 @@ func PlayEpisode(
 	// first character of the picker's prompt ("S" of "Select"). A static
 	// log line is the smaller evil — animation is a nice-to-have, the
 	// picker working is not.
-	util.Info(tui.UIText("Loading episode...", "Carregando episódio…"))
+	loading := tui.UIText("Loading episode...", "Carregando episódio…")
+	if episodeStatus(fmt.Sprintf("ENTRY PLUG  //  EP.%02d", episodeNum), loading) {
+		util.Debug(loading)
+	} else {
+		util.Info(loading)
+	}
 
 	var videoURL string
 	var videoErr error
@@ -360,9 +381,13 @@ func PlayEpisode(
 	// Enrich anime with AniList metadata for per-episode season resolution.
 	// This populates the season map so episodes like Black Clover ep 52 go to
 	// Season 02 instead of Season 01.
-	enricher := metadata.NewEnricher()
-	seasonMap, _ := enricher.EnrichAnime(ctx, anime)
-	player.SetSeasonMap(seasonMap)
+	// The source and its quality picker have finished. It is now safe
+	// to animate while waiting for the independent season lookup.
+	lookup := fmt.Sprintf(tui.UIText("Episode %02d · Loading season data", "Episódio %02d · Carregando dados da temporada"), episodeNum)
+	tui.RunNERVWait(lookup+"  /  "+anime.Name, func() {
+		seasonMap, _ := metadata.NewEnricher().EnrichAnime(ctx, anime)
+		player.SetSeasonMap(seasonMap)
+	})
 
 	// Update metadata after enrichment (AniList may have populated IDs)
 	player.SetMediaMeta(&util.MediaMeta{
@@ -374,7 +399,7 @@ func PlayEpisode(
 		MalID:         anime.MalID,
 	})
 
-	playErr := player.HandleDownloadAndPlay(
+	playErr := env.downloadAndPlay(
 		videoURL,
 		episodes,
 		episodeNum,

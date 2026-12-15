@@ -31,6 +31,7 @@ var nervScreens = map[string]nervScreen{
 	"next":        {"NEXT EPISODE PREVIEW", "PRÓXIMO EPISÓDIO", serviceGloss},
 	"audio":       {"COMM CHANNEL", "CANAL DE ÁUDIO", "通信"},
 	"subtitles":   {"TRANSCRIPT", "TRANSCRIÇÃO", "字幕"},
+	"downloads":   {"MEDIA ARCHIVE", "ARQUIVO DE MÍDIA", "保管庫"},
 	"download":    {"DATA TRANSFER", "TRANSFERÊNCIA", "受信"},
 }
 
@@ -146,7 +147,10 @@ func loadingScreen(theme *Theme, title string, frame, width, height int) []strin
 	}
 	head := uiText("ANALYZING", "ANALISANDO")
 	if ShowJapanese() {
-		head = loadingGloss
+		head += " // " + loadingGloss
+	}
+	if width >= 62 {
+		head = "NERV  /  " + nervStation() + "  /  " + head
 	}
 	banner := func(dir int) string {
 		plate := theme.Header.Render(head) // the style pads it
@@ -165,7 +169,7 @@ func loadingScreen(theme *Theme, title string, frame, width, height int) []strin
 	} else {
 		block = []string{banner(1), "", center(name), ""}
 		label := func(en, pt, gloss string) string {
-			if ShowJapanese() {
+			if ShowJapanese() && ansi.StringWidth(gloss+"  "+uiText(en, pt))+2 <= width {
 				return gloss + "  " + uiText(en, pt)
 			}
 			return uiText(en, pt)
@@ -177,9 +181,9 @@ func loadingScreen(theme *Theme, title string, frame, width, height int) []strin
 		for i, phase := range loadingPhases {
 			line := ""
 			if frame >= i*phaseFrames || frame == 0 {
-				mark, style := drawGlyph("■", "#"), theme.Text
+				mark, style := drawGlyph("■", "#"), theme.PanelLabel.UnsetBackground()
 				if frame > 0 && frame < (i+1)*phaseFrames {
-					mark, style = drawGlyph("□", "."), theme.Muted
+					mark, style = drawGlyph("▶", ">"), theme.Primary
 				}
 				text := label(phase.en, phase.pt, phase.gloss)
 				text += strings.Repeat(" ", longest-lipgloss.Width(text))
@@ -192,12 +196,12 @@ func loadingScreen(theme *Theme, title string, frame, width, height int) []strin
 			away = runAwayGloss + "  " + away
 		}
 		block = append(block, "", center(theme.Muted.Render(away)), "")
-		wave := min(width-8, 56)
-		rows := 3
+		wave := min(width-8, 88)
+		rows := min(7, height-16)
 		if height < 20 {
 			rows = 1
 		}
-		for _, line := range nervWave(&theme.Meter, wave, rows, frame) {
+		for _, line := range syncScope(theme, wave+4, rows+2, frame) {
 			block = append(block, center(line))
 		}
 		if len(block)+2 <= height {
@@ -231,7 +235,10 @@ func nervWipe(theme *Theme, content string, step, width, height int) string {
 		return content
 	}
 	lines := strings.Split(content, "\n")
-	half := height * step / (wipeFrames + 1) / 2
+	// Ease out so the central rows are visible on the first frame.
+	span := wipeFrames + 1
+	remaining := span - step
+	half := min(height*(span*span-remaining*remaining)/(2*span*span), height/2-1)
 	top, bottom := height/2-half-1, height/2+half
 	out := make([]string, height)
 	for i := range out {
@@ -280,11 +287,19 @@ func renderNERVTransfer(theme *Theme, t *Transfer, width, frame int) string {
 	}
 	if width >= bootMinWidth {
 		lines = append(lines, "")
+		var trace []string
+		if rule >= 56 && t.State == TransferRunning {
+			trace = nervScope(theme, rule-21, 3, frame)
+		}
 		for i, row := range bigClock(percent) {
 			if i == 2 {
 				row += " %"
 			}
-			lines = append(lines, "  "+style.Render(row))
+			line := "  " + style.Render(row)
+			if trace != nil {
+				line += strings.Repeat(" ", max(18-lipgloss.Width(line), 0)) + theme.Border.Render("│  ") + trace[i]
+			}
+			lines = append(lines, line)
 		}
 		lines = append(lines, "")
 	}

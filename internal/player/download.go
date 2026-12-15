@@ -1765,18 +1765,8 @@ func createEpisodePath(animeURL string, epNum int) (string, error) {
 	}
 
 	// Fallback to URL-based directory for backward compatibility
-	userHome, err := os.UserHomeDir()
-	if err != nil {
-		return "", err
-	}
 	safeAnimeName := strings.ReplaceAll(DownloadFolderFormatter(animeURL), " ", "_")
-	var fallbackBase string
-	if snap.IsMovieOrTV {
-		fallbackBase = filepath.Join(userHome, ".local", "goanime", "downloads", "movies")
-	} else {
-		fallbackBase = filepath.Join(userHome, ".local", "goanime", "downloads", "anime")
-	}
-	downloadDir := filepath.Join(fallbackBase, safeAnimeName)
+	downloadDir := filepath.Join(baseDir, safeAnimeName)
 	if err := os.MkdirAll(downloadDir, 0o700); err != nil {
 		return "", err
 	}

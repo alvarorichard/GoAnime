@@ -65,7 +65,7 @@ func nervLabelRule(theme *Theme, width int, title string, frame int) string {
 		return in + theme.Border.Render(strings.Repeat("─", middle)) + out
 	}
 	left := rest / 2
-	return in + theme.Border.Render(strings.Repeat("─", left)) + theme.Muted.Render(label) +
+	return in + theme.Border.Render(strings.Repeat("─", left)) + theme.Selected.Render(label) +
 		theme.Border.Render(strings.Repeat("─", rest-left)) + out
 }
 
@@ -75,7 +75,11 @@ func nervFooterRule(theme *Theme, width int) string {
 	if width < len(label)+8 {
 		return theme.Border.Render(strings.Repeat("─", width))
 	}
-	return theme.Border.Render(strings.Repeat("─", width-len(label)-2)) + theme.Muted.Render(label) +
+	station := " " + nervStation() + " "
+	if width < len(label)+len(station)+12 {
+		station = ""
+	}
+	return theme.PanelLabel.Render(station) + theme.Border.Render(strings.Repeat("─", width-len(label)-len(station)-2)) + theme.Primary.Render(label) +
 		theme.Border.Render("──")
 }
 

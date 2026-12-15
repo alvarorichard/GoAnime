@@ -126,7 +126,7 @@ func bootText(theme *Theme, frame int) []string {
 		if ShowJapanese() {
 			title += " // " + bootGloss
 		}
-		lines[0] = theme.Primary.Render(title)
+		lines[0] = theme.Header.Render(title)
 	}
 	for i, name := range magiNames {
 		if frame < 4+2*i {
@@ -138,10 +138,10 @@ func bootText(theme *Theme, frame int) []string {
 		}
 		// Padded to one width, so the three line up.
 		pad := strings.Repeat(" ", len(magiNames[1])-len(name))
-		lines[2+i] = theme.Text.Render(mark + " " + name + pad + "   " + word)
+		lines[2+i] = theme.Primary.Render(mark+" "+name+pad) + theme.PanelLabel.Render("  "+word+" ")
 	}
 	if frame >= 11 {
-		lines[6] = theme.Header.Render("GOANIME")
+		lines[6] = theme.Header.Render("GOANIME") + theme.Primary.Render(" // "+nervStation())
 	}
 	if frame >= 13 {
 		lines[7] = theme.Muted.Render(uiText("SYNCHRONIZATION COMPLETE", "SINCRONIZAÇÃO COMPLETA"))
@@ -156,15 +156,15 @@ func bootScreen(theme *Theme, frame, width, height int) []string {
 		canvas[i] = []rune(strings.Repeat(" ", width))
 	}
 	reach := min(len(canvas)/2-1, (width-2)/4)
+	// The three fronts settle into nested rings as the MAGI connect.
 	for ring := range 3 {
-		if r := (frame - ring*4) * 2; r <= reach {
-			octagon(canvas, r)
-		} else if ring == 0 {
-			octagon(canvas, reach)
+		age := min(frame-ring*3, 6)
+		if age > 0 {
+			octagon(canvas, (reach-2*ring)*age/6)
 		}
 	}
 
-	stripes := hazardRun(&theme.Primary, &theme.Border, width, frame, 1)
+	stripes := nervLabelRule(theme, width, "NERV  //  A.T. FIELD", frame)
 	out := []string{stripes, ""}
 	text := bootText(theme, frame)
 	top := (len(canvas) - len(text)) / 2
@@ -172,13 +172,30 @@ func bootScreen(theme *Theme, frame, width, height int) []string {
 	// stub of an inner ring shows between them.
 	window := min(len(magiNames[1])+20, width)
 	left := (width - window) / 2
+	// A pulse crosses the honeycomb on both flanks, clear of the text
+	// window and the field even when the terminal is resized.
+	wing := max(min(left-1, width/2-reach*2-2), 0)
+	slash, back := drawGlyph("╱", "/"), drawGlyph("╲", "\\")
+	tiles := [2]string{slash + "    " + back + "────", back + "────" + slash + "    "}
 	for y, row := range canvas {
-		line := theme.Muted.Render(string(row))
+		line := theme.Primary.Render(string(row[wing : width-wing]))
 		if i := y - top; i >= 0 && i < len(text) {
 			pad := max(window-ansi.StringWidth(text[i]), 0)
-			line = theme.Muted.Render(string(row[:left])) +
+			line = theme.Primary.Render(string(row[wing:left])) +
 				strings.Repeat(" ", pad/2) + text[i] + strings.Repeat(" ", pad-pad/2) +
-				theme.Muted.Render(string(row[left+window:]))
+				theme.Primary.Render(string(row[left+window:width-wing]))
+		}
+		if wing >= 10 {
+			pattern := []rune(strings.Repeat(tiles[y%2], wing/10+1))
+			ink := theme.Faint
+			if abs(y-len(canvas)/2) == (frame-1)%(len(canvas)/2+1) {
+				ink = theme.PanelLabel.UnsetBackground()
+			}
+			side := ink.Render(string(pattern[:wing]))
+			line = side + line + side
+		} else if wing > 0 {
+			pad := strings.Repeat(" ", wing)
+			line = pad + line + pad
 		}
 		out = append(out, line)
 	}

@@ -30,10 +30,12 @@ func HandleSeries(ctx context.Context, anime *models.Anime, episodes []models.Ep
 func runSeries(env flowEnv, ctx context.Context, anime *models.Anime, episodes []models.Episode, totalEpisodes int, discordEnabled bool) error { //nolint:revive // env first keeps call sites readable next to the real wiring
 	env.resetTerminal()
 	env.setEpisodeListCtx(anime.Name, anime.Source, anime.Audio)
-	if anime.IsTV() {
-		fmt.Printf(tui.UIText("The selected TV show has %d episodes.\n", "A série selecionada tem %d episódios.\n"), totalEpisodes)
-	} else {
-		fmt.Printf(tui.UIText("The selected anime is a series with %d episodes.\n", "O anime selecionado tem %d episódios.\n"), totalEpisodes)
+	if !tui.PrintSeriesBriefing(anime.Name, anime.Source, anime.Audio, totalEpisodes, anime.IsTV()) {
+		if anime.IsTV() {
+			fmt.Printf(tui.UIText("The selected TV show has %d episodes.\n", "A série selecionada tem %d episódios.\n"), totalEpisodes)
+		} else {
+			fmt.Printf(tui.UIText("The selected anime is a series with %d episodes.\n", "O anime selecionado tem %d episódios.\n"), totalEpisodes)
+		}
 	}
 	animeMutex := sync.Mutex{}
 	isPaused := false
@@ -68,7 +70,9 @@ func runSeries(env flowEnv, ctx context.Context, anime *models.Anime, episodes [
 
 		switch action {
 		case seriesQuit:
-			log.Println("Quitting application as per user request.")
+			if !tui.PrintNERVStatus("NERV", tui.UIText("Session closed", "Sessão encerrada")) {
+				log.Println("Quitting application as per user request.")
+			}
 			return nil
 
 		case seriesReselectFromServer:
@@ -110,7 +114,9 @@ func runSeries(env flowEnv, ctx context.Context, anime *models.Anime, episodes [
 					return player.ErrBackToAnimeSelection
 				}
 				sel = next
-				fmt.Printf(tui.UIText("Switched to anime: %s with %d episodes.\n", "Anime selecionado: %s, com %d episódios.\n"), anime.Name, totalEpisodes)
+				if !tui.PrintSeriesBriefing(anime.Name, anime.Source, anime.Audio, totalEpisodes, anime.IsTV()) {
+					fmt.Printf(tui.UIText("Switched to anime: %s with %d episodes.\n", "Anime selecionado: %s, com %d episódios.\n"), anime.Name, totalEpisodes)
+				}
 			}
 
 		case seriesNavigate:

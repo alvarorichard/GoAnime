@@ -155,6 +155,7 @@ func TestEpisodePickOptionsContract(t *testing.T) {
 	watched := map[int]episodeWatch{0: {position: 590, duration: 600}}
 	opts := episodePickOptions(eps, watched)
 
+	assert.Equal(t, &tui.EpisodeList{Title: "Mukashi Banashi", Watched: 1}, opts.Episodes)
 	assert.Equal(t, "Search > Mukashi Banashi > Episodes", opts.Breadcrumb)
 	assert.Equal(t, "AnimeFire · Legendado", opts.Context)
 	assert.Equal(t, "resume", opts.Action)
