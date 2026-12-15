@@ -63,17 +63,17 @@ func TestCommandCenterMeta(t *testing.T) {
 
 func TestCommandCenterTiers(t *testing.T) {
 	full := ansi.Strip(commandModel(t, 130, 44, 2).View().Content)
-	for _, want := range []string{"G O A N I M E", "CONTINUE", "FAVORITES", "RECENT", "SEARCH"} {
+	for _, want := range []string{"╱", "╲", "CONTINUE", "FAVORITES", "RECENT", "SEARCH"} {
 		assert.Contains(t, full, want)
 	}
-	for _, ornament := range []string{"SEELE", "SYNC GRAPH", "MAGI", "SORTIE LOG", "SPECIAL AGENCY", "CENTRAL DOGMA", "╱"} {
+	for _, ornament := range []string{"SEELE", "SYNC GRAPH", "MAGI", "SORTIE LOG", "SPECIAL AGENCY", "CENTRAL DOGMA", "╱╱"} {
 		assert.NotContains(t, full, ornament, "the home is quiet")
 	}
 	assert.Contains(t, ansi.Strip(commandModel(t, 130, 44, 0).View().Content), "CLOCK", "nothing to count down")
 	single := ansi.Strip(commandModel(t, 80, 24, 2).View().Content)
 	assert.Contains(t, single, "CONTINUE")
 	assert.NotContains(t, single, "CLOCK", "no second column")
-	assert.NotContains(t, single, "G O A N I M E", "no room for the title card")
+	assert.NotContains(t, single, "╱", "no room for the emblem")
 	small := ansi.Strip(commandModel(t, 50, 16, 2).View().Content)
 	assert.NotContains(t, small, "FAVORITES · ARCHIVE")
 	assert.Contains(t, small, "CONTINUE")
@@ -141,4 +141,60 @@ func TestEpisodeCard(t *testing.T) {
 func TestEpisodeCardMeta(t *testing.T) {
 	assert.NotEmpty(t, cardViolations(func(n int) string { return fmt.Sprintf("第%d話", n) }))
 	assert.NotEmpty(t, cardViolations(func(n int) string { return episodeCard(n % 100) }))
+}
+
+// heroViolations is the contract of the home's emblem: a fixed height, never
+// wider than the terminal, drawn with rings only (the header already names the
+// program, so no letters) and with a blank row above it.
+func heroViolations(draw func(*Theme, int) []string, theme *Theme) []string {
+	var out []string
+	for _, width := range []int{4, 20, 80, 200} {
+		rows := draw(theme, width)
+		if len(rows) != nervHeroRows {
+			out = append(out, "wrong height")
+			continue
+		}
+		for _, row := range rows {
+			if ansi.StringWidth(row) > width {
+				out = append(out, "too wide")
+			}
+			if strings.ContainsAny(ansi.Strip(row), "ABCDEFGHIJKLMNOPQRSTUVWXYZ") {
+				out = append(out, "the emblem spells the name again")
+			}
+		}
+		if strings.TrimSpace(ansi.Strip(rows[0])) != "" {
+			out = append(out, "no air above the emblem")
+		}
+	}
+	wide := ansi.Strip(strings.Join(draw(theme, 200), "\n"))
+	for _, part := range []string{"╱", "╲", "│", "─"} {
+		if !strings.Contains(wide, part) {
+			out = append(out, "no "+part+" in the rings")
+		}
+	}
+	return out
+}
+
+func TestNERVHero(t *testing.T) {
+	theme := nervTheme(t)
+	assert.Empty(t, heroViolations(nervHero, &theme))
+}
+
+func TestNERVHeroMeta(t *testing.T) {
+	theme := nervTheme(t)
+	assert.NotEmpty(t, heroViolations(func(th *Theme, w int) []string { return nervHero(th, w)[1:] }, &theme), "short")
+	assert.NotEmpty(t, heroViolations(func(th *Theme, w int) []string { return nervHero(th, w+9) }, &theme), "too wide")
+	assert.NotEmpty(t, heroViolations(func(th *Theme, w int) []string {
+		rows := nervHero(th, w)
+		rows[2] = th.Primary.Render("GOANIME")
+		return rows
+	}, &theme), "spells the name")
+	assert.NotEmpty(t, heroViolations(func(th *Theme, w int) []string {
+		rows := nervHero(th, w)
+		rows[0] = "x"
+		return rows
+	}, &theme), "no air")
+	assert.NotEmpty(t, heroViolations(func(th *Theme, w int) []string {
+		return append(make([]string, 0, nervHeroRows), strings.Split(strings.Repeat("\n", nervHeroRows-1), "\n")...)
+	}, &theme), "no rings")
 }

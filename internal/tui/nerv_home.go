@@ -8,7 +8,7 @@ import (
 	"github.com/charmbracelet/x/ansi"
 )
 
-// The home screen of the Evangelion themes. It is quiet: a title card, the
+// The home screen of the Evangelion themes. It is quiet: an emblem, the
 // console on the left (the search, then what to continue, the favorites and
 // the recent ones) and, where there is room, one instrument on the right, the
 // time left of the highlighted episode or the clock. It draws the same rows
@@ -21,8 +21,8 @@ const (
 	// The status board needs a second column.
 	nervBoardMinWidth = 92
 	nervBoardWidth    = 42
-	// The title card needs this many rows.
-	nervHeroMinHeight = 24
+	// The emblem needs this many rows.
+	nervHeroMinHeight = 30
 )
 
 // commandHome reports whether the home screen is drawn as the command center.
@@ -40,10 +40,42 @@ func commandColumns(width int) (console, board int) {
 	return width - nervBoardWidth - 2, nervBoardWidth
 }
 
-// nervHero is the title card: the name, spaced out, and room around it. It
-// is three rows tall.
+// nervHero is the emblem under the home's search: the A.T. Field's octagons,
+// two rings, at rest, with a blank row above. The header already names the
+// program, so the emblem carries no text. It is nervHeroRows tall.
+const (
+	nervHeroRows  = 8
+	nervHeroWidth = 17
+)
+
 func nervHero(theme *Theme, width int) []string {
-	return []string{"", ansi.Truncate(theme.Primary.Render("G O A N I M E"), width, ""), ""}
+	const rows = nervHeroRows - 1
+	ring := func(radius int) [][]rune {
+		canvas := make([][]rune, rows)
+		for y := range canvas {
+			canvas[y] = []rune(strings.Repeat(" ", nervHeroWidth))
+		}
+		octagon(canvas, radius)
+		return canvas
+	}
+	outer, inner := ring(3), ring(2)
+	out := make([]string, 1, nervHeroRows)
+	for y := range rows {
+		var line strings.Builder
+		line.WriteString("  ")
+		for x := range nervHeroWidth {
+			switch {
+			case inner[y][x] != ' ':
+				line.WriteString(theme.Primary.Render(string(inner[y][x])))
+			case outer[y][x] != ' ':
+				line.WriteString(theme.Faint.Render(string(outer[y][x])))
+			default:
+				line.WriteByte(' ')
+			}
+		}
+		out = append(out, ansi.Truncate(line.String(), width, ""))
+	}
+	return out
 }
 
 // nervSectionBox frames body under a title, width cells wide.
@@ -60,24 +92,15 @@ func nervSectionBox(theme *Theme, title, gloss, body string, width int) []string
 
 // nervHomeView lays out the command center in width by height cells.
 func (m *searchHomeModel) nervHomeView(width, height int) string {
-	var top []string
-	if height >= nervHeroMinHeight {
-		top = nervHero(&m.theme, width)
-	}
-	bodyHeight := height - len(top)
 	console, board := commandColumns(width)
-	left := m.nervConsole(console, bodyHeight, board == 0)
+	left := m.nervConsole(console, height, board == 0)
 	if board == 0 {
-		return strings.Join(append(top, left...), "\n")
+		return strings.Join(left, "\n")
 	}
-	right := m.nervBoard(board, bodyHeight)
+	right := m.nervBoard(board, height)
 	column := lipgloss.NewStyle().Width(console + 2)
-	body := lipgloss.JoinHorizontal(lipgloss.Top,
-		column.Render(fitBlock(strings.Join(left, "\n"), console, bodyHeight)), strings.Join(right, "\n"))
-	if len(top) == 0 {
-		return body
-	}
-	return strings.Join(top, "\n") + "\n" + body
+	return lipgloss.JoinHorizontal(lipgloss.Top,
+		column.Render(fitBlock(strings.Join(left, "\n"), console, height)), strings.Join(right, "\n"))
 }
 
 // nervConsole is the left column, scrolled to keep the focused line in sight.
@@ -104,6 +127,10 @@ func (m *searchHomeModel) nervConsole(width, height int, alone bool) []string {
 	if question := m.questionView(width); question != "" {
 		add(split(question), 0)
 		notice = lines[noticeStart:]
+	}
+	// The emblem sits under the search, with the lists below it.
+	if height >= nervHeroMinHeight {
+		add(nervHero(&m.theme, width), -1)
 	}
 
 	section := func(kind homeRowKind, title, body string) {

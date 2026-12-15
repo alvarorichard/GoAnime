@@ -12,13 +12,13 @@ import (
 // screen that flashes by looks like a fault.
 const loadingMinimum = 700 * time.Millisecond
 
-// RunLoading shows that something is loading while action runs: a spinner
-// with title, or the NERV loading screen of the Evangelion themes. Call it
-// only with a terminal to draw on. It may return before action does (ctrl+c,
+// RunLoading shows that something is loading while action runs: the loading
+// screen in the colors of the theme in use, or a spinner with title in plain
+// mode. Call it only with a terminal to draw on. It may return before action does (ctrl+c,
 // a terminal error), so the caller waits for action itself.
 func RunLoading(title string, action func()) error {
 	return RunClean(func() error {
-		if CurrentTheme().NERV {
+		if !Plain() {
 			return runNERVLoading(title, action, func(m tea.Model) error {
 				_, err := NewProgram(m).Run()
 				return err

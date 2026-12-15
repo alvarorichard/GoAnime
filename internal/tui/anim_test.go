@@ -8,6 +8,8 @@ import (
 	"github.com/charmbracelet/x/ansi"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+
+	"github.com/alvarorichard/Goanime/v2/internal/themes"
 )
 
 // atFrame draws with the clock at n and puts it back.
@@ -86,6 +88,7 @@ func animClockViolations(build func(tea.Model, func() bool) clock) []string {
 func realClock(inner tea.Model, motion func() bool) clock { return newAnimated(inner, motion) }
 
 func TestAnimationClock(t *testing.T) {
+	nervTheme(t)
 	assert.Empty(t, animClockViolations(realClock))
 }
 
@@ -199,7 +202,7 @@ func TestAnimationsFollowTheThemeAndTheEnvironment(t *testing.T) {
 	assert.False(t, animationsOn())
 	t.Setenv(NoAnimationEnv, "")
 	require.NoError(t, SetActiveTheme("nord"))
-	assert.False(t, animationsOn(), "only the NERV layout moves")
+	assert.True(t, animationsOn(), "every colored theme has its transitions")
 	require.NoError(t, SetActiveTheme("evangelion"))
 	SetPlain(true)
 	t.Cleanup(func() { SetPlain(false) })
@@ -337,4 +340,69 @@ func TestSkippingTheBootSequenceNeverQuitsOrPicks(t *testing.T) {
 		_, _ = m.Update(keyMsg(key))
 		assert.Len(t, screen.got, 1, "%q reaches the screen", key)
 	}
+}
+
+// openingViolations is the contract of the other themes' motion: a screen
+// opens with the wipe, the clock stops once it is open, and the sequence that
+// belongs to Evangelion never plays.
+func openingViolations(build func(tea.Model, func() bool) tea.Model) []string {
+	var out []string
+	animFrame.Store(0)
+	defer animFrame.Store(0)
+	bootPlayed.Store(false)
+	m := build(newSearchHomeModel(SearchHomeOptions{}), func() bool { return true })
+	if m.Init() == nil {
+		out = append(out, "no clock for the opening")
+	}
+	_, _ = m.Update(tea.WindowSizeMsg{Width: 80, Height: 24})
+	if bootPlayed.Load() {
+		out = append(out, "the boot sequence plays outside Evangelion")
+	}
+	opening := m.View().Content
+	for range wipeFrames - 1 {
+		if _, cmd := m.Update(animTickMsg{}); cmd == nil {
+			out = append(out, "the clock stops before the screen is open")
+		}
+	}
+	// The tick that opens the screen is the last one.
+	if _, cmd := m.Update(animTickMsg{}); cmd != nil || frameNo() != 0 {
+		out = append(out, "the clock keeps running on a screen that is open")
+	}
+	if m.View().Content == opening {
+		out = append(out, "the screen did not open")
+	}
+	return out
+}
+
+func TestOtherThemesOpenWithAWipeAndThenStop(t *testing.T) {
+	useThemeFS(t, themes.NewMemFS())
+	SetThemeIsDark(true)
+	for _, name := range []string{"goanime", "nord", "dracula"} {
+		require.NoError(t, SetActiveTheme(name))
+		assert.Empty(t, openingViolations(func(in tea.Model, motion func() bool) tea.Model { return newAnimated(in, motion) }), name)
+	}
+}
+
+func TestOpeningMeta(t *testing.T) {
+	useThemeFS(t, themes.NewMemFS())
+	SetThemeIsDark(true)
+	require.NoError(t, SetActiveTheme("nord"))
+	still := func(in tea.Model, _ func() bool) tea.Model { return newAnimated(in, func() bool { return false }) }
+	assert.NotEmpty(t, openingViolations(still), "a theme that never opens")
+	always := func(in tea.Model, motion func() bool) tea.Model {
+		a := newAnimated(in, motion)
+		return foreverClock{a}
+	}
+	assert.NotEmpty(t, openingViolations(always), "a clock that never stops")
+}
+
+// foreverClock keeps ticking after the screen is open.
+type foreverClock struct{ *animated }
+
+func (f foreverClock) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+	if _, ok := msg.(animTickMsg); ok {
+		f.animated.Update(msg)
+		return f, animTick()
+	}
+	return f.animated.Update(msg)
 }

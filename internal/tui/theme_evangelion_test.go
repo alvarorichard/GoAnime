@@ -57,13 +57,13 @@ func TestEvangelionHomeFitsEverySizeAndStaysQuiet(t *testing.T) {
 			for _, l := range lines {
 				assert.LessOrEqual(t, ansi.StringWidth(l), size[0], "%s %v", name, size)
 			}
-			assert.NotContains(t, screen(m), "╱", "%s %v: stripes are for failures", name, size)
+			assert.NotContains(t, screen(m), "╱╱", "%s %v: stripes are for failures", name, size)
 		}
 	}
 }
 
 func TestPickingEvangelionInTheTUIAddsTheControlRoomAtOnce(t *testing.T) {
-	m, _ := homeWithThemes(t, 100, 30)
+	m, _ := homeWithThemes(t, 100, 44)
 	assert.False(t, m.theme.NERV)
 	send(m, "f3", "end") // "mine" is last; step back to the Evangelion units
 	send(m, "up")
@@ -71,5 +71,5 @@ func TestPickingEvangelionInTheTUIAddsTheControlRoomAtOnce(t *testing.T) {
 	assert.True(t, m.theme.NERV, "the layout follows the highlight while the themes screen is open")
 	send(m, "esc")
 	assert.False(t, m.theme.NERV)
-	assert.NotContains(t, screen(m), "G O A N I M E")
+	assert.NotContains(t, screen(m), "╱")
 }

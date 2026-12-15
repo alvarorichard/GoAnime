@@ -9,11 +9,13 @@ import (
 	tea "charm.land/bubbletea/v2"
 )
 
-// The motion of the NERV layout. It only ever changes colors and characters
-// in cells the screen already draws, so it needs nothing from the terminal
-// beyond what the still layout does: no blink attribute, no graphics, the
-// same over SSH, in a Windows console or in a multiplexer. Plain mode and
-// GOANIME_NO_ANIMATION keep everything still.
+// The motion of the interface. It only ever changes colors and characters in
+// cells the screen already draws, so it needs nothing from the terminal beyond
+// what the still layout does: no blink attribute, no graphics, the same over
+// SSH, in a Windows console or in a multiplexer. Every colored theme opens its
+// screens with a wipe and has the loading screen; the Evangelion themes also
+// keep the clock running for the countdown, the bar's glint and the boot
+// sequence. Plain mode and GOANIME_NO_ANIMATION keep everything still.
 
 // animInterval is one frame. About eight a second reads as motion and costs a
 // slow link very little: only the cells that changed are sent.
@@ -32,13 +34,18 @@ var (
 
 func frameNo() int { return int(animFrame.Load()) }
 
-// animationsOn reports whether the theme in use moves.
+// animationsOn reports whether the interface moves: any colored theme does,
+// unless GOANIME_NO_ANIMATION is set.
 func animationsOn() bool {
 	if v := os.Getenv(NoAnimationEnv); v != "" && v != "0" {
 		return false
 	}
-	return CurrentTheme().NERV
+	return !Plain()
 }
+
+// runsContinuously reports whether the theme in use keeps the clock running
+// for its own motion. The others need it only while a screen opens.
+func runsContinuously() bool { return CurrentTheme().NERV }
 
 type animTickMsg struct{}
 
@@ -67,7 +74,7 @@ func newAnimated(inner tea.Model, motion func() bool) *animated {
 // Init starts the screen and, when the theme moves, the clock. The first time
 // the home screen opens in a run it also starts the boot sequence.
 func (a *animated) Init() tea.Cmd {
-	if _, home := a.inner.(*searchHomeModel); home && a.motion() && bootPlayed.CompareAndSwap(false, true) {
+	if _, home := a.inner.(*searchHomeModel); home && a.motion() && runsContinuously() && bootPlayed.CompareAndSwap(false, true) {
 		a.boot = 1
 	}
 	if a.boot == 0 && a.motion() {
@@ -77,7 +84,7 @@ func (a *animated) Init() tea.Cmd {
 }
 
 func (a *animated) start() tea.Cmd {
-	if a.ticking || !a.motion() {
+	if a.ticking || !a.motion() || (!runsContinuously() && a.wipe == 0) {
 		return nil
 	}
 	a.ticking = true
@@ -98,6 +105,12 @@ func (a *animated) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		animFrame.Add(1)
 		if a.wipe > 0 {
 			a.wipe = (a.wipe + 1) % (wipeFrames + 1)
+		}
+		if !runsContinuously() && a.wipe == 0 && a.boot == 0 {
+			// The screen is open and this theme has nothing else to move.
+			a.ticking = false
+			animFrame.Store(0)
+			return a, nil
 		}
 		if a.boot > 0 {
 			a.boot++

@@ -407,7 +407,7 @@ ambiente cobrem casos menos comuns:
 | `GOANIME_THEME`               | `dark`, `light` ou `auto` (padrão): `auto` pergunta o fundo ao terminal uma vez. Qualquer outro valor é o nome de um [tema de cores](#temas) |
 | `GOANIME_LANG`                | `pt-BR` ativa português na interface interativa, da busca à seleção de episódios, reprodução e downloads. O padrão é inglês. |
 | `GOANIME_TERMINAL`            | `conhost` mantém o GoAnime no console clássico do Windows em vez de reabri-lo no Windows Terminal |
-| `GOANIME_NO_ANIMATION`        | Use `1` para parar o movimento dos temas Evangelion |
+| `GOANIME_NO_ANIMATION`        | Use `1` para parar o movimento e as transições de todos os temas |
 | `GOANIME_PLAIN`               | `1` para o modo simples: sem cores, sem glosas em japonês, só ASCII (igual a `--plain`, `NO_COLOR` ou `TERM=dumb`) |
 | `GOANIME_SKIP_INTRO`          | Use `1` para abrir a busca direto e pular a animação do dragão da primeira execução. |
 | `GOANIME_JAPANESE`            | `1` sempre mostra as glosas em japonês, `0` sempre esconde; sem ela, o GoAnime mostra onde o terminal tem fonte para elas |
@@ -446,14 +446,15 @@ Vermelho e faixas de alerta aparecem apenas quando algo falhou, e a contagem
 fica vermelha no último décimo do episódio. Um tema seu com um deles como `base`
 mantém o layout.
 
-Esses três temas também se movem, pouco: os dois pontos da contagem piscam, um
-brilho percorre a barra de sincronia e uma sequência curta de inicialização toca
-quando o GoAnime abre (digitar ou apertar qualquer tecla pula). Telas novas
-abrem a partir do meio e o carregamento ocupa o terminal inteiro com o nome do
-que carrega e uma linha fina que um trecho brilhante percorre; ele não afirma
-um progresso que não conhece. O movimento usa só cores e texto, então
-funciona em qualquer terminal e por SSH. Use `GOANIME_NO_ANIMATION=1` para
-deixar tudo parado; o modo simples nunca se move.
+Todo tema colorido abre suas telas a partir do meio e mostra uma tela de
+carregamento enquanto algo é buscado: o nome do que carrega e uma linha fina que
+um trecho brilhante percorre, nas cores do próprio tema. Ela não afirma um
+progresso que não conhece. Os temas Evangelion se movem um pouco mais: os dois
+pontos da contagem piscam, um brilho percorre a barra de sincronia e uma
+sequência curta de inicialização toca quando o GoAnime abre (digitar ou apertar
+qualquer tecla pula). O movimento usa só cores e texto, então funciona em
+qualquer terminal e por SSH. Use `GOANIME_NO_ANIMATION=1` para deixar tudo
+parado; o modo simples nunca se move.
 
 Uma só cor de destaque carrega a identidade; a estrutura é cinza e o vermelho é
 só para falha. O japonês aparece apenas onde significa algo: a abertura, um
@@ -468,8 +469,8 @@ painel acompanha o episódio destacado, numerado como a série escreve os
 episódios. Mesmo ao filtrar a lista, a contagem de episódios vistos considera a
 série inteira e usa o histórico local.
 
-A tela inicial é silenciosa: um cartão de título, o console à esquerda (busca,
-continuar assistindo, favoritos e buscas recentes) e, em um terminal largo, um
+A tela inicial é silenciosa: o console à esquerda (busca, um emblema com os
+anéis do A.T. Field logo abaixo, continuar assistindo, favoritos e buscas recentes) e, em um terminal largo, um
 instrumento à direita: a contagem regressiva da bateria do episódio destacado,
 ou a hora local quando não há nenhum. Terminais menores mostram só o console, e os muito pequenos a tela inicial comum.
 

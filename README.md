@@ -455,7 +455,7 @@ common needs:
 | `GOANIME_THEME`               | `dark`, `light` or `auto` (default): `auto` asks the terminal once for its background. Any other value is the name of a [color theme](#themes) |
 | `GOANIME_LANG`                | `pt-BR` enables Portuguese throughout the interactive interface, from search and episode selection to playback and downloads. The default is English. |
 | `GOANIME_TERMINAL`            | `conhost` keeps Windows GoAnime in the classic console instead of reopening it in Windows Terminal |
-| `GOANIME_NO_ANIMATION`        | Set to `1` to stop the motion of the Evangelion themes |
+| `GOANIME_NO_ANIMATION`        | Set to `1` to stop the motion and transitions of every theme |
 | `GOANIME_PLAIN`               | Set to `1` for the plain interface: no colors, no Japanese glosses, ASCII only (same as `--plain`, `NO_COLOR` or `TERM=dumb`) |
 | `GOANIME_SKIP_INTRO`          | Set to `1` to open search immediately and skip the first-launch dragon animation. |
 | `GOANIME_JAPANESE`            | `1` always shows the Japanese glosses, `0` always hides them; unset, GoAnime shows them where the terminal has a font for them |
@@ -493,13 +493,15 @@ stripes appear only when something failed, and the countdown turns red in the
 last tenth of an episode. A theme of yours with one of them as `base` keeps the
 layout.
 
-These three themes also move, a little: the countdown colon blinks, a glint runs
-along the synchro bar, and a short boot sequence plays when GoAnime opens
-(typing or any other key skips it). New screens open from the middle and
-loading takes the whole terminal with the name of what loads and a hairline
-that a bright stretch sweeps along; it claims no progress it does not know. The motion
-uses only colors and text, so it works in any terminal and over SSH. Set
-`GOANIME_NO_ANIMATION=1` to keep everything still; plain mode is always still.
+Every colored theme opens its screens from the middle outward, and shows a
+loading screen while something is fetched: the name of what loads and a
+hairline that a bright stretch sweeps along, in the theme's own colors. It
+claims no progress it does not know. The Evangelion themes also move a little
+more: the countdown colon blinks, a glint runs along the synchro bar, and a
+short boot sequence plays when GoAnime opens (typing or any other key skips
+it). The motion uses only colors and text, so it works in any terminal and over
+SSH. Set `GOANIME_NO_ANIMATION=1` to keep everything still; plain mode is
+always still.
 
 One accent color carries the identity; structure is grey and red is only for
 failure. Japanese appears only where it means something: the opening, a
@@ -514,8 +516,8 @@ episode picker shows the highlighted episode, numbered as the series writes its
 episodes, and your watch progress for the whole series, even when you filter the
 list. The watched count comes from your local history.
 
-The home screen is quiet: a title card, the console on the left (search,
-continue watching, favorites and recent searches) and, on a wide terminal, one
+The home screen is quiet: the console on the left (search, an emblem of the
+A.T. Field rings under it, continue watching, favorites and recent searches) and, on a wide terminal, one
 instrument on the right: the battery countdown of the highlighted episode, or
 the local time when there is none. Smaller terminals get the console
 alone, and very small ones the usual home screen.
