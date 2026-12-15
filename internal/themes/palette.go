@@ -6,9 +6,9 @@
 package themes
 
 import (
+	"encoding/hex"
 	"fmt"
 	"math"
-	"strconv"
 	"strings"
 )
 
@@ -117,11 +117,12 @@ func ParseHex(s string) (r, g, b uint8, err error) {
 	if len(h) != 6 {
 		return 0, 0, 0, fmt.Errorf("%q is not a color: use #RGB or #RRGGBB", s)
 	}
-	v, perr := strconv.ParseUint(h, 16, 32)
+	// Decoding to bytes needs no narrowing conversion.
+	channels, perr := hex.DecodeString(h)
 	if perr != nil {
 		return 0, 0, 0, fmt.Errorf("%q is not a color: use #RGB or #RRGGBB", s)
 	}
-	return uint8(v >> 16), uint8(v >> 8), uint8(v), nil //nolint:gosec // masked to a byte by the conversion
+	return channels[0], channels[1], channels[2], nil
 }
 
 // NormalizeHex returns the color as upper-case "#RRGGBB".
