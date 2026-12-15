@@ -147,7 +147,7 @@ For ARM64, replace `amd64` with `arm64`.
 
 ### From source
 
-With Go 1.27.3 or later:
+With Go 1.27.5 or later:
 
 ```bash
 go install github.com/alvarorichard/Goanime/v2/cmd/goanime@latest
