@@ -28,7 +28,6 @@ var downloadFiles = []string{
 	"internal/tui/downloads.go",
 	"internal/tui/downloads_dialog.go",
 	"internal/tui/downloads_view.go",
-	"internal/tui/nerv_scope.go",
 	"internal/tui/nerv_series.go",
 	"internal/util/downloads.go",
 }
