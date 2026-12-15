@@ -7,6 +7,8 @@ import (
 
 	"charm.land/lipgloss/v2"
 	"golang.org/x/term"
+
+	"github.com/alvarorichard/Goanime/v2/internal/themes"
 )
 
 // Display mode and theme resolution for GoAnime's TUI.
@@ -182,8 +184,10 @@ func IsDark() bool {
 // variant IsDark() asks for, with reverse-video selection when plain (no color to mark the
 // cursor row with).
 func CurrentTheme() Theme {
-	palette, _ := ActiveThemeDef().Palette(IsDark())
+	def := ActiveThemeDef()
+	palette, _ := def.Palette(IsDark())
 	t := BuildTheme(&palette)
+	t.Hazard = def.Decor == themes.DecorHazard && !Plain()
 	if Plain() {
 		applyPlainSelection(&t)
 	}

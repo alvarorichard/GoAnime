@@ -378,8 +378,12 @@ muda, sem esperar uma nova versão.
 
 O GoAnime desenha todas as telas a partir de um tema de cores. O padrão,
 `goanime`, usa a paleta do goanime.online e acompanha um terminal escuro ou
-claro. Outros oito acompanham o programa: `high-contrast`, `dracula`, `nord`,
-`gruvbox`, `catppuccin`, `tokyo-night`, `solarized-dark` e `solarized-light`.
+claro. Outros onze acompanham o programa: `high-contrast`, `dracula`, `nord`,
+`gruvbox`, `catppuccin`, `tokyo-night`, `solarized-dark`, `solarized-light`,
+`evangelion`, `evangelion-unit01` e `evangelion-unit02`. Os três temas
+Evangelion (laranja sobre preto, violeta e verde, vermelho e amarelo) também
+desenham faixas de alerta sob o cabeçalho, e um tema seu com um deles como
+`base` mantém as faixas.
 Um tema com uma só paleta a mantém em terminal escuro ou claro; `goanime` e
 `high-contrast` têm as duas e acompanham o terminal.
 

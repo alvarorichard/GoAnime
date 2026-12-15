@@ -100,7 +100,7 @@ func (s *Shell) Render(body string, hints []Hint) string {
 	separator := s.Theme.Border.Render(strings.Repeat("─", width))
 	return lipgloss.JoinVertical(lipgloss.Left,
 		fitBlock(s.header(width), width, 1),
-		separator,
+		s.headerRule(width),
 		fitBlock(body, width, height),
 		separator,
 		fitBlock(renderHints(&s.Theme, hints, width), width, 1),
@@ -254,4 +254,19 @@ func fitBlock(content string, width, height int) string {
 		lines[index] = ansi.Truncate(lines[index], width, "")
 	}
 	return strings.Join(lines, "\n")
+}
+
+// hazardMinWidth is the narrowest terminal that gets warning stripes; below it
+// they would leave no room for the rule between them.
+const hazardMinWidth = 24
+
+// headerRule is the line under the header: a plain rule, or for a theme with
+// hazard stripes, a block of them at each end.
+func (s *Shell) headerRule(width int) string {
+	if !s.Theme.Hazard || width < hazardMinWidth {
+		return s.Theme.Border.Render(strings.Repeat("─", width))
+	}
+	n := min(width/6, 14)
+	stripes := s.Theme.Primary.Render(strings.Repeat(drawGlyph("╱", "/"), n))
+	return stripes + s.Theme.Border.Render(strings.Repeat("─", width-2*n)) + stripes
 }

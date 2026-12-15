@@ -48,6 +48,8 @@ type Theme struct {
 
 	Meter      lipgloss.Style // the filled part of a bar
 	MeterEmpty lipgloss.Style // the rest of a bar
+
+	Hazard bool // draw warning stripes on the rule under the header
 }
 
 // NewTheme builds the deterministic light or dark GoAnime theme.

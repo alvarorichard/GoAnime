@@ -88,9 +88,11 @@ func ParseFile(data []byte, stem string) (Def, error) {
 	}
 
 	var pal Palette
+	decor := ""
 	isDark := variant != "light"
 	if base := CanonicalName(doc.Base); base != "" {
 		def, ok := builtinByName(base)
+		decor = def.Decor
 		switch {
 		case !ok:
 			errs = append(errs, fmt.Errorf("base %q is not a built-in theme (try: %s)", doc.Base, strings.Join(BuiltinNames(), ", ")))
@@ -132,7 +134,7 @@ func ParseFile(data []byte, stem string) (Def, error) {
 		return Def{}, errors.Join(errs...)
 	}
 
-	def := Def{Name: name, Description: strings.TrimSpace(doc.Description), Custom: true, Warnings: pal.Warnings()}
+	def := Def{Name: name, Description: strings.TrimSpace(doc.Description), Custom: true, Decor: decor, Warnings: pal.Warnings()}
 	if isDark {
 		def.Dark = &pal
 	} else {

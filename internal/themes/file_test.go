@@ -251,3 +251,22 @@ func TestParseFileMeta(t *testing.T) {
 		assert.NotEmpty(t, parseViolations(fn), "mutant not caught: "+name)
 	}
 }
+
+func TestDecorComesFromTheBaseAndSurvivesTheRoundTrip(t *testing.T) {
+	t.Parallel()
+	def, err := ParseFile([]byte(`{"base":"evangelion"}`), "mine")
+	require.NoError(t, err)
+	assert.Equal(t, DecorHazard, def.Decor)
+	def, err = ParseFile([]byte(`{"base":"nord"}`), "mine")
+	require.NoError(t, err)
+	assert.Empty(t, def.Decor)
+
+	hazard := 0
+	for _, d := range Builtin() {
+		if d.Decor == DecorHazard {
+			hazard++
+			assert.Contains(t, d.Name, "evangelion")
+		}
+	}
+	assert.Equal(t, 3, hazard)
+}

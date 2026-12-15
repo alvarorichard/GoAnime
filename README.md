@@ -425,9 +425,12 @@ without waiting for a new release.
 ### Themes
 
 GoAnime draws every screen from one color theme. The default, `goanime`, uses
-the palette of goanime.online and follows a dark or light terminal. Eight more
+the palette of goanime.online and follows a dark or light terminal. Eleven more
 ship with it: `high-contrast`, `dracula`, `nord`, `gruvbox`, `catppuccin`,
-`tokyo-night`, `solarized-dark` and `solarized-light`. A theme with one palette
+`tokyo-night`, `solarized-dark`, `solarized-light`, `evangelion`,
+`evangelion-unit01` and `evangelion-unit02`. The three Evangelion themes (orange
+on black, violet and green, red and yellow) also draw warning stripes under the
+header, and a theme of yours with one of them as `base` keeps the stripes. A theme with one palette
 keeps it on a dark or a light terminal; `goanime` and `high-contrast` have both
 and follow the terminal.
 

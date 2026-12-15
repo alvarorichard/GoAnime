@@ -4,6 +4,10 @@ package themes
 // dark or light to follow the terminal.
 const DefaultName = "goanime"
 
+// DecorHazard draws warning stripes on the rule under the header, as on a
+// control room console.
+const DecorHazard = "hazard"
+
 // Def is one theme: a name and the palette it draws with.
 //
 // A theme with both palettes follows the terminal (Dark on a dark terminal,
@@ -13,6 +17,7 @@ type Def struct {
 	Description string
 	Custom      bool   // read from a file the user wrote
 	Path        string // that file; empty for a built-in
+	Decor       string // "" or DecorHazard
 	Dark        *Palette
 	Light       *Palette
 	// Warnings lists color pairs of a custom theme that are hard to read.
@@ -142,6 +147,42 @@ func Builtin() []Def {
 				Background: "#FDF6E3", Text: "#073642", Soft: "#586E75", Muted: "#657B83", Faint: "#93A1A1",
 				Border: "#EEE8D5", Raised: "#EEE8D5", Primary: "#CB4B16", Accent: "#1F6F8B", OnAccent: "#FDF6E3",
 				Panel: "#073642", PanelText: "#EEE8D5", PanelMuted: "#93A1A1", PanelLabel: "#B58900",
+			},
+		},
+		{
+			Name:        "evangelion",
+			Description: "NERV control room: orange on black, mint telemetry, hazard stripes",
+			Decor:       DecorHazard,
+			Dark: &Palette{
+				Background: "#060405", Text: "#F4E8DC", Soft: "#D9CCC0", Muted: "#A39389", Faint: "#5F4A3A",
+				Border: "#8A4A14", Raised: "#2A1606", Primary: "#F08724", Accent: "#F08724", OnAccent: "#0A0503",
+				Panel: "#140A05", PanelText: "#F4E8DC", PanelMuted: "#B89B82", PanelLabel: "#5EE39B",
+				SelectedMuted: "#3A1C02", SelectedFaint: "#8A4A10", PanelTone: "#7A4312", PanelTrack: "#3D2208",
+				PanelCode: "#F08724", PanelCodeText: "#0A0503",
+			},
+		},
+		{
+			Name:        "evangelion-unit01",
+			Description: "Unit-01: violet armor with neon green, hazard stripes",
+			Decor:       DecorHazard,
+			Dark: &Palette{
+				Background: "#0D0815", Text: "#EDE8F7", Soft: "#CFC5E3", Muted: "#9C8FBD", Faint: "#4A3D6B",
+				Border: "#5B3A9B", Raised: "#22153C", Primary: "#9BE564", Accent: "#9BE564", OnAccent: "#160A2B",
+				Panel: "#1A1030", PanelText: "#EDE8F7", PanelMuted: "#A99BCB", PanelLabel: "#FF9A3C",
+				SelectedMuted: "#2E1757", SelectedFaint: "#4F7D2A", PanelTone: "#5B3A9B", PanelTrack: "#34215C",
+				PanelCode: "#9BE564", PanelCodeText: "#160A2B",
+			},
+		},
+		{
+			Name:        "evangelion-unit02",
+			Description: "Unit-02: signal red with warning yellow, hazard stripes",
+			Decor:       DecorHazard,
+			Dark: &Palette{
+				Background: "#0F0405", Text: "#F7EAE4", Soft: "#E0CBC3", Muted: "#AD918A", Faint: "#64403B",
+				Border: "#8C1D18", Raised: "#2E0B0A", Primary: "#FF6A45", Accent: "#D31914", OnAccent: "#FFFFFF",
+				Panel: "#1C0807", PanelText: "#F7EAE4", PanelMuted: "#C0A099", PanelLabel: "#F3D76A",
+				SelectedMuted: "#FFD9D2", SelectedFaint: "#F08A80", PanelTone: "#8C1D18", PanelTrack: "#47100D",
+				PanelCode: "#F3D76A", PanelCodeText: "#1C0807",
 			},
 		},
 	}
