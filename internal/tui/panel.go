@@ -74,6 +74,9 @@ func fitPanel(theme *Theme, content *panelContent, width, maxHeight int) string 
 		// renders the result below the list as plain text instead.
 		return renderPlainPanel(theme, content, width, maxHeight)
 	}
+	if theme.NERV {
+		return nervPanel(theme, content, width, maxHeight)
+	}
 	panelWidth := width - 1 // the shadow column
 	inner := panelWidth - 4 // two cells of padding each side
 	for _, compact := range []bool{false, true} {

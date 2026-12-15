@@ -382,8 +382,10 @@ claro. Outros onze acompanham o programa: `high-contrast`, `dracula`, `nord`,
 `gruvbox`, `catppuccin`, `tokyo-night`, `solarized-dark`, `solarized-light`,
 `evangelion`, `evangelion-unit01` e `evangelion-unit02`. Os três temas
 Evangelion (laranja sobre preto, violeta e verde, vermelho e amarelo) também
-desenham faixas de alerta sob o cabeçalho, e um tema seu com um deles como
-`base` mantém as faixas.
+mudam o layout para a sala de controle da NERV: faixas de alerta sob o
+cabeçalho, painéis com moldura, o tempo que falta do episódio como contagem
+regressiva da bateria com a taxa de sincronia, e os três MAGI votando enquanto
+as fontes respondem. Um tema seu com um deles como `base` mantém o layout.
 Um tema com uma só paleta a mantém em terminal escuro ou claro; `goanime` e
 `high-contrast` têm as duas e acompanham o terminal.
 
@@ -438,8 +440,8 @@ cores que muda:
 As cores obrigatórias são `background`, `text`, `soft`, `muted`, `faint`,
 `border`, `raised`, `primary`, `accent`, `on_accent`, `panel`, `panel_text`,
 `panel_muted` e `panel_label`. As opcionais, `selected_muted`,
-`selected_faint`, `panel_tone`, `panel_track`, `panel_code` e
-`panel_code_text`, são calculadas a partir das outras quando faltam. `accent`
+`selected_faint`, `panel_tone`, `panel_track`, `panel_code`,
+`panel_code_text` e `alert` (a contagem regressiva do layout Evangelion), são calculadas a partir das outras quando faltam. `accent`
 preenche o cabeçalho e a linha destacada, com `on_accent` para o texto sobre
 ela, e `panel` é o fundo do painel de detalhes.
 

@@ -462,6 +462,10 @@ func renderSourcesPanel(theme *Theme, rows []sourcesPanelRow, off []models.Searc
 		// Tela 9: sources as text, no paper panel, shadow or halftone.
 		return strings.Join(lines, "\n")
 	}
+	if theme.NERV {
+		// The frame's top rule carries the heading.
+		return nervSourcesPanel(theme, lines[1:], done, total, showProgress, width, maxHeight)
+	}
 	if len(lines)+2+1 > maxHeight {
 		return ""
 	}

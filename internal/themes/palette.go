@@ -40,6 +40,7 @@ type Palette struct {
 	PanelTrack    string // the rest of a bar inside a panel
 	PanelCode     string // the fill behind a command line in a panel
 	PanelCodeText string // the command line's text
+	Alert         string // the countdown and warnings of the NERV layout
 }
 
 // Field describes one color of a Palette: the key a theme file uses for it and
@@ -74,6 +75,7 @@ var Fields = []Field{
 	{"panel_track", false, "the rest of a bar inside a panel", func(p *Palette) *string { return &p.PanelTrack }},
 	{"panel_code", false, "the fill behind a command line in a panel", func(p *Palette) *string { return &p.PanelCode }},
 	{"panel_code_text", false, "the command line's text", func(p *Palette) *string { return &p.PanelCodeText }},
+	{"alert", false, "the countdown and warnings of the Evangelion layout", func(p *Palette) *string { return &p.Alert }},
 }
 
 // FieldByKey finds a field by its theme file key.
@@ -203,6 +205,7 @@ func (p *Palette) Resolved() Palette {
 	fill(&r.PanelTrack, Mix(r.Panel, r.PanelText, 0.18))
 	fill(&r.PanelCode, r.PanelText)
 	fill(&r.PanelCodeText, r.Panel)
+	fill(&r.Alert, r.Primary)
 	return r
 }
 

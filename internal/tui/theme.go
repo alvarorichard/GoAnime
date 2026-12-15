@@ -49,7 +49,9 @@ type Theme struct {
 	Meter      lipgloss.Style // the filled part of a bar
 	MeterEmpty lipgloss.Style // the rest of a bar
 
-	Hazard bool // draw warning stripes on the rule under the header
+	NERV       bool           // draw the NERV layout (Evangelion themes)
+	Alert      lipgloss.Style // the countdown and its banner, inside a panel
+	NERVBorder lipgloss.Style // the frame of a NERV panel
 }
 
 // NewTheme builds the deterministic light or dark GoAnime theme.
@@ -100,5 +102,8 @@ func BuildTheme(p *themes.Palette) Theme {
 
 		Meter:      c(p.Primary),
 		MeterEmpty: c(p.Border),
+
+		Alert:      onPanel.Foreground(lipgloss.Color(p.Alert)).Bold(true),
+		NERVBorder: onPanel.Foreground(lipgloss.Color(p.Primary)),
 	}
 }

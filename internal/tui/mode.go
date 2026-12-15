@@ -187,7 +187,7 @@ func CurrentTheme() Theme {
 	def := ActiveThemeDef()
 	palette, _ := def.Palette(IsDark())
 	t := BuildTheme(&palette)
-	t.Hazard = def.Decor == themes.DecorHazard && !Plain()
+	t.NERV = def.Decor == themes.DecorNERV && !Plain()
 	if Plain() {
 		applyPlainSelection(&t)
 	}

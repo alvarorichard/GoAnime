@@ -97,12 +97,11 @@ func (s *Shell) ContentSize() (width, height int) {
 // Render wraps body content in the header, the rules and the key footer.
 func (s *Shell) Render(body string, hints []Hint) string {
 	width, height := s.ContentSize()
-	separator := s.Theme.Border.Render(strings.Repeat("─", width))
 	return lipgloss.JoinVertical(lipgloss.Left,
 		fitBlock(s.header(width), width, 1),
-		s.headerRule(width),
+		s.rule(width, nervHeaderRule),
 		fitBlock(body, width, height),
-		separator,
+		s.rule(width, nervFooterRule),
 		fitBlock(renderHints(&s.Theme, hints, width), width, 1),
 	)
 }
@@ -114,9 +113,17 @@ func (s *Shell) Render(body string, hints []Hint) string {
 // (ShowJapanese), since they would render as boxes.
 func (s *Shell) header(width int) string {
 	block := s.Theme.Header.Render("GOANIME")
+	brand := brandGloss
 	steps := breadcrumbSteps(s.Breadcrumb)
 	context := singleLine(s.Context)
 	showGloss := ShowJapanese()
+	plate := ""
+	if s.Theme.NERV {
+		brand = nervBrand(showGloss)
+		if width >= nervPlateMinCol {
+			plate = "  " + s.Theme.Tag.Render(patternPlate)
+		}
+	}
 
 	type layout struct {
 		brandGloss, stepGloss, context bool
@@ -130,11 +137,12 @@ func (s *Shell) header(width int) string {
 		{trail: min(len(steps), 1)},
 	}
 	for _, l := range layouts {
-		l.brandGloss = l.brandGloss && showGloss
+		// The NERV name needs no Japanese font; the katakana does.
+		l.brandGloss = l.brandGloss && (showGloss || s.Theme.NERV)
 		l.stepGloss = l.stepGloss && showGloss
 		left := block
 		if l.brandGloss {
-			left += s.Theme.Gloss.Render(" " + brandGloss)
+			left += s.Theme.Gloss.Render(" " + brand)
 		}
 		if l.trail > 0 {
 			left += "  " + s.renderTrail(steps, l.trail, l.stepGloss)
@@ -144,6 +152,9 @@ func (s *Shell) header(width int) string {
 		}
 		if l.context && context != "" {
 			right := s.Theme.Muted.Render(context)
+			if plate != "" && lipgloss.Width(left)+lipgloss.Width(right)+lipgloss.Width(plate)+2 <= width {
+				right += plate
+			}
 			gap := width - lipgloss.Width(left) - lipgloss.Width(right)
 			if gap < 2 {
 				continue
@@ -256,17 +267,11 @@ func fitBlock(content string, width, height int) string {
 	return strings.Join(lines, "\n")
 }
 
-// hazardMinWidth is the narrowest terminal that gets warning stripes; below it
-// they would leave no room for the rule between them.
-const hazardMinWidth = 24
-
-// headerRule is the line under the header: a plain rule, or for a theme with
-// hazard stripes, a block of them at each end.
-func (s *Shell) headerRule(width int) string {
-	if !s.Theme.Hazard || width < hazardMinWidth {
-		return s.Theme.Border.Render(strings.Repeat("─", width))
+// rule is the line above or below the body: plain, or the NERV one of the
+// theme in use.
+func (s *Shell) rule(width int, nerv func(*Theme, int) string) string {
+	if s.Theme.NERV {
+		return nerv(&s.Theme, width)
 	}
-	n := min(width/6, 14)
-	stripes := s.Theme.Primary.Render(strings.Repeat(drawGlyph("╱", "/"), n))
-	return stripes + s.Theme.Border.Render(strings.Repeat("─", width-2*n)) + stripes
+	return s.Theme.Border.Render(strings.Repeat("─", width))
 }

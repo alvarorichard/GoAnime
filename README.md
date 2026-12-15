@@ -429,8 +429,11 @@ the palette of goanime.online and follows a dark or light terminal. Eleven more
 ship with it: `high-contrast`, `dracula`, `nord`, `gruvbox`, `catppuccin`,
 `tokyo-night`, `solarized-dark`, `solarized-light`, `evangelion`,
 `evangelion-unit01` and `evangelion-unit02`. The three Evangelion themes (orange
-on black, violet and green, red and yellow) also draw warning stripes under the
-header, and a theme of yours with one of them as `base` keeps the stripes. A theme with one palette
+on black, violet and green, red and yellow) also change the layout into the NERV
+control room: warning stripes under the header, framed panels, the time left of
+an episode as a battery countdown with its synchro ratio, and the three MAGI
+voting while the sources answer. A theme of yours with one of them as `base`
+keeps the layout. A theme with one palette
 keeps it on a dark or a light terminal; `goanime` and `high-contrast` have both
 and follow the terminal.
 
@@ -484,8 +487,8 @@ a built-in theme with `base` and set only the colors it changes:
 The required colors are `background`, `text`, `soft`, `muted`, `faint`,
 `border`, `raised`, `primary`, `accent`, `on_accent`, `panel`, `panel_text`,
 `panel_muted` and `panel_label`. The optional ones, `selected_muted`,
-`selected_faint`, `panel_tone`, `panel_track`, `panel_code` and
-`panel_code_text`, are worked out from the others when left out. `accent` fills
+`selected_faint`, `panel_tone`, `panel_track`, `panel_code`,
+`panel_code_text` and `alert` (the countdown of the Evangelion layout), are worked out from the others when left out. `accent` fills
 the header and the highlighted row, with `on_accent` for the text on it, and
 `panel` is the fill of the details panel.
 

@@ -256,17 +256,27 @@ func TestDecorComesFromTheBaseAndSurvivesTheRoundTrip(t *testing.T) {
 	t.Parallel()
 	def, err := ParseFile([]byte(`{"base":"evangelion"}`), "mine")
 	require.NoError(t, err)
-	assert.Equal(t, DecorHazard, def.Decor)
+	assert.Equal(t, DecorNERV, def.Decor)
 	def, err = ParseFile([]byte(`{"base":"nord"}`), "mine")
 	require.NoError(t, err)
 	assert.Empty(t, def.Decor)
 
 	hazard := 0
 	for _, d := range Builtin() {
-		if d.Decor == DecorHazard {
+		if d.Decor == DecorNERV {
 			hazard++
 			assert.Contains(t, d.Name, "evangelion")
 		}
 	}
 	assert.Equal(t, 3, hazard)
+}
+
+func TestAlertFollowsPrimaryUnlessSet(t *testing.T) {
+	t.Parallel()
+	def, err := ParseFile([]byte(`{"base":"nord"}`), "mine")
+	require.NoError(t, err)
+	assert.Equal(t, def.Dark.Resolved().Primary, def.Dark.Resolved().Alert)
+	def, err = ParseFile([]byte(`{"base":"evangelion","colors":{"alert":"#00FF00"}}`), "mine")
+	require.NoError(t, err)
+	assert.Equal(t, "#00FF00", def.Dark.Resolved().Alert)
 }
