@@ -25,6 +25,9 @@ func (m *downloadBrowser) hints() []Hint {
 	case m.confirm:
 		enter.Desc = uiText("save", "salvar")
 		return []Hint{enter, back}
+	case m.locations || m.choosing && m.editing && !m.enteringPath:
+		enter.Desc = uiText("open", "abrir")
+		return []Hint{enter, move, back}
 	case m.editing:
 		enter.Desc = uiText("apply", "aplicar")
 		if m.enteringPath {
@@ -33,8 +36,13 @@ func (m *downloadBrowser) hints() []Hint {
 		return []Hint{enter, back, {Key: "ctrl+u", Desc: uiText("clear to start", "limpar até o início")}, {Key: helpKey, Desc: uiText("help", "ajuda")}}
 	case m.choosing:
 		enter.Desc = uiText("open", "abrir")
-		if m.cursor == 0 {
+		switch m.rows[m.cursor].action {
+		case useFolder:
 			enter.Desc = uiText("use here", "usar aqui")
+		case createFolder:
+			enter.Desc = uiText("create", "criar")
+		case upFolder:
+			enter.Desc = uiText("parent", "subir")
 		}
 		return []Hint{enter, move,
 			{Key: drawGlyph("←", "h"), Desc: uiText("parent", "acima")}, helpHint(), back}
@@ -46,7 +54,10 @@ func (m *downloadBrowser) hints() []Hint {
 		hints := []Hint{{Key: "/", Desc: uiText("find", "buscar")}, move,
 			{Key: "tab", Desc: uiText("folders", "pastas")}, {Key: "o", Desc: uiText("sort", "ordenar")},
 			{Key: "i", Desc: uiText("details", "detalhes")}, helpHint(), back}
-		if len(m.rows) > 0 {
+		if len(m.rows) == 0 && m.filter == "" {
+			enter.Desc = uiText("browse", "explorar")
+		}
+		if len(m.rows) > 0 || m.filter == "" {
 			hints = append([]Hint{enter}, hints...)
 		}
 		return hints
@@ -76,7 +87,12 @@ func (m *downloadBrowser) content(w, h int) string {
 	}
 	t := &m.shell.Theme
 	lines := m.toolbar(w, h)
-	space := max(1, h-len(lines)-1)
+	showSummary := !m.choosing || h >= 7 || m.status != "" || m.locations
+	space := h - len(lines)
+	if showSummary {
+		space--
+	}
+	space = max(1, space)
 	listWidth, places, preview := w, 0, 0
 	if !Plain() && w >= 70 && space >= 5 {
 		preview = min(w/3, 44)
@@ -95,7 +111,10 @@ func (m *downloadBrowser) content(w, h int) string {
 	if preview > 0 {
 		body = lipgloss.JoinHorizontal(lipgloss.Top, body, gutter, fitBlock(m.preview(preview), preview, space))
 	}
-	lines = append(lines, body, m.summary(w))
+	lines = append(lines, body)
+	if showSummary {
+		lines = append(lines, m.summary(w))
+	}
 	return strings.Join(lines, "\n")
 }
 
@@ -111,6 +130,8 @@ func (m *downloadBrowser) toolbar(w, h int) []string {
 	t := &m.shell.Theme
 	var lines []string
 	switch {
+	case m.locations:
+		lines = append(lines, t.Header.Render(uiText("PLACES AND DRIVES", "LOCAIS E DISCOS")))
 	case m.editing:
 		lines = append(lines, t.Header.Render(uiText("Find", "Buscar"))+" "+m.input.View())
 	case m.choosing:
@@ -121,18 +142,16 @@ func (m *downloadBrowser) toolbar(w, h int) []string {
 			lines = append(lines, m.location(uiText("THIS RUN (-o)", "NESTA SESSÃO (-o)"), "-o", m.lib.Override, w))
 		}
 	}
-	if !m.editing && h >= 4 {
+	if !m.editing && !m.locations && h >= 4 && (!m.choosing || h >= 6) {
 		newFolder := Hint{Key: "n", Desc: uiText("New folder", "Nova pasta"), Essential: true}
-		choose := Hint{Key: "d", Desc: uiText("Choose folder", "Escolher pasta"), Essential: true}
+		choose := Hint{Key: "d", Desc: uiText("Browse folders", "Explorar pastas"), Essential: true}
 		restore := Hint{Key: "0", Desc: uiText("Restore original", "Restaurar original")}
-		selectFolder := Hint{Key: "s", Desc: uiText("Set default", "Definir padrão"), Essential: true}
 		switch {
 		case w >= 48 && !m.choosing:
 			newFolder.Desc = uiText("New default folder", "Nova pasta padrão")
 		case w < 38:
-			choose.Desc = uiText("Change", "Trocar")
+			choose.Desc = uiText("Browse", "Explorar")
 			newFolder.Desc = uiText("New", "Nova")
-			selectFolder.Desc = uiText("Use", "Usar")
 		}
 		actions := []Hint{choose, newFolder}
 		if m.choosing {
@@ -140,7 +159,13 @@ func (m *downloadBrowser) toolbar(w, h int) []string {
 			if m.showHidden {
 				dots = uiText("Hide dot folders", "Só pastas visíveis")
 			}
-			actions = []Hint{selectFolder, newFolder, {Key: ".", Desc: dots}}
+			actions = []Hint{{Key: "tab", Desc: uiText("Places", "Locais"), Essential: true}, {Key: "/", Desc: uiText("Find", "Buscar")}, {Key: ".", Desc: dots}}
+			if m.rows[m.cursor].action == openFolder {
+				actions = append([]Hint{{Key: "s", Desc: uiText("Use", "Usar"), Essential: true}}, actions...)
+			}
+			if w >= 72 {
+				actions = append(actions, newFolder)
+			}
 		}
 		if m.lib.Saved != "" {
 			actions = append(actions, restore)
@@ -195,7 +220,15 @@ func (m *downloadBrowser) summary(w int) string {
 	row := m.rows[m.cursor]
 	label := fmt.Sprintf("%d/%d", m.cursor+1, len(m.rows))
 	if m.choosing {
-		label = uiText("Use", "Usar")
+		switch row.action {
+		case useFolder:
+			return t.Soft.Render(uiText("Enter  Review the destination before saving", "Enter  Revisar o destino antes de salvar"))
+		case createFolder:
+			return t.Soft.Render(uiText("Enter  Name a new subfolder", "Enter  Dar um nome à nova subpasta"))
+		case showLocations:
+			return t.Soft.Render(uiText("Browse this computer and mounted drives.", "Explorar o computador e os discos conectados."))
+		}
+		label = uiText("Path", "Caminho")
 	} else if w >= 48 {
 		label += "  " + FormatBytes(row.size)
 	}
@@ -249,15 +282,20 @@ func (m *downloadBrowser) list(w, h int) string {
 	}
 	sort := []string{uiText("Newest", "Recentes"), uiText("Name", "Nome"), uiText("Size", "Tamanho")}[m.order]
 	switch {
+	case m.locations:
+		label, sort = uiText("OPEN A LOCATION", "ABRIR UM LOCAL"), ""
 	case m.choosing:
 		label, sort = uiText("CHOOSE DEFAULT FOLDER", "ESCOLHER PASTA PADRÃO"), ""
+		if m.editing {
+			label = shortPath(m.prettyPath(m.dir), w)
+		}
 	case m.editing:
 		label = videoCount(len(m.rows))
 	case m.filter != "":
 		label = "/ " + singleLine(m.filter)
 	}
 	lines := []string{}
-	if h >= 2 {
+	if h >= 2 && (!m.choosing || h >= 5) {
 		if w < 28 {
 			sort = ""
 		}
@@ -276,11 +314,16 @@ func (m *downloadBrowser) list(w, h int) string {
 			style = t.Primary
 			meta = videoCount(row.count)
 			if m.choosing {
-				meta = ""
-				style = t.Text
-				if i == 0 {
-					name = uiText("Use this folder", "Usar esta pasta")
-					style = t.Primary
+				name, meta, style = singleLine(row.label), "", t.Text
+				switch row.action {
+				case useFolder:
+					style, meta = t.Primary, "s"
+				case createFolder:
+					style, meta = t.Primary, "n"
+				case upFolder:
+					meta = drawGlyph("←", "h")
+				case showLocations:
+					meta = "tab"
 				}
 			}
 		}
@@ -304,6 +347,8 @@ func (m *downloadBrowser) list(w, h int) string {
 		empty := uiText("No downloaded videos", "Nenhum vídeo baixado")
 		next := uiText("Choose a folder with d or create one with n.", "Escolha uma pasta com d ou crie uma com n.")
 		switch {
+		case m.choosing:
+			empty, next = uiText("No matching folder", "Nenhuma pasta encontrada"), uiText("Esc  Back to folders", "Esc  Voltar às pastas")
 		case m.loading:
 			empty, next = uiText("Reading files...", "Lendo arquivos..."), ""
 		case m.filter != "" || m.editing:
@@ -323,12 +368,32 @@ func (m *downloadBrowser) preview(w int) string {
 	add := func(text string) { lines = append(lines, t.Soft.Render(ansi.Wrap(singleLine(text), w, "/\\"))) }
 	switch {
 	case m.choosing:
-		lines[0] = t.Primary.Render(uiText("NEW DEFAULT", "NOVO PADRÃO"))
-		add(m.prettyPath(m.rows[m.cursor].path))
+		lines[0] = t.Primary.Render(uiText("SELECTION", "SELEÇÃO"))
+		if len(m.rows) == 0 {
+			add(uiText("Try another name.", "Tente outro nome."))
+			break
+		}
+		row := m.rows[m.cursor]
+		if row.path != "" {
+			add(row.path)
+		}
+		lines = append(lines, "")
+		switch {
+		case m.locations || m.editing:
+			add(uiText("Enter opens the highlighted folder.", "Enter abre a pasta marcada."))
+		case row.action == createFolder:
+			add(uiText("Enter a name to create a folder here. Review before saving.", "Digite um nome para criar uma pasta aqui. Revise antes de salvar."))
+		case row.action == upFolder:
+			add(uiText("Return to the parent folder.", "Voltar para a pasta acima."))
+		case row.action == showLocations:
+			add(uiText("Jump to Home, your default folder or another drive.", "Acesse sua pasta pessoal, a pasta padrão ou outro disco."))
+		case row.action == useFolder:
+			add(uiText("Enter reviews this folder before saving.", "Enter mostra esta pasta para confirmação."))
+		default:
+			add(uiText("Enter opens this folder. Press s to choose it.", "Enter abre esta pasta. Use s para escolhê-la."))
+		}
 		lines = append(lines, "", t.Primary.Render(uiText("CURRENT DEFAULT", "PADRÃO ATUAL")))
 		add(m.prettyPath(m.lib.Default()))
-		lines = append(lines, "")
-		add(uiText("Enter opens a folder. Press s to select it.", "Enter abre uma pasta. Use s para escolher a pasta marcada."))
 	case len(m.rows) == 0:
 		add(uiText("Your downloads will appear here.", "Seus downloads aparecerão aqui."))
 	default:

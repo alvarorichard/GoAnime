@@ -33,7 +33,8 @@ func TestLocalVideoCommandBoundary(t *testing.T) {
 func TestLibraryTransferCascade(t *testing.T) {
 	baseline := leakcheck.Count(t)
 	t.Cleanup(func() { leakcheck.AssertNoNewLeaks(t, baseline) })
-	dir := t.TempDir()
+	dir, resolveErr := filepath.EvalSymlinks(t.TempDir())
+	require.NoError(t, resolveErr)
 	lib, output, subtitles := util.DownloadLibrary, util.GlobalOutputDir, util.GetGlobalSubtitles()
 	oldTTY, oldInput, oldProgress := downloadTerminal, stdinIsTerminal, downloadProgress
 	oldStream, oldBlogger := streamDownloaders, bloggerTransfer
@@ -52,7 +53,7 @@ func TestLibraryTransferCascade(t *testing.T) {
 		SetAnimeName(media.AnimeName, media.AnimeSeason)
 		SetMediaType(media.IsMovieOrTV)
 	})
-	util.DownloadLibrary = &downloads.Library{Saved: dir}
+	util.DownloadLibrary = &downloads.Library{Home: t.TempDir(), Saved: dir}
 	util.GlobalOutputDir = ""
 	util.SetGlobalSubtitles(nil)
 	SetAnimeName("", 0)
@@ -95,4 +96,29 @@ func TestLibraryTransferCascade(t *testing.T) {
 	files, err := downloads.Scan([]string{dir})
 	require.NoError(t, err)
 	assert.Len(t, files, 2)
+}
+
+func TestLibrarySelectedDriveBoundary(t *testing.T) {
+	old := util.DownloadLibrary
+	t.Cleanup(func() { util.DownloadLibrary = old })
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("USERPROFILE", home)
+	volume, err := filepath.EvalSymlinks(t.TempDir())
+	require.NoError(t, err)
+	file := filepath.Join(volume, "Series", "01.mp4")
+	util.DownloadLibrary = nil
+	_, err = sanitizeOutputPath(filepath.Join(home, "local.mp4"))
+	require.NoError(t, err)
+	_, err = sanitizeOutputPath(filepath.Join(home+"-other", "local.mp4"))
+	require.Error(t, err)
+	util.DownloadLibrary = &downloads.Library{Home: home, Saved: volume}
+	got, err := sanitizeOutputPath(file)
+	require.NoError(t, err)
+	assert.Equal(t, file, got)
+	_, err = sanitizeOutputPath(filepath.Join(volume+"-other", "local.mp4"))
+	require.Error(t, err)
+	util.DownloadLibrary.Saved = ""
+	_, err = sanitizeOutputPath(file)
+	require.Error(t, err)
 }

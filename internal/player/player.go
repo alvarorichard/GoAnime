@@ -762,11 +762,17 @@ func sanitizeOutputPath(p string) (string, error) {
 		return "", fmt.Errorf("output path must not start with '-' (looks like a flag)")
 	}
 	cleaned := filepath.Clean(p)
-	// Verify the resolved path stays within user home to prevent path traversal
-	userHome, err := os.UserHomeDir()
-	if err == nil {
+	// A drive selected in the folder browser grants access to that folder
+	// only. A sibling with the same prefix is never part of the selection.
+	if lib := util.DownloadLibrary; lib != nil {
+		if _, err := lib.MediaDir(filepath.Dir(cleaned)); err != nil {
+			return "", err
+		}
+	} else {
+		home, homeErr := os.UserHomeDir()
 		abs, absErr := filepath.Abs(cleaned)
-		if absErr == nil && !strings.HasPrefix(abs, userHome) {
+		rel, relErr := filepath.Rel(home, abs)
+		if homeErr != nil || absErr != nil || relErr != nil || !filepath.IsLocal(rel) {
 			return "", fmt.Errorf("output path escapes user home directory")
 		}
 	}

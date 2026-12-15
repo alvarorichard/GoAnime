@@ -7,6 +7,7 @@ import (
 	"path"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"sort"
 	"strconv"
 	"strings"
@@ -20,6 +21,8 @@ import (
 // provide stable landmarks even in a shallow checkout. Supplying a base
 // revision additionally checks every Go coverage block touching the diff.
 var downloadFiles = []string{
+	"internal/downloads/folders.go",
+	"internal/tui/download_folders.go",
 	"internal/downloads/library.go",
 	"internal/handlers/library.go",
 	"internal/tui/downloads.go",
@@ -55,6 +58,11 @@ func downloadCoverageScope(t *testing.T, root, base string) downloadScope {
 	scope := downloadScope{}
 	for _, file := range downloadFiles {
 		scope[file] = nil
+	}
+	if runtime.GOOS == "windows" {
+		scope["internal/tui/download_drives_windows.go"] = nil
+	} else {
+		scope["internal/tui/download_drives_unix.go"] = nil
 	}
 	for _, m := range downloadMutations {
 		spans, exists := scope[m.file]

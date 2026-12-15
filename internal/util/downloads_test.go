@@ -2,6 +2,7 @@ package util
 
 import (
 	"os"
+	"path/filepath"
 	"testing"
 
 	"github.com/alvarorichard/Goanime/v2/internal/downloads"
@@ -79,4 +80,18 @@ func TestLibraryHelpDocumentsFlags(t *testing.T) {
 	for _, flag := range []string{"--downloads", "--list-downloads", "--set-download-dir", "--reset-download-dir", "--download-dir"} {
 		assert.Contains(t, string(out), flag)
 	}
+}
+
+func TestLibraryDisconnectedVolume(t *testing.T) {
+	old := DownloadLibrary
+	t.Cleanup(func() { DownloadLibrary = old })
+	volume, err := filepath.EvalSymlinks(t.TempDir())
+	require.NoError(t, err)
+	dest := filepath.Join(volume, "shows")
+	DownloadLibrary = &downloads.Library{Home: t.TempDir(), Saved: dest}
+	require.Error(t, EnsureDownloadDir(filepath.Join(dest, "Series")))
+	assert.NoDirExists(t, dest)
+	require.NoError(t, os.Mkdir(dest, 0o700))
+	require.NoError(t, EnsureDownloadDir(filepath.Join(dest, "Series")))
+	assert.DirExists(t, filepath.Join(dest, "Series"))
 }

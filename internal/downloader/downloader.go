@@ -234,7 +234,7 @@ func (d *EpisodeDownloader) DownloadSingleEpisode(episodeNum int) error {
 
 	// Create output directory
 	outDir := d.episodeDir(episodeNum)
-	if err := os.MkdirAll(outDir, 0o700); err != nil {
+	if err := util.EnsureDownloadDir(outDir); err != nil {
 		return fmt.Errorf("failed to create output directory: %w", err)
 	}
 
@@ -756,7 +756,7 @@ func (d *EpisodeDownloader) estimateStreamContentLength(url string, client *http
 // delegates the actual pipeline to runDownloadWithProgress which is fully
 // testable with an injected mock sender.
 func (d *EpisodeDownloader) downloadWithProgress(videoURL, episodePath string, episodeNum int) error {
-	if err := os.MkdirAll(filepath.Dir(episodePath), 0o700); err != nil {
+	if err := util.EnsureDownloadDir(filepath.Dir(episodePath)); err != nil {
 		return fmt.Errorf("failed to create output directory: %w", err)
 	}
 	m := newProgressModel(d.animeTitle(), fmt.Sprintf(tui.UIText("Episode %d", "Episódio %d"), episodeNum))
@@ -896,7 +896,7 @@ func (d *EpisodeDownloader) downloadHTTPWithProgress(videoURL, destPath string, 
 	}
 
 	// Ensure directory exists and validate destination path
-	if err := os.MkdirAll(filepath.Dir(destPath), 0o700); err != nil {
+	if err := util.EnsureDownloadDir(filepath.Dir(destPath)); err != nil {
 		return fmt.Errorf("failed to create directory: %w", err)
 	}
 	safeDest, err := d.sanitizeDestPath(destPath)
@@ -981,7 +981,7 @@ func (d *EpisodeDownloader) downloadM3U8WithYtDlp(videoURL, destPath string, pro
 	program.Send(statusMsg(tui.UIText("Starting yt-dlp download (using go-ytdlp library)...", "Iniciando download com yt-dlp…")))
 
 	// Create directory if it doesn't exist
-	if err := os.MkdirAll(filepath.Dir(destPath), 0o700); err != nil {
+	if err := util.EnsureDownloadDir(filepath.Dir(destPath)); err != nil {
 		return fmt.Errorf("failed to create directory: %w", err)
 	}
 
@@ -1075,7 +1075,7 @@ func (d *EpisodeDownloader) downloadM3U8WithYtDlp(videoURL, destPath string, pro
 
 func (d *EpisodeDownloader) downloadWithYtDlp(url, path string) error {
 	// Create directory if it doesn't exist
-	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+	if err := util.EnsureDownloadDir(filepath.Dir(path)); err != nil {
 		return fmt.Errorf("failed to create directory: %w", err)
 	}
 

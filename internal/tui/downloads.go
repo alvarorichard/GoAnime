@@ -41,10 +41,12 @@ func BrowseDownloads() error {
 }
 
 type libraryRow struct {
-	path  string
-	size  int64
-	count int // nonzero for a directory containing videos
-	video *downloads.Video
+	action folderAction
+	label  string
+	path   string
+	size   int64
+	count  int // nonzero for a directory containing videos
+	video  *downloads.Video
 }
 
 type downloadBrowser struct {
@@ -56,6 +58,9 @@ type downloadBrowser struct {
 	dir, filter, status        string
 	previousDir                string
 	previousCursor             int
+	folderList                 []libraryRow
+	folderCursor               int
+	locations                  bool
 	input                      textinput.Model
 	editing, choosing, confirm bool
 	enteringPath, showHidden   bool
@@ -169,6 +174,9 @@ func (m *downloadBrowser) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			cmd := m.browseKey(v.String())
 			return m, cmd
 		}
+		if m.choosing && !m.enteringPath && m.folderSearchKey(v.String()) {
+			return m, nil
+		}
 		switch v.String() {
 		case "esc":
 			m.editing = false
@@ -191,7 +199,9 @@ func (m *downloadBrowser) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m, cmd
 		}
 		m.status = ""
-		if !m.enteringPath {
+		if m.choosing && !m.enteringPath {
+			m.filterFolders()
+		} else if !m.enteringPath {
 			m.cursor = 0
 			m.rebuild()
 		}
@@ -234,9 +244,9 @@ func (m *downloadBrowser) submit() tea.Cmd {
 			m.status = uiText("Enter a folder name", "Digite o nome da pasta")
 			return nil
 		}
-		resolved, err := m.lib.Resolve(m.draftPath())
+		resolved, err := m.lib.ResolveChild(m.pathBase(), m.draftPath())
 		if err != nil {
-			m.status = uiText("Choose a folder inside ~ without symlinks.", "Use uma pasta dentro de ~ sem links simbólicos.")
+			m.status = uiText("Choose a folder under the open location without symlinks.", "Use uma pasta dentro do local aberto, sem links simbólicos.")
 			return nil
 		}
 		m.confirm, m.pending = true, resolved
@@ -259,8 +269,14 @@ func (m *downloadBrowser) confirmKey(key string) tea.Cmd {
 		m.status = ""
 		m.editing = m.enteringPath
 	case "enter", "y":
-		if err := m.lib.Save(m.pending); err != nil {
-			m.status = uiText("Could not save. ", "Não foi possível salvar. ") + err.Error()
+		var err error
+		if m.pending == "" {
+			err = m.lib.Save("")
+		} else {
+			err = m.lib.SaveSelection(m.pathBase(), m.pending, m.enteringPath)
+		}
+		if err != nil {
+			m.status = uiText("Could not save. ", "Não foi possível salvar. ") + folderError(err)
 			return nil
 		}
 		m.confirm, m.enteringPath = false, false
@@ -277,7 +293,7 @@ func (m *downloadBrowser) confirmKey(key string) tea.Cmd {
 func (m *downloadBrowser) allFiles() {
 	m.dir, m.filter = "", ""
 	m.tab, m.cursor = 0, 0
-	m.choosing = false
+	m.choosing, m.locations, m.folderList = false, false, nil
 	m.rebuild()
 }
 
@@ -296,18 +312,7 @@ func (m *downloadBrowser) browseKey(key string) tea.Cmd {
 	case "q", "f4", "ctrl+o":
 		return m.close()
 	case "esc":
-		switch {
-		case m.choosing:
-			m.leaveFolders()
-		case m.filter != "":
-			m.filter = ""
-			m.cursor = 0
-			m.rebuild()
-		case m.dir != "":
-			m.parent()
-		default:
-			return m.close()
-		}
+		return m.goBack()
 	case "up", "k":
 		m.cursor--
 	case "down", "j":
@@ -325,19 +330,16 @@ func (m *downloadBrowser) browseKey(key string) tea.Cmd {
 	case "enter", "right", "l":
 		return m.openRow()
 	case "tab":
-		if !m.choosing {
-			roots := m.lib.Roots()
-			m.tab = (m.tab + 1) % (len(roots) + 1)
-			m.dir = ""
-			if m.tab > 0 {
-				m.dir = roots[m.tab-1]
-			}
-			m.cursor, m.filter = 0, ""
-			m.rebuild()
-		}
+		m.switchLocation()
 	case "/":
 		if !m.choosing {
 			return m.edit(m.filter)
+		}
+		if !m.locations {
+			m.folderCursor = m.cursor
+			cmd := m.edit("")
+			m.filterFolders()
+			return cmd
 		}
 	case "r":
 		if !m.choosing {
@@ -360,22 +362,59 @@ func (m *downloadBrowser) browseKey(key string) tea.Cmd {
 			m.folders(m.lib.Home)
 		}
 	case ".":
-		if m.choosing {
+		if m.choosing && !m.locations {
 			m.showHidden = !m.showHidden
 			m.folders(m.dir)
 		}
 	case "s":
 		if m.choosing {
+			if m.locations || m.rows[m.cursor].action != openFolder {
+				return m.openRow()
+			}
 			m.confirm, m.pending = true, m.rows[m.cursor].path
 		}
 	case "n":
-		m.enteringPath = true
-		return m.edit("")
+		if !m.locations {
+			return m.folderCommand(libraryRow{action: createFolder})
+		}
 	case "0":
 		m.confirm, m.pending = true, ""
 	}
 	m.cursor = max(0, min(m.cursor, len(m.rows)-1))
 	return nil
+}
+
+func (m *downloadBrowser) goBack() tea.Cmd {
+	switch {
+	case m.locations:
+		m.toggleLocations()
+	case m.choosing:
+		m.leaveFolders()
+	case m.filter != "":
+		m.filter = ""
+		m.cursor = 0
+		m.rebuild()
+	case m.dir != "":
+		m.parent()
+	default:
+		return m.close()
+	}
+	return nil
+}
+
+func (m *downloadBrowser) switchLocation() {
+	if m.choosing {
+		m.toggleLocations()
+		return
+	}
+	roots := m.lib.Roots()
+	m.tab = (m.tab + 1) % (len(roots) + 1)
+	m.dir = ""
+	if m.tab > 0 {
+		m.dir = roots[m.tab-1]
+	}
+	m.cursor, m.filter = 0, ""
+	m.rebuild()
 }
 
 func (m *downloadBrowser) close() tea.Cmd {
@@ -388,21 +427,20 @@ func (m *downloadBrowser) close() tea.Cmd {
 
 func (m *downloadBrowser) openRow() tea.Cmd {
 	if len(m.rows) == 0 {
+		if !m.choosing && m.filter == "" {
+			m.folders(m.lib.Home)
+		}
 		return nil
 	}
 	row := m.rows[m.cursor]
 	switch {
 	case m.choosing:
-		if row.path == m.dir {
-			m.confirm, m.pending = true, m.dir
-		} else {
-			m.folders(row.path)
-		}
+		return m.folderCommand(row)
 	case row.video == nil:
 		m.dir, m.cursor, m.filter = row.path, 0, ""
 		m.rebuild()
 	default:
-		path, err := m.lib.Resolve(filepath.Dir(row.path))
+		path, err := m.lib.MediaDir(filepath.Dir(row.path))
 		if err != nil {
 			m.status = err.Error()
 			return nil
@@ -427,11 +465,10 @@ func playbackResult(err error) tea.Msg { return localPlaybackDone{err} }
 func (m *downloadBrowser) parent() {
 	old := m.dir
 	switch {
+	case m.locations || m.choosing && filepath.Dir(m.dir) == m.dir:
+		m.toggleLocations()
+		return
 	case m.choosing:
-		if m.dir == m.lib.Home {
-			m.leaveFolders()
-			return
-		}
 		m.folders(filepath.Dir(m.dir))
 	case m.tab == 0:
 		return
@@ -443,7 +480,7 @@ func (m *downloadBrowser) parent() {
 		m.rebuild()
 	}
 	for i, r := range m.rows {
-		if r.path == old {
+		if r.path == old || (m.choosing && r.action == openFolder && filepath.Base(r.path) == filepath.Base(old)) {
 			m.cursor = i
 			break
 		}
@@ -451,33 +488,9 @@ func (m *downloadBrowser) parent() {
 }
 
 func (m *downloadBrowser) leaveFolders() {
-	m.choosing = false
+	m.choosing, m.locations, m.folderList = false, false, nil
 	m.dir, m.cursor = m.previousDir, m.previousCursor
 	m.rebuild()
-}
-
-func (m *downloadBrowser) folders(dir string) {
-	dir, err := m.lib.Resolve(dir)
-	if err != nil {
-		m.status = err.Error()
-		return
-	}
-	entries, err := os.ReadDir(dir)
-	if err != nil {
-		m.status = err.Error()
-		return
-	}
-	if !m.choosing {
-		m.previousDir, m.previousCursor = m.dir, m.cursor
-	}
-	m.choosing, m.dir, m.cursor = true, dir, 0
-	// The open folder remains selectable even if it has no children.
-	m.rows = []libraryRow{{path: dir}}
-	for _, e := range entries {
-		if e.IsDir() && (m.showHidden || !strings.HasPrefix(e.Name(), ".")) {
-			m.rows = append(m.rows, libraryRow{path: filepath.Join(dir, e.Name())})
-		}
-	}
 }
 
 // The unfiltered overview is flat. Tab drills into one root at a time.

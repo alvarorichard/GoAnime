@@ -242,21 +242,31 @@ goanime --reset-download-dir                  # restore the default folders
 | o | Sort by date, name or size |
 | i / r | Show details / refresh |
 | n | Create a default folder or paste a path |
-| d | Choose an existing folder as the default |
+| d | Browse folders and drives to choose a destination |
 | 0 | Restore the original folders |
 | F1 / Esc | Show shortcuts / go back one step |
 
-To create a **new default folder**, press **n** in the library and type a
-path such as `~/Videos/Anime`. Press **Enter** to review, then **Enter** again
-to create and save the folder. Press **Esc** to edit your entry.
+#### Choose a folder with the keyboard
 
-To use an **existing folder**, press **d**, highlight the folder and press
-**s**. You can also open it with **Enter** and select **Use this folder**.
-Press **.** to show hidden folders. Inside the folder picker, **n** creates a
-subfolder in the open folder. Changes take effect only after confirmation.
+1. Press **d** in the library. If the library is empty, **Enter** also opens the picker.
+2. Use **↑ ↓** and **Enter** to open a folder. **←** goes up one level.
+   Press **Tab** for **Places and drives** to jump to Downloads, your default folder or a drive.
+3. Select **Use this folder** or **+ New folder here**. To create a folder,
+   type a name such as `Anime` and press **Enter**. You can also create nested
+   folders in one step, for example `Anime/Season 1`.
+4. Review the path and press **Enter** to save the default. **Esc** goes back
+   without saving. GoAnime creates folders only after confirmation and checks
+   write access before saving your preference.
 
-GoAnime remembers the saved folder for anime, movies and TV.
-Use `-o` or `--download-dir` to override it for a single run.
+Press **/** to search the open folder, **.** to show hidden folders, or **s**
+to select a highlighted folder without opening it. **n** starts folder creation
+directly. In the library, **n** also accepts a path such as `~/Videos/Anime`.
+
+The destination applies to anime, movies and TV. Command-line paths must be
+inside your home directory. To save on another drive, select a folder in the
+picker. If the drive is unavailable at startup, GoAnime warns you and uses
+the original folders for that run. A one-time `-o` or `--download-dir`
+override takes priority.
 
 The library includes videos in the default folders, the saved folder and any
 current `-o` folder, including videos you added yourself. Changing destinations

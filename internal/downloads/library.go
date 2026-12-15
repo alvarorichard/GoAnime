@@ -30,6 +30,7 @@ var (
 	absolutePath     = filepath.Abs
 	statPath         = os.Lstat
 	createPreference = os.CreateTemp
+	checkFolderWrite = probeFolder
 )
 
 func Open(override string) (*Library, error) {
@@ -53,6 +54,14 @@ func Open(override string) (*Library, error) {
 		return l, nil
 	}
 	if err != nil {
+		return l, err
+	}
+	if strings.HasPrefix(strings.TrimSpace(string(data)), "{") {
+		var chosen externalFolder
+		if err := json.Unmarshal(data, &chosen); err != nil {
+			return l, err
+		}
+		l.Saved, err = externalDirectory(chosen.Folder)
 		return l, err
 	}
 	var path string
@@ -109,12 +118,17 @@ func (l *Library) resolve(path string) (string, string, error) {
 // Save creates a chosen folder and atomically replaces the preference. An
 // empty path restores the separate anime/movies folders. No videos are moved.
 func (l *Library) Save(path string) error {
+	return l.saveUnder(l.Home, path, false)
+}
+
+func (l *Library) saveUnder(base, path string, checkWrite bool) error {
 	if path != "" {
-		dir, rel, err := l.resolve(path)
+		scope := Library{Home: base}
+		dir, rel, err := scope.resolve(path)
 		if err != nil {
 			return err
 		}
-		root, err := os.OpenRoot(l.Home)
+		root, err := os.OpenRoot(base)
 		if err != nil {
 			return err
 		}
@@ -122,8 +136,25 @@ func (l *Library) Save(path string) error {
 		if err := root.MkdirAll(rel, 0o700); err != nil {
 			return err
 		}
+		if checkWrite {
+			if err := checkFolderWrite(dir); err != nil {
+				return err
+			}
+		}
 		path = dir
 	}
+	var preference any = path
+	if path != "" && !within(l.Home, path) {
+		preference = externalFolder{Folder: path}
+	}
+	if err := l.persist(preference); err != nil {
+		return err
+	}
+	l.Saved = path
+	return nil
+}
+
+func (l *Library) persist(path any) error {
 	if err := os.MkdirAll(filepath.Dir(l.config), 0o700); err != nil {
 		return err
 	}
@@ -139,7 +170,6 @@ func (l *Library) Save(path string) error {
 	if err := os.Rename(f.Name(), l.config); err != nil {
 		return err
 	}
-	l.Saved = path
 	return nil
 }
 

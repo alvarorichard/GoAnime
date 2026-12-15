@@ -244,21 +244,31 @@ goanime --reset-download-dir                  # restaurar as pastas padrão
 | o | Ordenar por data, nome ou tamanho |
 | i / r | Ver detalhes / atualizar a lista |
 | n | Criar uma pasta padrão ou colar um caminho |
-| d | Escolher uma pasta existente como padrão |
+| d | Explorar pastas e discos para escolher o destino |
 | 0 | Restaurar as pastas originais |
 | F1 / Esc | Ver atalhos / voltar um passo |
 
-Para criar uma **nova pasta padrão**, pressione **n** na biblioteca e digite
-`~/Vídeos/Animes`, por exemplo. Pressione **Enter** para revisar o caminho e
-**Enter** de novo para criar e salvar. **Esc** volta para corrigir o texto.
+#### Escolher uma pasta pelo teclado
 
-Para usar uma **pasta existente**, pressione **d**, destaque a pasta e use
-**s**. Você também pode entrar com **Enter** e selecionar **Usar esta pasta**.
-Use **.** para ver pastas ocultas. Dentro do seletor, **n** cria uma subpasta
-na pasta aberta. A troca só acontece após a confirmação.
+1. Pressione **d** na biblioteca. Se ela estiver vazia, **Enter** também abre o seletor.
+2. Use **↑ ↓** e **Enter** para abrir uma pasta. **←** sobe um nível.
+   Para ir direto a Downloads, à pasta padrão ou a um disco, abra **Locais e discos** com **Tab**.
+3. Selecione **Usar esta pasta** ou **+ Criar pasta aqui**. Para criar, digite um
+   nome como `Animes` e pressione **Enter**. Também é possível criar subpastas
+   de uma vez, como `Animes/Temporada 1`.
+4. Confira o caminho e pressione **Enter** para salvar como padrão. **Esc** volta
+   sem salvar. O GoAnime só cria a pasta após a confirmação e verifica se pode
+   gravar nela antes de guardar a preferência.
 
-O GoAnime lembra o destino para animes, filmes e séries. Para trocar só nesta
-execução, use `-o` ou `--download-dir`.
+Use **/** para buscar na pasta aberta, **.** para mostrar pastas ocultas e **s**
+para escolher a pasta destacada sem abri-la. **n** abre a criação de pasta
+diretamente. Na biblioteca, **n** também aceita um caminho como `~/Vídeos/Animes`.
+
+O destino vale para animes, filmes e séries. Os caminhos passados pela linha
+de comando ficam dentro da pasta pessoal. Para salvar em outro disco, escolha
+uma pasta pelo seletor. Se o disco estiver indisponível ao iniciar, o GoAnime
+avisa e usa as pastas originais nessa execução. A opção `-o` ou `--download-dir`
+tem prioridade durante uma execução.
 
 A biblioteca lista os vídeos nas pastas padrão, na pasta salva e na pasta
 de `-o` desta execução. Isso inclui outros vídeos que já estavam nessas pastas.

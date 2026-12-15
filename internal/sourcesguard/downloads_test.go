@@ -15,6 +15,12 @@ import (
 type downloadMutation struct{ name, file, original, replacement, guard string }
 
 var downloadMutations = []downloadMutation{
+	{"volume-boundary", "internal/downloads/folders.go", "within(l.Saved, dir)", "within(l.Home, dir)", "TestSelectedVolumeCascade"},
+	{"skip-write-check", "internal/downloads/library.go", "if checkWrite {", "if !checkWrite {", "TestFolderAccessFailures"},
+	{"folder-filter", "internal/tui/download_folders.go", "strings.Contains(foldForMatch(row.label), query)", "strings.Contains(row.label, query)", "TestDownloadsFolderSearch"},
+	{"forget-picker-position", "internal/tui/download_folders.go", "m.locations, m.rows, m.cursor = false, m.folderList, m.folderCursor", "m.locations, m.rows, m.cursor = false, m.folderList, 0", "TestDownloadsExploreWithArrows"},
+	{"unmounted-drive", "internal/util/downloads.go", "if DownloadLibrary != nil {", "if false {", "TestLibraryDisconnectedVolume"},
+	{"wrong-volume", "internal/player/player.go", "lib.MediaDir(filepath.Dir(cleaned))", "lib.Resolve(filepath.Dir(cleaned))", "TestLibrarySelectedDriveBoundary"},
 	{"cli-ignores-save-error", "cmd/goanime/main.go", "fail(commandErr)", "_ = commandErr", "TestLibraryStartupCascade"},
 	{"batch-loses-base", "internal/downloader/downloader.go", "filepath.Join(baseDir, safeAnimeName)", "filepath.Join(filepath.Dir(baseDir), safeAnimeName)", "TestLibraryFallbackDestination"},
 	{"override-loses", "internal/downloads/library.go", "return l.Override", "return l.Standard", "TestSavedAndTemporaryDestinations"},
@@ -86,6 +92,6 @@ func TestDownloadMutationCatalog(t *testing.T) {
 			files[m.file] = true
 		})
 	}
-	assert.GreaterOrEqual(t, len(files), 27)
-	assert.GreaterOrEqual(t, len(downloadMutations), 39)
+	assert.GreaterOrEqual(t, len(files), 29)
+	assert.GreaterOrEqual(t, len(downloadMutations), 45)
 }

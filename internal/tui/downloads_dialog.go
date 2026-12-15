@@ -125,7 +125,7 @@ func (m *downloadBrowser) dialogText(w, h int) string {
 	lines = append(lines, t.Primary.Render(title))
 	gap()
 	if h >= 8 && w >= 32 {
-		note(uiText("Type a folder name or paste a path inside your home folder.", "Digite um nome ou cole um caminho dentro da sua pasta pessoal."))
+		note(uiText("Type a name to create a folder here, or paste a path.", "Digite um nome para criar uma pasta aqui ou cole um caminho."))
 	}
 	lines = append(lines, t.Primary.Render("> ")+m.input.View())
 	if m.status != "" {
@@ -138,7 +138,7 @@ func (m *downloadBrowser) dialogText(w, h int) string {
 		lines = append(lines, t.Text.Bold(true).Render(shortPath(m.prettyPath(m.draftPath()), w)))
 		if h >= 10 && w >= 44 {
 			gap()
-			note(uiText("Example  ~/Videos/Anime", "Exemplo  ~/Vídeos/Animes"))
+			note(uiText("Example  Anime/Season 1", "Exemplo  Animes/Temporada 1"))
 			note(uiText("Missing folders are created only when you confirm.", "As pastas que faltam só serão criadas após a confirmação."))
 		}
 	}
@@ -156,6 +156,8 @@ func (m *downloadBrowser) shortcuts(w int) string {
 	}
 	add("n", uiText("New folder or path", "Nova pasta ou caminho"))
 	add("d", uiText("Browse folders", "Escolher pasta"))
+	add("tab", uiText("Places and drives in the folder picker", "Locais e discos no seletor de pastas"))
+	add("/", uiText("Find subfolders in the open folder", "Buscar subpastas na pasta aberta"))
 	add("s", uiText("Select highlighted folder", "Usar pasta marcada"))
 	add(".", uiText("Toggle hidden folders", "Exibir ou ocultar pastas ocultas"))
 	add("0", uiText("Restore original folders", "Restaurar pastas originais"))

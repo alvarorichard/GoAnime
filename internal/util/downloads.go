@@ -3,6 +3,7 @@ package util
 import (
 	"errors"
 	"flag"
+	"os"
 	"strings"
 
 	"github.com/alvarorichard/Goanime/v2/internal/downloads"
@@ -49,4 +50,15 @@ func (r LibraryRequest) requested(fs *flag.FlagSet, otherAction bool) (bool, err
 		return false, errors.New("run the downloads command separately from other actions")
 	}
 	return n == 1, nil
+}
+
+// EnsureDownloadDir checks the destination before creating any parent folders.
+// A disconnected volume should not be silently recreated on the system disk.
+func EnsureDownloadDir(dir string) error {
+	if DownloadLibrary != nil {
+		if _, err := DownloadLibrary.MediaDir(dir); err != nil {
+			return err
+		}
+	}
+	return os.MkdirAll(dir, 0o700)
 }

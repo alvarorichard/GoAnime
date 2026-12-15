@@ -150,13 +150,18 @@ func TestDownloadsNavigationAndSort(t *testing.T) {
 	regPress(m, "esc", "d", ".", "r")
 	assert.Contains(t, view(), "Hide dot folders")
 	regPress(m, "d", "d", "left")
-	assert.False(t, m.choosing)
-	regPress(m, "d", "down", "enter", "left")
+	// Left now goes above Home rather than closing the picker.
+	require.True(t, m.choosing)
+	parent, err := filepath.EvalSymlinks(filepath.Dir(m.lib.Home))
+	require.NoError(t, err)
+	assert.Equal(t, parent, m.dir)
+	regPress(m, "tab", "enter")
 	assert.Equal(t, m.lib.Home, m.dir)
-	m.folders(filepath.Dir(m.lib.Home))
-	assert.Contains(t, m.status, "inside")
+	m.folders(filepath.Join(parent, "missing-drive"))
+	assert.NotEmpty(t, m.status)
+	assert.Equal(t, m.lib.Home, m.dir)
 	m.folders(filepath.Join(m.lib.Home, "nonexistent"))
-	assert.Contains(t, m.status, "nonexistent")
+	assert.Contains(t, m.status, "Folder unavailable")
 }
 
 func TestDownloadsEmptyFilteredAndLongNames(t *testing.T) {
