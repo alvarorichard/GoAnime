@@ -46,6 +46,8 @@ Goyabu and Pobreflix's gated player work again, the terminal interface can be us
 
 ## Pobreflix
 
+- **The player is found on its new host.** The catalog still lists `redeflixapi.click`, which no longer resolves; the player now answers on `redeflixapi.my`, behind its Turnstile gate. When a listed player's host does not exist, GoAnime asks the same page on `redeflixapi.my`, `.cfd` and `.bar`, in that order, and goes on through the gate with cfsolve as before. The daily source check now expects the gate instead of a player that needs no solver.
+- The cfsolve profile follows upstream's latest commit (`044267b6`).
 - **The Turnstile-gated player plays again.** After the widget is answered, the player host now serves its gate once more unless the reload also names, in `er`, the page the widget was answered on. GoAnime sends the player's own address, as a browser does.
 - **A dead listed player no longer ends the title.** The catalog still lists `redeflixapi.click`, which stopped resolving. When every listed player fails and cfsolve is available, GoAnime now tries the player host's page for the title's TMDB id before the StartFlix fallback.
 - When the player refuses the request with HTTP 403, GoAnime now says so, stops asking that host and goes on to the next server or the fallback. If nothing else plays, the error names the refusal and suggests another source.

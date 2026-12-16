@@ -4,6 +4,7 @@ package pobreflix_test
 
 import (
 	"context"
+	"errors"
 	"io"
 	"net/http"
 	"testing"
@@ -36,6 +37,13 @@ func TestLivePobreflixRedeflixPlaysWithoutASolver(t *testing.T) {
 	}
 
 	s, err := c.ResolveRedeflix(ctx, gated[0].URL, pobreflix.AudioDubbed)
+	if errors.Is(err, pobreflix.ErrPlayerSolverMissing) {
+		// Since 2026-12 the player answers behind its Turnstile gate: reaching
+		// the gate proves the host is alive and the page is the one we parse.
+		// Playing through it is TestLivePobreflixRedeflixGateWithSolver.
+		t.Logf("the player is behind its Turnstile gate, as expected: %v", err)
+		return
+	}
 	if err != nil {
 		t.Fatalf("resolve: %v", err)
 	}
@@ -79,6 +87,10 @@ func TestLivePobreflixSeriesEpisodePlaysWithoutASolver(t *testing.T) {
 		t.Skipf("the episode lists no RedeFlixApi player: %+v", data.Servers)
 	}
 	s, err := c.ResolveRedeflix(ctx, gated[0].URL, pobreflix.AudioDubbed)
+	if errors.Is(err, pobreflix.ErrPlayerSolverMissing) {
+		t.Logf("the player is behind its Turnstile gate, as expected: %v", err)
+		return
+	}
 	if err != nil {
 		t.Fatalf("resolve %s: %v", gated[0].URL, err)
 	}
