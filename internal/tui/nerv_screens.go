@@ -58,6 +58,9 @@ const doneGloss = "完了"
 // more than it knows, which is that the work is running. A small terminal gets
 // the title alone.
 func loadingScreen(theme *Theme, title string, frame, width, height int) []string {
+	if theme.Classic {
+		return classicLoadingScreen(theme, title, frame, width, height)
+	}
 	title = singleLine(title)
 	center := func(text string) string {
 		text = ansi.Truncate(text, width, "")
@@ -90,6 +93,9 @@ const wipeFrames = 3
 // nervWipe opens a screen from the middle outward, a thin line at each edge. step runs from 1 to wipeFrames; after that the content is
 // whole.
 func nervWipe(theme *Theme, content string, step, width, height int) string {
+	if theme.Classic {
+		return classicNervWipe(theme, content, step, width, height)
+	}
 	if step < 1 || step > wipeFrames || width < 1 || height < 3 {
 		return content
 	}
@@ -126,6 +132,9 @@ var nervClock = func() int {
 // the battery timer's figures, the work listed under a titled frame, and a
 // banner for the outcome.
 func renderNERVTransfer(theme *Theme, t *Transfer, width, frame int) string {
+	if theme.Classic {
+		return classicRenderNERVTransfer(theme, t, width, frame)
+	}
 	head := theme.Header.Render("GOANIME") + "  " + theme.Primary.Render(strings.ToUpper(singleLine(t.Label)))
 	rule := min(width, 76)
 	lines := []string{"", head, nervLabelRule(theme, rule, "", frame)}

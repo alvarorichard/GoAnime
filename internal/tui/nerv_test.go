@@ -23,6 +23,17 @@ func nervTheme(t *testing.T) Theme {
 	return theme
 }
 
+// classicTheme is the original NERV layout, dark.
+func classicTheme(t *testing.T) Theme {
+	t.Helper()
+	useThemeFS(t, themes.NewMemFS())
+	SetThemeIsDark(true)
+	require.NoError(t, SetActiveTheme("evangelion-classic"))
+	theme := CurrentTheme()
+	require.True(t, theme.NERV && theme.Classic)
+	return theme
+}
+
 func widest(block string) int {
 	n := 0
 	for line := range strings.SplitSeq(block, "\n") {

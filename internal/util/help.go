@@ -129,7 +129,7 @@ func ShowBeautifulHelp() {
 	addOption(&helpContent, "--clear-history", "Empty both the CONTINUE list and the RECENT searches, and exit. Asks first; add --yes to skip the question.")
 	addOption(&helpContent, "--yes / -y", "With --clear-*, do not ask before clearing (needed when there is no terminal to ask on).")
 	addOption(&helpContent, "--plain", "Plain interface: no colors, no Japanese glosses, ASCII marks (also with NO_COLOR, TERM=dumb or GOANIME_PLAIN=1).")
-	addOption(&helpContent, "--theme", "Color theme for this run: goanime (default), high-contrast, dracula, nord, gruvbox, catppuccin, tokyo-night, solarized-dark, solarized-light, evangelion, evangelion-unit01, evangelion-unit02, or one of your own. Same as GOANIME_THEME=name. The evangelion themes animate; GOANIME_NO_ANIMATION=1 keeps them still. Press F3 on the home screen to pick one while GoAnime runs.")
+	addOption(&helpContent, "--theme", "Color theme for this run: goanime (default), high-contrast, dracula, nord, gruvbox, catppuccin, tokyo-night, solarized-dark, solarized-light, evangelion, evangelion-unit01, evangelion-unit02, evangelion-classic, evangelion-01-classic, evangelion-02-classic, or one of your own. Same as GOANIME_THEME=name. The evangelion themes animate; GOANIME_NO_ANIMATION=1 keeps them still. Press F3 on the home screen to pick one while GoAnime runs.")
 	addOption(&helpContent, "--list-themes", "List the color themes and the folder for your own, and exit.")
 	addOption(&helpContent, "--set-theme", "Save a color theme as the default and exit.")
 	addOption(&helpContent, "--new-theme", "Create a theme file to edit and exit. It starts from --theme-base, or from the theme in use.")

@@ -187,7 +187,11 @@ func CurrentTheme() Theme {
 	def := ActiveThemeDef()
 	palette, _ := def.Palette(IsDark())
 	t := BuildTheme(&palette)
-	t.NERV = def.Decor == themes.DecorNERV && !Plain()
+	t.NERV = (def.Decor == themes.DecorNERV || def.Decor == themes.DecorNERVClassic) && !Plain()
+	t.Classic = t.NERV && def.Decor == themes.DecorNERVClassic
+	if t.Classic {
+		t.NERVBorder = t.NERVBorder.Foreground(lipgloss.Color(palette.Primary))
+	}
 	if Plain() {
 		applyPlainSelection(&t)
 	}

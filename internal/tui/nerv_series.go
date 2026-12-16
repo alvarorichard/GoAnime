@@ -45,6 +45,9 @@ func PrintSeriesBriefing(title, source, audio string, total int, tv bool) bool {
 }
 
 func seriesBriefing(t *Theme, title, source, audio string, total int, tv bool, width int) string {
+	if t.Classic {
+		return classicSeriesBriefing(t, title, source, audio, total, tv, width)
+	}
 	kind := "ANIME"
 	if tv {
 		kind = uiText("TV SERIES", "SÉRIE DE TV")
@@ -112,6 +115,9 @@ func (m *pickerModel) sortieStrip(width, height int) bool {
 }
 
 func (m *pickerModel) sortieSummary(width int) string {
+	if m.theme.Classic {
+		return m.classicSortieSummary(width)
+	}
 	t := &m.theme
 	lead := uiText("EPISODES", "EPISÓDIOS")
 	if item, ok := m.entries.SelectedItem().(pickEntry); ok {
@@ -124,6 +130,9 @@ func (m *pickerModel) sortieSummary(width int) string {
 }
 
 func (m *pickerModel) sortieView(height int) string {
+	if m.theme.Classic {
+		return m.classicSortieView(height)
+	}
 	t, catalog := &m.theme, m.options.Episodes
 	const inner = nervBoardWidth - 4
 	entry, selected := m.entries.SelectedItem().(pickEntry)

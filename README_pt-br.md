@@ -434,9 +434,10 @@ muda, sem esperar uma nova versão.
 
 O GoAnime desenha todas as telas a partir de um tema de cores. O padrão,
 `goanime`, usa a paleta do goanime.online e acompanha um terminal escuro ou
-claro. Outros onze acompanham o programa: `high-contrast`, `dracula`, `nord`,
+claro. Outros catorze acompanham o programa: `high-contrast`, `dracula`, `nord`,
 `gruvbox`, `catppuccin`, `tokyo-night`, `solarized-dark`, `solarized-light`,
-`evangelion`, `evangelion-unit01` e `evangelion-unit02`. Os três temas
+`evangelion`, `evangelion-unit01`, `evangelion-unit02`, `evangelion-classic`,
+`evangelion-01-classic` e `evangelion-02-classic`. Os três temas
 Evangelion (laranja sobre preto, violeta e verde, vermelho e amarelo) também
 mudam o layout para uma sala de controle
 silenciosa: linhas finas, a busca com moldura, o tempo que falta do episódio
@@ -445,6 +446,13 @@ votando enquanto as fontes respondem. Nada na tela existe só para enfeitar.
 Vermelho e faixas de alerta aparecem apenas quando algo falhou, e a contagem
 fica vermelha no último décimo do episódio. Um tema seu com um deles como `base`
 mantém o layout.
+
+Os três temas `-classic` são as mesmas unidades no layout original, para quem
+prefere: faixas de alerta nas linhas, a moldura de monitor em cada tela, a placa
+PATTERN BLUE, os monolitos da SEELE, o painel MAGI e os gráficos de sincronia, a
+sequência de lançamento na tela de carregamento e as legendas em japonês onde a
+fonte as desenha. Usam a paleta do tema silencioso da mesma unidade, com a
+segunda cor de destaque de volta.
 
 Todo tema colorido abre suas telas a partir do meio e mostra uma tela de
 carregamento enquanto algo é buscado: o nome do que carrega e uma linha fina que

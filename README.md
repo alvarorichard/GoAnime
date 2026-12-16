@@ -481,10 +481,11 @@ without waiting for a new release.
 ### Themes
 
 GoAnime draws every screen from one color theme. The default, `goanime`, uses
-the palette of goanime.online and follows a dark or light terminal. Eleven more
+the palette of goanime.online and follows a dark or light terminal. Fourteen more
 ship with it: `high-contrast`, `dracula`, `nord`, `gruvbox`, `catppuccin`,
 `tokyo-night`, `solarized-dark`, `solarized-light`, `evangelion`,
-`evangelion-unit01` and `evangelion-unit02`. The three Evangelion themes (orange
+`evangelion-unit01`, `evangelion-unit02`, `evangelion-classic`,
+`evangelion-01-classic` and `evangelion-02-classic`. The three Evangelion themes (orange
 on black, violet and green, red and yellow) also change the layout into a
 quiet control room: thin rules, a framed search, the time left of an episode as a
 battery countdown with its synchro ratio, and the three MAGI voting while the
@@ -492,6 +493,13 @@ sources answer. Nothing on screen is there only to decorate. Red and warning
 stripes appear only when something failed, and the countdown turns red in the
 last tenth of an episode. A theme of yours with one of them as `base` keeps the
 layout.
+
+The three `-classic` themes are the same units in the original layout, for
+those who prefer it: warning stripes on the rules, the monitor frame around
+every screen, the PATTERN BLUE plate, SEELE's monoliths, the MAGI panel and the
+synchro graphs, the launch sequence on the loading screen, and the Japanese
+captions where the font draws them. They share the palette of the quiet theme
+of the same unit, with its second accent color back.
 
 Every colored theme opens its screens from the middle outward, and shows a
 loading screen while something is fetched: the name of what loads and a

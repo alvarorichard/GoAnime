@@ -50,6 +50,7 @@ type Theme struct {
 	MeterEmpty lipgloss.Style // the rest of a bar
 
 	NERV       bool           // draw the NERV layout (Evangelion themes)
+	Classic    bool           // the original NERV layout, with all its ornament
 	Alert      lipgloss.Style // the countdown and its banner, inside a panel
 	NERVBorder lipgloss.Style // the frame of a NERV panel
 }

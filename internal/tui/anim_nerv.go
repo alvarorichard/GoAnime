@@ -120,6 +120,9 @@ func abs(n int) int { return max(n, -n) }
 // bootText is what the sequence says at a frame, one entry per line; a line
 // not yet due is empty, so the block never moves.
 func bootText(theme *Theme, frame int) []string {
+	if theme.Classic {
+		return classicBootText(theme, frame)
+	}
 	lines := make([]string, 8)
 	if frame >= 2 {
 		title := magiLabel
@@ -148,6 +151,9 @@ func bootText(theme *Theme, frame int) []string {
 
 // bootScreen draws one frame of the sequence, height rows of width cells.
 func bootScreen(theme *Theme, frame, width, height int) []string {
+	if theme.Classic {
+		return classicBootScreen(theme, frame, width, height)
+	}
 	canvas := make([][]rune, height-4)
 	for i := range canvas {
 		canvas[i] = []rune(strings.Repeat(" ", width))

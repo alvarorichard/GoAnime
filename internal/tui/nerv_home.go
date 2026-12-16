@@ -80,7 +80,7 @@ func nervHero(theme *Theme, width int) []string {
 
 // nervSectionBox frames body under a title, width cells wide.
 func nervSectionBox(theme *Theme, title, gloss, body string, width int) []string {
-	b := frame()
+	b := theme.boxes()
 	inner := width - 4
 	out := []string{nervTitleRule(theme, &theme.Border, b.tl, b.tr, title, gloss, width)}
 	for line := range strings.SplitSeq(body, "\n") {
@@ -92,6 +92,9 @@ func nervSectionBox(theme *Theme, title, gloss, body string, width int) []string
 
 // nervHomeView lays out the command center in width by height cells.
 func (m *searchHomeModel) nervHomeView(width, height int) string {
+	if m.theme.Classic {
+		return m.classicNervHomeView(width, height)
+	}
 	console, board := commandColumns(width)
 	left := m.nervConsole(console, height, board == 0)
 	if board == 0 {

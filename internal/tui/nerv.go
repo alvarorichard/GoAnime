@@ -41,7 +41,10 @@ func frame() boxSet {
 
 // nervLabelRule is a thin rule with a title at its left. The warning stripes
 // are kept for what is wrong; a rule is only a rule.
-func nervLabelRule(theme *Theme, width int, title string, _ int) string {
+func nervLabelRule(theme *Theme, width int, title string, frame int) string {
+	if theme.Classic {
+		return classicNervLabelRule(theme, width, title, frame)
+	}
 	title = singleLine(title)
 	if width < nervRuleMinWidth || title == "" {
 		return theme.Border.Render(strings.Repeat("─", max(width, 0)))
@@ -53,6 +56,9 @@ func nervLabelRule(theme *Theme, width int, title string, _ int) string {
 
 // nervFooterRule is the line above the keys.
 func nervFooterRule(theme *Theme, width int) string {
+	if theme.Classic {
+		return classicNervFooterRule(theme, width)
+	}
 	return theme.Border.Render(strings.Repeat("─", max(width, 0)))
 }
 
@@ -60,7 +66,7 @@ func nervFooterRule(theme *Theme, width int) string {
 // "┏━ CONTINUE // 再開 ━━━┓". The title is cut to fit and left out when there
 // is no room for it.
 func nervTitleRule(theme *Theme, border *lipgloss.Style, left, right, title, gloss string, width int) string {
-	b := frame()
+	b := theme.boxes()
 	inner := max(width-2, 0)
 	label := strings.ToUpper(singleLine(title))
 	if gloss = singleLine(gloss); gloss != "" && ShowJapanese() && lipgloss.Width(label+" // "+gloss) <= inner-4 {
@@ -139,7 +145,10 @@ func nervPanel(theme *Theme, content *panelContent, width, maxHeight int) string
 
 // nervRows lays out the whole frame for one layout.
 func nervRows(theme *Theme, c *panelContent, width, inner int, l nervLayout) []string {
-	b := frame()
+	if theme.Classic {
+		return classicNervRows(theme, c, width, inner, l)
+	}
+	b := theme.boxes()
 	fill := theme.PanelText
 	border := theme.NERVBorder
 	row := func(text string) string {
@@ -183,6 +192,9 @@ func nervRows(theme *Theme, c *panelContent, width, inner int, l nervLayout) []s
 // Evangelion: big red figures under a warning banner, or one line when the
 // panel is short. An unknown duration shows dashes.
 func nervCountdown(theme *Theme, p *panelProgress, inner int, l nervLayout, row, center func(string) string) []string {
+	if theme.Classic {
+		return classicNervCountdown(theme, p, inner, l, row, center)
+	}
 	if p.duration <= 0 {
 		return []string{row(theme.PanelValue.Render("--:-- / --:--"))}
 	}
@@ -217,7 +229,10 @@ func nervCountdown(theme *Theme, p *panelProgress, inner int, l nervLayout, row,
 
 // nervQueryBox is the search box with the console's title in its top rule.
 func nervQueryBox(theme *Theme, content string, width int, focused bool) string {
-	b := frame()
+	if theme.Classic {
+		return classicNervQueryBox(theme, content, width, focused)
+	}
+	b := theme.boxes()
 	border := theme.Muted
 	if focused {
 		border = lipgloss.NewStyle().Foreground(theme.Primary.GetForeground())
@@ -254,6 +269,9 @@ func magiApprovals(done, total int) int {
 
 // magiVote is one computer's line: its name, and whether it has voted.
 func magiVote(theme *Theme, name string, approved bool, inner int) string {
+	if theme.Classic {
+		return classicMagiVote(theme, name, approved, inner)
+	}
 	mark, word, style := drawGlyph("□", "."), uiText("THINKING", "ANALISANDO"), theme.PanelMuted
 	if approved {
 		mark, word, style = drawGlyph("■", "#"), uiText("AGREE", "APROVADO"), theme.PanelLabel
@@ -269,7 +287,10 @@ func magiVote(theme *Theme, name string, approved bool, inner int) string {
 // runs (vote), adds the MAGI's vote under them when there is room. It returns
 // "" rather than a cut panel.
 func nervSourcesPanel(theme *Theme, lines []string, done, total int, vote bool, width, maxHeight int) string {
-	b := frame()
+	if theme.Classic {
+		return classicNervSourcesPanel(theme, lines, done, total, vote, width, maxHeight)
+	}
+	b := theme.boxes()
 	inner := width - 4
 	row := func(text string) string {
 		text = ansi.Truncate(text, inner, "")
@@ -291,4 +312,12 @@ func nervSourcesPanel(theme *Theme, lines []string, done, total int, vote bool, 
 		return ""
 	}
 	return strings.Join(out, "\n")
+}
+
+// boxes is the line drawing of the theme's frames.
+func (t *Theme) boxes() boxSet {
+	if t.Classic {
+		return classicFrame()
+	}
+	return frame()
 }

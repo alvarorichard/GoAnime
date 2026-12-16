@@ -92,8 +92,15 @@ func (s *Shell) ContentSize() (width, height int) {
 	if height <= 0 {
 		height = defaultShellHeight
 	}
+	if s.monitored(width) {
+		width -= hudInset
+	}
 	return width, max(height-shellChromeHeight, 1)
 }
+
+// monitored reports whether the body is drawn inside the monitor frame of
+// the classic NERV layout.
+func (s *Shell) monitored(width int) bool { return s.Theme.Classic && width >= hudMinWidth }
 
 // Render wraps body content in the header, the rules and the key footer.
 func (s *Shell) Render(body string, hints []Hint) string {
@@ -103,8 +110,15 @@ func (s *Shell) Render(body string, hints []Hint) string {
 		width = defaultShellWidth
 	}
 	body = fitBlock(body, inner, height)
+	if s.monitored(width) {
+		body = nervMonitor(&s.Theme, body, inner, height)
+	}
 	title := func(theme *Theme, w int) string {
-		return nervLabelRule(theme, w, nervScreenLabel(s.Breadcrumb), frameNo())
+		label := nervScreenLabel(s.Breadcrumb)
+		if theme.Classic {
+			label = classicNervScreenLabel(s.Breadcrumb)
+		}
+		return nervLabelRule(theme, w, label, frameNo())
 	}
 	return lipgloss.JoinVertical(lipgloss.Left,
 		fitBlock(s.header(width), width, 1),
@@ -126,6 +140,17 @@ func (s *Shell) header(width int) string {
 	steps := breadcrumbSteps(s.Breadcrumb)
 	context := singleLine(s.Context)
 	showGloss := ShowJapanese()
+	plate := ""
+	if s.Theme.Classic {
+		brand = nervBrand(showGloss)
+		if width >= nervPlateMinCol {
+			style := s.Theme.Tag
+			if frameNo()%16 >= 8 {
+				style = s.Theme.Header
+			}
+			plate = "  " + style.Render(patternPlate)
+		}
+	}
 
 	type layout struct {
 		brandGloss, stepGloss, context bool
@@ -139,7 +164,8 @@ func (s *Shell) header(width int) string {
 		{trail: min(len(steps), 1)},
 	}
 	for _, l := range layouts {
-		l.brandGloss = l.brandGloss && showGloss
+		// The classic NERV name needs no Japanese font; the katakana does.
+		l.brandGloss = l.brandGloss && (showGloss || s.Theme.Classic)
 		l.stepGloss = l.stepGloss && showGloss
 		left := block
 		if l.brandGloss {
@@ -153,6 +179,9 @@ func (s *Shell) header(width int) string {
 		}
 		if l.context && context != "" {
 			right := s.Theme.Muted.Render(context)
+			if plate != "" && lipgloss.Width(left)+lipgloss.Width(right)+lipgloss.Width(plate)+2 <= width {
+				right += plate
+			}
 			gap := width - lipgloss.Width(left) - lipgloss.Width(right)
 			if gap < 2 {
 				continue
