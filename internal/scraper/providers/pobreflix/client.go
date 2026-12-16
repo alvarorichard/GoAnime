@@ -45,6 +45,9 @@ type Client struct {
 	baseMu     sync.RWMutex
 	baseURL    string // the catalog host; followed to a mirror by followMirror
 	playerBase string
+	// movedHosts are the hosts the RedeFlixApi player may have moved to; empty
+	// in tests, which must not reach the network.
+	movedHosts []string
 	userAgent  string
 	maxRetries int
 	retryDelay time.Duration
@@ -77,6 +80,7 @@ func NewClient() *Client {
 		http:            util.NewFastClient(),
 		baseURL:         base,
 		playerBase:      playerBaseFromEnv(),
+		movedHosts:      redeflixMovedHosts,
 		playerTransport: netx.SafeScraperTransport(playerHTTPTimeout),
 		userAgent:       userAgent,
 		maxRetries:      2,

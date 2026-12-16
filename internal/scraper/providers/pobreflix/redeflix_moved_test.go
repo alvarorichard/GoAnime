@@ -16,15 +16,14 @@ func (f roundTripFunc) RoundTrip(r *http.Request) (*http.Response, error) { retu
 // The catalog names the player on a host that no longer resolves; the player
 // answers on another. ResolveRedeflix must follow it.
 func TestResolveRedeflixFollowsThePlayerToItsNewHost(t *testing.T) {
-	old := redeflixFallbackHosts
-	redeflixFallbackHosts = []string{"also-gone.test", "live.test"}
-	t.Cleanup(func() { redeflixFallbackHosts = old })
+	hosts := []string{"also-gone.test", "live.test"}
 
 	f := newFakeRedeflix(t)
 	f.resolveHost = "http://live.test"
 	srv, _ := url.Parse(f.srv.URL)
 	var asked []string
 	c := f.client(t)
+	c.movedHosts = hosts
 	c.playerTransport = roundTripFunc(func(r *http.Request) (*http.Response, error) {
 		asked = append(asked, r.URL.Hostname())
 		if r.URL.Hostname() != "live.test" {
@@ -51,11 +50,10 @@ func TestResolveRedeflixFollowsThePlayerToItsNewHost(t *testing.T) {
 }
 
 func TestResolveRedeflixKeepsTheOriginalErrorWhenEveryHostIsGone(t *testing.T) {
-	old := redeflixFallbackHosts
-	redeflixFallbackHosts = []string{"also-gone.test"}
-	t.Cleanup(func() { redeflixFallbackHosts = old })
+	hosts := []string{"also-gone.test"}
 	f := newFakeRedeflix(t)
 	c := f.client(t)
+	c.movedHosts = hosts
 	c.playerTransport = roundTripFunc(func(r *http.Request) (*http.Response, error) {
 		return nil, &net.DNSError{Err: "no such host", Name: r.URL.Hostname(), IsNotFound: true}
 	})
@@ -65,12 +63,11 @@ func TestResolveRedeflixKeepsTheOriginalErrorWhenEveryHostIsGone(t *testing.T) {
 }
 
 func TestResolveRedeflixDoesNotRetryOtherFailures(t *testing.T) {
-	old := redeflixFallbackHosts
-	redeflixFallbackHosts = []string{"live.test"}
-	t.Cleanup(func() { redeflixFallbackHosts = old })
+	hosts := []string{"live.test"}
 	f := newFakeRedeflix(t)
 	calls := 0
 	c := f.client(t)
+	c.movedHosts = hosts
 	c.playerTransport = roundTripFunc(func(*http.Request) (*http.Response, error) {
 		calls++
 		return nil, errors.New("connection reset")
@@ -85,7 +82,7 @@ func TestResolveRedeflixDoesNotRetryOtherFailures(t *testing.T) {
 
 type movedFns struct {
 	gone func(error) bool
-	alts func(string) []string
+	alts func([]string, string) []string
 }
 
 func movedViolations(fn movedFns) []string {
@@ -97,18 +94,16 @@ func movedViolations(fn movedFns) []string {
 	if fn.gone(nil) || fn.gone(errors.New("connection reset")) {
 		out = append(out, "another failure taken for a missing host")
 	}
-	old := redeflixFallbackHosts
-	redeflixFallbackHosts = []string{"a.test", "b.test"}
-	defer func() { redeflixFallbackHosts = old }()
-	got := fn.alts("https://gone.test/serie/1405/1/2?x=1")
+	hosts := []string{"a.test", "b.test"}
+	got := fn.alts(hosts, "https://gone.test/serie/1405/1/2?x=1")
 	want := []string{"https://a.test/serie/1405/1/2?x=1", "https://b.test/serie/1405/1/2?x=1"}
 	if !slices.Equal(got, want) {
 		out = append(out, "alternatives keep the path and the order")
 	}
-	if got := fn.alts("https://a.test/filme/1"); !slices.Equal(got, []string{"https://b.test/filme/1"}) {
+	if got := fn.alts(hosts, "https://a.test/filme/1"); !slices.Equal(got, []string{"https://b.test/filme/1"}) {
 		out = append(out, "the page's own host is not asked again")
 	}
-	if fn.alts("::bad") != nil || fn.alts("") != nil {
+	if fn.alts(hosts, "::bad") != nil || fn.alts(hosts, "") != nil {
 		out = append(out, "an unusable URL has no alternatives")
 	}
 	return out
@@ -125,22 +120,22 @@ func TestMovedPlayerHelpersMeta(t *testing.T) {
 		"never-gone":  {func(error) bool { return false }, redeflixAlternatives},
 		"always-gone": {func(err error) bool { return true }, redeflixAlternatives},
 		"dns-only":    {func(err error) bool { var d *net.DNSError; return errors.As(err, &d) }, redeflixAlternatives},
-		"no-alts":     {hostGone, func(string) []string { return nil }},
-		"asks-self": {hostGone, func(s string) []string {
+		"no-alts":     {hostGone, func([]string, string) []string { return nil }},
+		"asks-self": {hostGone, func(hosts []string, s string) []string {
 			u, err := url.Parse(s)
 			if err != nil || u.Hostname() == "" {
 				return nil
 			}
 			var o []string
-			for _, h := range redeflixFallbackHosts {
+			for _, h := range hosts {
 				a := *u
 				a.Host = h
 				o = append(o, a.String())
 			}
 			return o
 		}},
-		"reversed": {hostGone, func(s string) []string {
-			o := redeflixAlternatives(s)
+		"reversed": {hostGone, func(hosts []string, s string) []string {
+			o := redeflixAlternatives(hosts, s)
 			slices.Reverse(o)
 			return o
 		}},

@@ -75,10 +75,11 @@ func (c *Client) IsSolverFreePlayer(rawURL string) bool {
 	return false
 }
 
-// redeflixFallbackHosts are the hosts the player has lived on, newest first.
+// redeflixMovedHosts are the hosts the player has lived on, newest first; a
+// client built by NewClient asks them when a listed host does not exist.
 // The catalog's links lag behind the player: they name a host that no longer
 // resolves while the page answers on another.
-var redeflixFallbackHosts = []string{"redeflixapi.my", "redeflixapi.cfd", "redeflixapi.bar"}
+var redeflixMovedHosts = []string{"redeflixapi.my", "redeflixapi.cfd", "redeflixapi.bar"}
 
 // hostGone reports whether err is a host name that does not resolve.
 func hostGone(err error) bool {
@@ -94,13 +95,13 @@ func hostGone(err error) bool {
 
 // redeflixAlternatives is pageURL's path on each fallback host other than its
 // own, in order.
-func redeflixAlternatives(pageURL string) []string {
+func redeflixAlternatives(hosts []string, pageURL string) []string {
 	u, err := url.Parse(strings.TrimSpace(pageURL))
 	if err != nil || u.Hostname() == "" {
 		return nil
 	}
 	var out []string
-	for _, h := range redeflixFallbackHosts {
+	for _, h := range hosts {
 		if strings.EqualFold(u.Hostname(), h) {
 			continue
 		}
@@ -146,7 +147,7 @@ func (c *Client) ResolveRedeflix(ctx context.Context, serverURL string, want Aud
 	if hostGone(err) {
 		// The catalog still lists the player on a host that no longer exists;
 		// the player moves from host to host, so ask where it lives now.
-		for _, alt := range redeflixAlternatives(pageURL) {
+		for _, alt := range redeflixAlternatives(c.movedHosts, pageURL) {
 			if body, finalURL, status, err = c.fetchPlayerPage(ctx, hc, alt, c.base()+"/"); !hostGone(err) {
 				break
 			}
