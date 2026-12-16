@@ -163,3 +163,20 @@ func TestClassicContractsMeta(t *testing.T) {
 	assert.NotEmpty(t, classicWipeViolations(func(th *Theme, c string, _, w, h int) string { return nervWipe(th, c, 1, w, h) }, &theme), "stuck on the first step")
 	assert.NotEmpty(t, classicBoxViolations(func(th *Theme, c string, w int, f bool) string { return nervQueryBox(th, c, w+3, f) }, &theme), "too wide")
 }
+
+func TestSeriesBriefingFollowsTheLayout(t *testing.T) {
+	classic, quiet := classicTheme(t), nervTheme(t)
+	args := func(th *Theme) string {
+		return seriesBriefing(th, "Show", "Source", "Sub", 12, true, 100)
+	}
+	assert.Equal(t, classicSeriesBriefing(&classic, "Show", "Source", "Sub", 12, true, 100), args(&classic))
+	assert.NotEqual(t, args(&classic), args(&quiet), "the two layouts differ")
+}
+
+func TestSeriesBriefingFollowsTheLayoutMeta(t *testing.T) {
+	classic := classicTheme(t)
+	quiet := classic
+	quiet.Classic = false
+	assert.NotEqual(t, classicSeriesBriefing(&classic, "Show", "Source", "Sub", 12, true, 100),
+		seriesBriefing(&quiet, "Show", "Source", "Sub", 12, true, 100), "a briefing that ignores the layout is caught")
+}
