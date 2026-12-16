@@ -1,5 +1,9 @@
 # GoAnime Release Notes - Unreleased
 
+## Sources
+
+- **AnimesDigital lists long titles again.** Titles with more than one page of episodes, such as One Piece and Bleach, showed none after the site renamed its pages. Some dubbed titles whose old address cannot be derived from the name still fail.
+
 ## Themes
 
 - **The original Evangelion layout is back as a choice.** `evangelion-classic`, `evangelion-01-classic` and `evangelion-02-classic` keep the first design of each unit: warning stripes, the monitor frame, the PATTERN BLUE plate, SEELE's monoliths, the MAGI panel, the synchro graphs, the launch sequence while loading and the Japanese captions. The quiet themes remain the ones named `evangelion`, `evangelion-unit01` and `evangelion-unit02`.

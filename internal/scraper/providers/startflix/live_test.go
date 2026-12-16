@@ -151,8 +151,10 @@ func checkPlaylist(t *testing.T, ctx context.Context, s *Stream) {
 	defer func() { _ = resp.Body.Close() }()
 	head, _ := io.ReadAll(io.LimitReader(resp.Body, 512))
 	fmt.Printf("playlist : HTTP %d %q\n", resp.StatusCode, truncate(string(head), 60))
-	if resp.StatusCode != http.StatusOK || !strings.HasPrefix(string(head), "#EXTM3U") {
-		t.Fatalf("playlist not served: HTTP %d", resp.StatusCode)
+	// An HLS server answers with a playlist, Abyss with the MP4 itself.
+	isMP4 := len(head) >= 8 && string(head[4:8]) == "ftyp"
+	if resp.StatusCode != http.StatusOK || (!isMP4 && !strings.HasPrefix(string(head), "#EXTM3U")) {
+		t.Fatalf("stream not served: HTTP %d", resp.StatusCode)
 	}
 }
 

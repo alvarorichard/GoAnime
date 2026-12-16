@@ -93,6 +93,44 @@ func TestGetAnimeEpisodesFollowsPaginationAndSorts(t *testing.T) {
 	}
 }
 
+// The site's own pagination links 404 under the new title URL; only the old,
+// title-named one paginates.
+func TestGetAnimeEpisodesPaginatesThroughTheOldSlug(t *testing.T) {
+	t.Parallel()
+	for name, tc := range map[string]struct {
+		redirectTo string
+		want       int
+	}{
+		"old slug redirects to the listed page": {"/anime/a/blchx004pp", 2},
+		"old slug belongs to another title":     {"/anime/a/other", 0},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				switch r.URL.Path {
+				case "/anime/a/blchx004pp":
+					_, _ = w.Write([]byte(`<h1>Bleach: Ação!</h1><a href="/video/a/2/">Episódio 2</a><a href="/anime/a/blchx004pp/page/2/">2</a>`))
+				case "/anime/a/bleach-acao":
+					http.Redirect(w, r, tc.redirectTo, http.StatusMovedPermanently)
+				case "/anime/a/other":
+					_, _ = w.Write([]byte(`<h1>Other</h1>`))
+				case "/anime/a/bleach-acao/page/2/":
+					_, _ = w.Write([]byte(`<a href="/video/a/1/">Episódio 1</a>`))
+				default:
+					http.NotFound(w, r)
+				}
+			}))
+			defer srv.Close()
+			c := NewClientForTest(srv.Client(), srv.URL)
+
+			episodes, err := c.GetAnimeEpisodes(srv.URL + "/anime/a/blchx004pp")
+			if len(episodes) != tc.want || (tc.want == 0) != (err != nil) {
+				t.Fatalf("episodes = %+v, err = %v; want %d", episodes, err, tc.want)
+			}
+		})
+	}
+}
+
 type rewriteHost struct{ srv *httptest.Server }
 
 func (r rewriteHost) RoundTrip(req *http.Request) (*http.Response, error) {
