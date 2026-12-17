@@ -1,8 +1,8 @@
-# GoAnime Release Notes - Unreleased
+# GoAnime Release Notes - Version 2.0.6
 
-## Sources
+Release date: 2026-12-16
 
-- **AnimesDigital lists long titles again.** Titles with more than one page of episodes, such as One Piece and Bleach, showed none after the site renamed its pages. Some dubbed titles whose old address cannot be derived from the name still fail.
+Color themes for the terminal interface, a download library with a folder picker, and AnimesDigital listing long titles again. Goyabu and Pobreflix's Turnstile-gated player do not work in this version's live tests; see Known Limitations.
 
 ## Themes
 
@@ -11,12 +11,47 @@
 - **The Evangelion themes lose their captions.** The `TITLE // 漢字` labels are gone: Japanese stays in the opening, in a finished or failed download, and in an episode's title card. The second accent color is now neutral, frames are one light line instead of a heavy double, and the right-hand panel is one block with no nested frames. The loading screen no longer shows invented launch steps; it names the work and sweeps a hairline. The block-letter logo and the Browning quote are replaced by a plain spaced title.
 - **Loading and transitions for every theme.** The loading screen (the name of what loads and a sweeping hairline) and the opening wipe of each screen now belong to all colored themes, in their own colors, not only to Evangelion. The countdown, the bar glint and the boot sequence stay Evangelion's. `GOANIME_NO_ANIMATION=1` and plain mode keep every theme still.
 - **The Evangelion home no longer repeats the name.** The spaced `G O A N I M E` is replaced by an emblem of two A.T. Field octagons under the search box, shown on terminals at least 30 rows tall. The other themes are unchanged.
-
 - **The terminal interface has color themes.** Press `F3` (or `Ctrl+T`) on the search home screen to open the themes screen. Moving the highlight applies that theme to the whole screen at once, with no restart; `Enter` keeps it and saves it for the next launch, and `Esc` puts the previous one back. The footer and the help overlay list the key.
 - Twelve themes ship with GoAnime: `goanime` (the default, unchanged), `high-contrast`, `dracula`, `nord`, `gruvbox`, `catppuccin`, `tokyo-night`, `solarized-dark`, `solarized-light`, `evangelion`, `evangelion-unit01` and `evangelion-unit02`. The three Evangelion themes also change the layout into the NERV control room: warning stripes, framed panels, a battery countdown of the time left with its synchro ratio, and the three MAGI voting while the sources answer. They are animated with colors and text only (traveling stripes, blinking countdown, a boot sequence any key skips), and `GOANIME_NO_ANIMATION=1` keeps them still. Every screen follows: a monitor frame and a console title on each, a transition between screens, a full-screen loading sequence for searches, episodes and streams, a data transfer screen for downloads, and console-style forms. The home screen becomes a command center: title card, framed console, a status board with the battery countdown or the local time and the three MAGI, SEELE's monoliths and a synchro graph, with details fans know, such as episodes numbered as the title cards write them. `goanime` and `high-contrast` follow a dark or light terminal; the others keep their own palette on either.
 - **Your own themes.** A theme is a JSON file in the `themes` folder of the GoAnime config folder (`~/.config/goanime/themes/` on Linux, `~/Library/Application Support/goanime/themes/` on macOS, `%APPDATA%\goanime\themes\` on Windows). It can start from a built-in theme with `base` and set only the colors it changes. On the themes screen, `n` writes an editable copy of the highlighted theme and `r` reads the files again, so an edit shows without leaving the screen. A file with an unknown or unreadable color, or a bad name, is skipped with a warning; a theme with text that is hard to read is marked `low contrast`.
 - New options: `--theme NAME` uses a theme for one run, `--list-themes` lists them, `--set-theme NAME` saves one as the default, and `--new-theme NAME [--theme-base THEME]` creates a theme file. `GOANIME_THEME` now also takes a theme name; `dark`, `light` and `auto` keep their meaning.
 - The theme comes from `--theme`, then `GOANIME_THEME`, then the saved choice, then `goanime`. The plain interface (`--plain`, `NO_COLOR`, `TERM=dumb`) has no colors, so themes do not change it.
+
+## Download library
+
+- **Your downloads have their own screen.** Press `F4` (or `Ctrl+O`) from Search or Episodes, or run `goanime --downloads`, to browse local videos and play them in mpv. It searches by title, season or file name, sorts by date, name or size, and keeps your search text and selection while you browse. `--list-downloads` prints dates, sizes and paths.
+- **Choose where downloads go.** Press `d` in the library to browse folders and drives and save a destination for anime, movies and TV; `n` creates a folder. GoAnime creates it only after you confirm, and checks that it can write there. `--set-download-dir PATH` and `--reset-download-dir` do the same from the command line. Files already downloaded stay where they are.
+- If the saved drive is not available at startup, GoAnime says so and uses the default folders for that run. `-o` or `--download-dir` still overrides the destination once.
+
+## Fixes
+
+- **AnimesDigital lists long titles again.** Titles with more than one page of episodes, such as One Piece and Bleach, showed none after the site renamed its pages.
+- The Japanese labels no longer draw as boxes in a terminal that falls back to a Chinese font, as WezTerm does on a Mac that is not set to Japanese: they use only kanji that Chinese fonts have too. `検索` is now `探索`, `続き` is `再開`, and the episode numbers of the Evangelion themes use the everyday numerals (第十九話).
+
+## Pobreflix
+
+- **A listed player host that no longer exists is replaced.** The catalog still lists `redeflixapi.click`, which stopped resolving. GoAnime asks the same page on `redeflixapi.my`, `.cfd` and `.bar`, in that order. That player is behind a Turnstile gate, which cfsolve does not currently pass (see below).
+
+## Dependencies
+
+- Go 1.27.5.
+- `charm.land/bubbletea/v2` v2.2.0 to v2.4.1, `github.com/charmbracelet/x/ansi` v0.12.1 and `ultraviolet` to 4a8c41abade1.
+- `github.com/mattn/go-sqlite3` v1.14.53 to v1.14.55.
+- `golang.org/x/crypto` v0.62.0, `net` v0.65.0, `sys` v0.51.0, `term` v0.49.0 and `text` v0.45.0.
+- The cfsolve profile follows upstream's latest commit (`044267b6`).
+
+## CI
+
+- **The daily source check now tests playback.** For each source it searches, lists episodes, resolves a stream and downloads the start of the video, following playlists to the first segment. A search that answered while no episode could be listed used to pass.
+
+## Known Limitations
+
+Seen in live tests on 2026-12-16 from a Brazilian residential connection:
+
+- **Goyabu** answers HTTP 403, even with cfsolve `044267b6`. It stays off by default.
+- **Pobreflix**'s Turnstile-gated player does not play: cfsolve `044267b6` stops with `the script installs no program runner`. Titles that list a direct file or that the StartFlix panel carries still play.
+- **AnimesDigital**: some long dubbed titles, such as Dragon Ball Z Dublado, still list no episodes, because the old address of the page cannot be derived from the title.
+- **StartFlix**'s 2Embed fallback refuses the video with HTTP 403.
 
 # GoAnime Release Notes - Version 2.0.5
 
@@ -40,7 +75,6 @@ Goyabu and Pobreflix's gated player work again, the terminal interface can be us
 
 ## Fixes
 
-- The Japanese labels no longer draw as boxes in a terminal that falls back to a Chinese font, as WezTerm does on a Mac that is not set to Japanese: they use only kanji that Chinese fonts have too. `検索` is now `探索`, `続き` is `再開`, and the episode numbers of the Evangelion themes use the everyday numerals (第十九話).
 - Skip the loading animation when terminal input or output is unavailable to avoid a Windows console hang.
 - Honor canceled Pluto TV segment requests even when the segment finishes at the same time. Other callers can still use the shared download.
 
@@ -50,8 +84,6 @@ Goyabu and Pobreflix's gated player work again, the terminal interface can be us
 
 ## Pobreflix
 
-- **The player is found on its new host.** The catalog still lists `redeflixapi.click`, which no longer resolves; the player now answers on `redeflixapi.my`, behind its Turnstile gate. When a listed player's host does not exist, GoAnime asks the same page on `redeflixapi.my`, `.cfd` and `.bar`, in that order, and goes on through the gate with cfsolve as before. The daily source check now expects the gate instead of a player that needs no solver.
-- The cfsolve profile follows upstream's latest commit (`044267b6`).
 - **The Turnstile-gated player plays again.** After the widget is answered, the player host now serves its gate once more unless the reload also names, in `er`, the page the widget was answered on. GoAnime sends the player's own address, as a browser does.
 - **A dead listed player no longer ends the title.** The catalog still lists `redeflixapi.click`, which stopped resolving. When every listed player fails and cfsolve is available, GoAnime now tries the player host's page for the title's TMDB id before the StartFlix fallback.
 - When the player refuses the request with HTTP 403, GoAnime now says so, stops asking that host and goes on to the next server or the fallback. If nothing else plays, the error names the refusal and suggests another source.
@@ -443,7 +475,7 @@ Release date: 2026-10-28
 
 #### Console typography
 
-- **CJK renders without boxes everywhere**: Japanese glosses (音声, 再開, 最近…) now go through a font-coverage probe. On a Windows console whose fonts lack Japanese — Windows Sandbox ships none — GoAnime installs an embedded `GoAnime Glyphs` subset of Noto Sans Mono CJK JP into the user's font set and re-checks at the next launch; nothing degrades into tofu boxes.
+- **CJK renders without boxes everywhere**: Japanese glosses (音声, 続き, 最近…) now go through a font-coverage probe. On a Windows console whose fonts lack Japanese — Windows Sandbox ships none — GoAnime installs an embedded `GoAnime Glyphs` subset of Noto Sans Mono CJK JP into the user's font set and re-checks at the next launch; nothing degrades into tofu boxes.
 - **Decorative glyphs degrade to ASCII**: the `❯` prompt, `▶` cursor, `✓`/`◐`/`●` marks, `⁖` and the braille halftone/spinner are now drawn only when the console font verifiably covers them (probed through the console's own font and, under Windows Terminal, any installed face); otherwise their ASCII pair (`> x o -`, `= -`) takes over. Strings with no verifiable font draw nothing but ASCII.
 - **UTF-8 consoles**: GoAnime sets the output code page to 65001 in classic Windows consoles (restoring it on exit), so UTF-8 status lines decode as written regardless of the host's legacy code page.
 - **Every emoji left the source code**: update prompts, warning messages (warning prefixes are now plain wording), audio picker labels, perf-report headers and ratings (star ratings now read `8.7/10`) are emoji-free. Scraper-title sanitization still strips the web's emoji source tags — the regexes spell them by code point (`\x{1F525}`) so no emoji glyph appears in the tree.
