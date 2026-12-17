@@ -190,9 +190,7 @@ func playbackFor(sc UnifiedScraper) playbackFunc {
 				if err != nil {
 					return probeMedia{}, false, err
 				}
-				if len(show.Seasons) == 0 || len(show.Seasons[0].Episodes) == 0 {
-					return probeMedia{}, false, netx.NewParserError(plutotv.SourceName, "episodes", "series lists no episodes", nil)
-				}
+				// Show fails rather than return a series without episodes.
 				episodeURL = plutotv.EpisodeURL(show.ID, show.Seasons[0].Episodes[0].ID)
 			}
 			stream, err := a.client.Stream(ctx, episodeURL, "")
