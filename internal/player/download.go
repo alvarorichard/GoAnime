@@ -454,7 +454,7 @@ func downloadBloggerDirect(directURL, destPath string, numThreads int, m *model)
 		return fmt.Errorf("SSRF blocked: %w", err)
 	}
 
-	if err := os.MkdirAll(filepath.Dir(destPath), 0o700); err != nil {
+	if err := util.EnsureDownloadDir(filepath.Dir(destPath)); err != nil {
 		return fmt.Errorf("failed to create output directory: %w", err)
 	}
 
@@ -584,7 +584,7 @@ func downloadWithYtDlp(url, path string, m *model) error {
 	}
 
 	// Ensure destination directory exists
-	if err := os.MkdirAll(filepath.Dir(safePath), 0o700); err != nil {
+	if err := util.EnsureDownloadDir(filepath.Dir(safePath)); err != nil {
 		return fmt.Errorf("failed to create output directory: %w", err)
 	}
 
@@ -651,7 +651,7 @@ func downloadWithNativeHLS(streamURL, path string, m *model) error {
 	}
 
 	// Ensure destination directory exists
-	if err := os.MkdirAll(filepath.Dir(safePath), 0o700); err != nil {
+	if err := util.EnsureDownloadDir(filepath.Dir(safePath)); err != nil {
 		return fmt.Errorf("failed to create output directory: %w", err)
 	}
 
@@ -755,7 +755,7 @@ func downloadDirectHTTPWithClient(videoURL, path string, m *model, client *http.
 	if err != nil {
 		return fmt.Errorf("invalid output path: %w", err)
 	}
-	if err := os.MkdirAll(filepath.Dir(safePath), 0o700); err != nil {
+	if err := util.EnsureDownloadDir(filepath.Dir(safePath)); err != nil {
 		return fmt.Errorf("failed to create output directory: %w", err)
 	}
 
@@ -1758,26 +1758,16 @@ func createEpisodePath(animeURL string, epNum int) (string, error) {
 			fullPath = util.FormatPlexEpisodePath(baseDir, snap.AnimeName, season, relEp, snap.Meta)
 		}
 		dir := filepath.Dir(fullPath)
-		if err := os.MkdirAll(dir, 0o700); err != nil {
+		if err := util.EnsureDownloadDir(dir); err != nil {
 			return "", err
 		}
 		return fullPath, nil
 	}
 
 	// Fallback to URL-based directory for backward compatibility
-	userHome, err := os.UserHomeDir()
-	if err != nil {
-		return "", err
-	}
 	safeAnimeName := strings.ReplaceAll(DownloadFolderFormatter(animeURL), " ", "_")
-	var fallbackBase string
-	if snap.IsMovieOrTV {
-		fallbackBase = filepath.Join(userHome, ".local", "goanime", "downloads", "movies")
-	} else {
-		fallbackBase = filepath.Join(userHome, ".local", "goanime", "downloads", "anime")
-	}
-	downloadDir := filepath.Join(fallbackBase, safeAnimeName)
-	if err := os.MkdirAll(downloadDir, 0o700); err != nil {
+	downloadDir := filepath.Join(baseDir, safeAnimeName)
+	if err := util.EnsureDownloadDir(downloadDir); err != nil {
 		return "", err
 	}
 	return filepath.Join(downloadDir, fmt.Sprintf("%d.mp4", epNum)), nil

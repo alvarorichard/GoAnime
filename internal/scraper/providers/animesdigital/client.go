@@ -16,11 +16,13 @@ import (
 	"strings"
 	"sync"
 	"time"
+	"unicode"
 
 	"github.com/PuerkitoBio/goquery"
 	"github.com/alvarorichard/Goanime/v2/internal/models"
 	"github.com/alvarorichard/Goanime/v2/internal/scraper/netx"
 	"github.com/alvarorichard/Goanime/v2/internal/util"
+	"golang.org/x/text/unicode/norm"
 )
 
 const (
@@ -366,6 +368,48 @@ type numberedEpisode struct {
 	url   string
 }
 
+// paginationRoot returns the URL that /page/N/ must be appended to. The site
+// renamed its title pages (/anime/a/bleach now redirects to /anime/a/blchx004pp)
+// and the pagination links it publishes use the new name, which answers 404;
+// only the old one paginates. The old name is the slug of the title, and it is
+// used only when it redirects to the very page being listed, so episodes of
+// another title are never mixed in.
+func (c *Client) paginationRoot(ctx context.Context, first *getResult, root string) string {
+	if _, err := c.getDocument(ctx, root+"/page/2/", "episodes"); err == nil {
+		return root
+	}
+	slug := titleSlug(first.doc.Find("h1").First().Text())
+	if slug == "" {
+		return root
+	}
+	candidate := c.baseURL + "/anime/a/" + slug
+	page, err := c.getDocument(ctx, candidate, "episodes")
+	if err != nil || strings.TrimRight(page.finalURL, "/") != strings.TrimRight(first.finalURL, "/") {
+		return root
+	}
+	return candidate
+}
+
+// titleSlug turns a title into the WordPress slug: lower case, without accents,
+// with one dash between words.
+func titleSlug(title string) string {
+	var b strings.Builder
+	dash := false
+	for _, r := range norm.NFD.String(strings.ToLower(title)) {
+		switch {
+		case r >= 'a' && r <= 'z' || r >= '0' && r <= '9':
+			if dash && b.Len() > 0 {
+				b.WriteByte('-')
+			}
+			dash = false
+			b.WriteRune(r)
+		case !unicode.Is(unicode.Mn, r):
+			dash = true
+		}
+	}
+	return b.String()
+}
+
 func (c *Client) parseEpisodePage(doc *goquery.Document) ([]numberedEpisode, string, int) {
 	episodes := make([]numberedEpisode, 0)
 	seen := make(map[string]bool)
@@ -438,6 +482,7 @@ func (c *Client) GetAnimeEpisodesContext(ctx context.Context, animeURL string) (
 	}
 
 	if maxPage > 1 {
+		root = c.paginationRoot(ctx, first, root)
 		type pageResult struct {
 			episodes []numberedEpisode
 			err      error
@@ -527,6 +572,11 @@ func (c *Client) GetEpisodeStreamURL(episodeURL string) (string, error) {
 // GetEpisodeStreamURLContext is the cancellable stream implementation.
 func (c *Client) GetEpisodeStreamURLContext(ctx context.Context, episodeURL string) (string, error) {
 	page, err := c.getDocument(ctx, episodeURL, "stream")
+	// A buffered HTTP response can succeed even after cancellation. Check
+	// the caller's context before accepting each result or trying a fallback.
+	if ctxErr := ctx.Err(); ctxErr != nil {
+		return "", ctxErr
+	}
 	if err != nil {
 		return "", err
 	}
@@ -563,10 +613,11 @@ func (c *Client) GetEpisodeStreamURLContext(ctx context.Context, episodeURL stri
 	// videohls.php?d=<playlist> address is kept for episodes that still use it.
 	var cdnErr error
 	if playerOne == "" && cdnPlayer != "" {
-		if playerOne, cdnErr = c.cdnPlayerFile(ctx, cdnPlayer, episodeURL); cdnErr != nil {
-			if ctx.Err() != nil {
-				return "", ctx.Err()
-			}
+		playerOne, cdnErr = c.cdnPlayerFile(ctx, cdnPlayer, episodeURL)
+		if ctxErr := ctx.Err(); ctxErr != nil {
+			return "", ctxErr
+		}
+		if cdnErr != nil {
 			util.Debug("AnimesDigital player 1's page gave no playlist", "error", cdnErr)
 		}
 	}
@@ -582,21 +633,22 @@ func (c *Client) GetEpisodeStreamURLContext(ctx context.Context, episodeURL stri
 		if err != nil {
 			return "", err
 		}
-		if playerOneErr = c.playlistAnswers(ctx, stream); playerOneErr == nil {
-			return stream, nil
+		playerOneErr = c.playlistAnswers(ctx, stream)
+		if ctxErr := ctx.Err(); ctxErr != nil {
+			return "", ctxErr
 		}
-		if ctx.Err() != nil {
-			return "", ctx.Err()
+		if playerOneErr == nil {
+			return stream, nil
 		}
 		util.Debug("AnimesDigital player 1 does not answer", "error", playerOneErr)
 	}
 	if alternate != "" {
 		stream, err := c.playerTwoStream(ctx, alternate)
+		if ctxErr := ctx.Err(); ctxErr != nil {
+			return "", ctxErr
+		}
 		if err == nil {
 			return stream, nil
-		}
-		if ctx.Err() != nil {
-			return "", ctx.Err()
 		}
 		util.Debug("AnimesDigital player 2 is unusable", "error", err)
 		if playerOne == "" {

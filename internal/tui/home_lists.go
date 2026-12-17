@@ -926,3 +926,8 @@ func homeListName(list HomeList) string {
 	}
 	return list.Name
 }
+
+// restyle gives the name box the colors of the theme now in use.
+func (h *homeLists) restyle(styles *textinput.Styles) {
+	h.name.SetStyles(*styles)
+}

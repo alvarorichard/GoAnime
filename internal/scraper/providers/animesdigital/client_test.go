@@ -77,7 +77,7 @@ func TestGetAnimeEpisodesFollowsPaginationAndSorts(t *testing.T) {
 
 	// Fixtures contain the dated production host; point their pagination links
 	// back at the test server while retaining the real markup shape.
-	c := NewClientForTest(&http.Client{Transport: rewriteHost{target: srv.URL}}, srv.URL)
+	c := NewClientForTest(&http.Client{Transport: rewriteHost{srv: srv}}, srv.URL)
 	episodes, err := c.GetAnimeEpisodes(srv.URL + "/anime/a/one-piece")
 	if err != nil {
 		t.Fatal(err)
@@ -93,15 +93,53 @@ func TestGetAnimeEpisodesFollowsPaginationAndSorts(t *testing.T) {
 	}
 }
 
-type rewriteHost struct{ target string }
+// The site's own pagination links 404 under the new title URL; only the old,
+// title-named one paginates.
+func TestGetAnimeEpisodesPaginatesThroughTheOldSlug(t *testing.T) {
+	t.Parallel()
+	for name, tc := range map[string]struct {
+		redirectTo string
+		want       int
+	}{
+		"old slug redirects to the listed page": {"/anime/a/blchx004pp", 2},
+		"old slug belongs to another title":     {"/anime/a/other", 0},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				switch r.URL.Path {
+				case "/anime/a/blchx004pp":
+					_, _ = w.Write([]byte(`<h1>Bleach: Ação!</h1><a href="/video/a/2/">Episódio 2</a><a href="/anime/a/blchx004pp/page/2/">2</a>`))
+				case "/anime/a/bleach-acao":
+					http.Redirect(w, r, tc.redirectTo, http.StatusMovedPermanently)
+				case "/anime/a/other":
+					_, _ = w.Write([]byte(`<h1>Other</h1>`))
+				case "/anime/a/bleach-acao/page/2/":
+					_, _ = w.Write([]byte(`<a href="/video/a/1/">Episódio 1</a>`))
+				default:
+					http.NotFound(w, r)
+				}
+			}))
+			defer srv.Close()
+			c := NewClientForTest(srv.Client(), srv.URL)
+
+			episodes, err := c.GetAnimeEpisodes(srv.URL + "/anime/a/blchx004pp")
+			if len(episodes) != tc.want || (tc.want == 0) != (err != nil) {
+				t.Fatalf("episodes = %+v, err = %v; want %d", episodes, err, tc.want)
+			}
+		})
+	}
+}
+
+type rewriteHost struct{ srv *httptest.Server }
 
 func (r rewriteHost) RoundTrip(req *http.Request) (*http.Response, error) {
 	out := req.Clone(req.Context())
-	target := strings.TrimPrefix(r.target, "http://")
+	target := strings.TrimPrefix(r.srv.URL, "http://")
 	out.URL.Scheme = "http"
 	out.URL.Host = target
 	out.Host = target
-	return http.DefaultTransport.RoundTrip(out)
+	return r.srv.Client().Transport.RoundTrip(out)
 }
 
 func TestGetEpisodeStreamURLExtractsPlayerOne(t *testing.T) {
@@ -116,7 +154,7 @@ func TestGetEpisodeStreamURLExtractsPlayerOne(t *testing.T) {
 		_, _ = w.Write(fixture(t, "episode_2026_10_09.html"))
 	}))
 	defer srv.Close()
-	c := NewClientForTest(&http.Client{Transport: rewriteHost{target: srv.URL}}, srv.URL)
+	c := NewClientForTest(&http.Client{Transport: rewriteHost{srv: srv}}, srv.URL)
 
 	got, err := c.GetEpisodeStreamURL(srv.URL + "/video/a/139026/")
 	if err != nil {

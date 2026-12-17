@@ -11,7 +11,7 @@ import (
 	"time"
 )
 
-// Japanese glosses (ゴーアニメ, 検索, ソース…) are drawn by the terminal with
+// Japanese glosses (ゴーアニメ, 探索, ソース…) are drawn by the terminal with
 // its own fonts. On a machine without a Japanese font every gloss becomes a
 // row of boxes, as in the Arch Linux recording of #215, so GoAnime hides
 // them there, as plain mode does, instead of printing boxes. On Linux it

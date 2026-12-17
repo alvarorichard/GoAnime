@@ -205,12 +205,12 @@ var sourcesMutants = []mutant{
 	},
 	{
 		name:  "ctrl+s does nothing on the home screen",
-		edits: []codeEdit{{homeFile, "\t\tcase \"ctrl+s\":\n\t\t\tm.openSources()", "\t\tcase \"ctrl+alt+s\":\n\t\t\tm.openSources()"}},
+		edits: []codeEdit{{homeFile, "\t\tcase \"ctrl+s\", themeKey, themeKeyAlias:\n\t\t\tm.openDialog(msg.String())", "\t\tcase \"ctrl+alt+s\", themeKey, themeKeyAlias:\n\t\t\tm.openDialog(msg.String())"}},
 		kills: map[string][]string{tuiPkg: {"TestSearchHomeCtrlSOpensAndEscCloses"}},
 	},
 	{
 		name:  "the keys leak into the search box under the screen",
-		edits: []codeEdit{{homeFile, "\t\tif m.sources != nil {\n\t\t\treturn m.updateSources(msg)\n\t\t}\n", ""}},
+		edits: []codeEdit{{homeFile, "\t\tif m.dialogOpen() {\n\t\t\treturn m.updateDialog(msg)\n\t\t}\n", ""}},
 		kills: map[string][]string{tuiPkg: {"TestSearchHomeSourcesScreenOwnsTheKeys", "TestSearchHomeCtrlSOpensAndEscCloses"}},
 	},
 	{
@@ -261,6 +261,12 @@ var sourcesMutants = []mutant{
 }
 
 func TestSourcesGuardKillsMutants(t *testing.T) {
+	runMutants(t, sourcesMutants)
+}
+
+// runMutants also drives the downloads and NERV guard suite. A failed
+// compiler, timeout, or unrelated test cannot count as a detected fault.
+func runMutants(t *testing.T, mutants []mutant) {
 	if testing.Short() {
 		t.Skip("mutation tests run in the dedicated mutation job")
 	}
@@ -274,7 +280,7 @@ func TestSourcesGuardKillsMutants(t *testing.T) {
 	// always fails, or one renamed away (-run would select nothing), would
 	// "kill" every mutant.
 	guards := map[string]map[string]bool{}
-	for _, m := range sourcesMutants {
+	for _, m := range mutants {
 		for pkg, tests := range m.kills {
 			if guards[pkg] == nil {
 				guards[pkg] = map[string]bool{}
@@ -296,7 +302,7 @@ func TestSourcesGuardKillsMutants(t *testing.T) {
 		}
 	}
 
-	for _, m := range sourcesMutants {
+	for _, m := range mutants {
 		t.Run(m.name, func(t *testing.T) {
 			if m.posixOnly && runtime.GOOS == "windows" {
 				t.Skip("file permission bits do not exist on Windows; this guard is POSIX-only")
@@ -461,5 +467,6 @@ func runGuardTests(t *testing.T, goBin, root, overlay, pkg string, tests []strin
 	cmd := exec.CommandContext(ctx, goBin, args...) // #nosec G204 -- the go toolchain, with this test's own arguments
 	cmd.Dir = root
 	out, err := cmd.CombinedOutput()
+	require.NoError(t, ctx.Err(), "guard timed out in %s", pkg)
 	return string(out), err
 }

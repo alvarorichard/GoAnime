@@ -4,6 +4,9 @@ import "charm.land/lipgloss/v2"
 
 // renderQueryBox distinguishes keyboard focus by line weight as well as color.
 func renderQueryBox(theme *Theme, content string, width int, focused bool) string {
+	if theme.NERV {
+		return nervQueryBox(theme, content, width, focused)
+	}
 	border := lipgloss.NormalBorder()
 	color := theme.Muted.GetForeground()
 	if focused {

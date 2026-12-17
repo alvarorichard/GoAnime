@@ -216,6 +216,7 @@ func episodePickItems(episodes []models.Episode) []tui.PickItem {
 	items := make([]tui.PickItem, len(episodes))
 	for i, ep := range episodes {
 		items[i] = tui.PickItem{
+			Episode: episodePickNum(episodes, i),
 			Label:   episodeLabel(ep),
 			Details: episodeDetails(ep),
 			Tags:    episodeTags(ep),
@@ -230,7 +231,11 @@ type episodePickFunc func([]tui.PickItem, tui.PickOptions) (int, string, error)
 // SelectEpisodeWithFuzzyFinder lets the user pick an episode on the styled
 // fuzzy picker. ESC (or quit) is reported as ErrBackRequested.
 func SelectEpisodeWithFuzzyFinder(episodes []models.Episode) (episodeURL, episodeNumber string, err error) {
-	return selectEpisodeWithPicker(tui.PickActioned, episodes, loadEpisodeProgress(episodes))
+	var watched map[int]episodeWatch
+	tui.RunNERVWait(tui.UIText("Reading watch history", "Consultando histórico")+"  /  "+snapshotEpisodeListContext().title, func() {
+		watched = loadEpisodeProgress(episodes)
+	})
+	return selectEpisodeWithPicker(tui.PickActioned, episodes, watched)
 }
 
 // selectEpisodeWithPicker isolates picker execution for deterministic tests.
@@ -316,6 +321,7 @@ func episodePickOptions(episodes []models.Episode, watched map[int]episodeWatch)
 		}
 	}
 	return tui.PickOptions{
+		Episodes:          &tui.EpisodeList{Title: listCtx.title, Watched: done},
 		Breadcrumb:        breadcrumb,
 		WindowTitle:       tui.UIText("GoAnime - Episodes", "GoAnime - Episódios"),
 		ItemSingular:      tui.UIText("episode", "episódio"),

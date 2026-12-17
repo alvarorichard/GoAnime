@@ -13,7 +13,6 @@ import (
 	"github.com/alvarorichard/Goanime/v2/internal/models"
 
 	"charm.land/huh/v2"
-	"charm.land/huh/v2/spinner"
 	"github.com/alvarorichard/Goanime/v2/internal/tui"
 	"github.com/alvarorichard/Goanime/v2/internal/util"
 )
@@ -83,17 +82,7 @@ func defaultRunSpinner(title string, action func()) {
 	var once sync.Once
 	wrapped := func() { once.Do(action) }
 
-	_ = tui.RunClean(func() error {
-		kind := spinner.Line // the ASCII frames every console font carries
-		if tui.SpinnerDots() {
-			kind = spinner.Dots
-		}
-		return spinner.New().WithTheme(tui.SpinnerTheme()).
-			Title(title).
-			Type(kind).
-			Action(wrapped).
-			Run()
-	})
+	_ = tui.RunLoading(title, wrapped)
 
 	// No-op when the spinner already ran it; runs it now when it did not.
 	wrapped()

@@ -94,6 +94,9 @@ func RenderTransfer(t *Transfer, width int) string {
 	if width <= 0 {
 		width = defaultShellWidth
 	}
+	if theme.NERV {
+		return renderNERVTransfer(&theme, t, width, nervClock())
+	}
 
 	lines := []string{""}
 	head := theme.Header.Render("GOANIME") + "  " + theme.Primary.Render(strings.ToUpper(singleLine(t.Label)))

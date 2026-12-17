@@ -12,6 +12,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/alvarorichard/Goanime/v2/internal/models"
 	"github.com/alvarorichard/Goanime/v2/internal/scraper/providers/plutotv"
 	"github.com/alvarorichard/Goanime/v2/internal/util"
 )
@@ -48,6 +49,10 @@ func plutoAdapterServer(t *testing.T) *plutotv.Client {
 			 {"id": %q, "slug": "em-nome-do-pai-2022-1-1", "name": "Em Nome do Pai", "type": "movie", "language": "PT"},
 			 {"id": %q, "slug": "death-note-br", "name": "Death Note", "type": "series", "language": "EN"},
 			 {"id": "5f6df5a173d7340007c559f7", "slug": "naruto-ptv1", "name": "Naruto", "type": "channel", "language": "PT"}]}`, adapterMovieID, adapterSeriesID)
+		case path == "/v4/vod/series/"+adapterSeriesID+"/seasons":
+			_, _ = fmt.Fprintf(w, `{"_id": %q, "seasons": [{"number": 1, "episodes": [{"_id": %q, "number": 1, "season": 1}]}]}`, adapterSeriesID, adapterEpisodeID)
+		case path == "/v4/vod/series/"+adapterMovieID+"/seasons":
+			_, _ = fmt.Fprintf(w, `{"_id": %q, "seasons": []}`, adapterMovieID)
 		case strings.HasSuffix(path, "/master.m3u8"):
 			_, _ = w.Write([]byte("#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=1042180\n1042180/playlist.m3u8\n#EXT-X-STREAM-INF:BANDWIDTH=3321280\n3321280/playlist.m3u8\n"))
 		case strings.HasSuffix(path, "/playlist.m3u8"):
@@ -60,6 +65,8 @@ func plutoAdapterServer(t *testing.T) *plutotv.Client {
 				fmt.Fprintf(&b, "#EXTINF:5,\n%s/media/c/hls/0-end/%s-%05d.ts\n", srv.URL, rendition, i)
 			}
 			_, _ = w.Write([]byte(b.String()))
+		case strings.HasSuffix(path, ".ts"):
+			_, _ = w.Write([]byte("segment"))
 		case strings.HasPrefix(path, "/media/"):
 			// The title's own playlist, relative like the real one, named by its rendition.
 			rendition := strings.TrimSuffix(r.URL.Path[strings.LastIndex(r.URL.Path, "/")+1:], ".m3u8")
@@ -223,4 +230,33 @@ func TestEveryScraperTypeHasANameAndAnAdapter(t *testing.T) {
 		assert.NotEqual(t, "Desconhecido", scraperDisplayName(st), "type %d", st)
 		assert.NotEqual(t, "[Unknown]", scraperLanguageTag(st), "type %d", st)
 	}
+}
+
+func TestPlutoTVPlaybackProbe(t *testing.T) {
+	play := playbackFor(NewPlutoTVAdapterWithClient(plutoAdapterServer(t)))
+
+	for name, url := range map[string]string{
+		"movie":  plutotv.MovieURL(adapterMovieID),
+		"series": plutotv.SeriesURL(adapterSeriesID),
+	} {
+		media, listed, err := play(t.Context(), &models.Anime{URL: url})
+		require.NoError(t, err, name)
+		assert.True(t, listed, name)
+		require.NoError(t, verifyMedia(t.Context(), media), name)
+	}
+
+	for name, url := range map[string]string{
+		"no episodes": plutotv.SeriesURL(adapterMovieID),
+		"no series":   plutotv.SeriesURL("000000000000000000000000"),
+	} {
+		_, listed, err := play(t.Context(), &models.Anime{URL: url})
+		require.Error(t, err, name)
+		assert.False(t, listed, name)
+	}
+
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	_, listed, err := play(ctx, &models.Anime{URL: plutotv.MovieURL(adapterMovieID)})
+	require.ErrorIs(t, err, context.Canceled)
+	assert.True(t, listed, "a movie has nothing to list, so the failure is playback's")
 }

@@ -452,7 +452,7 @@ func TrySearch(opts TryOptions) (TryDecision, error) {
 		var final tea.Model
 		err := RunClean(func() error {
 			var runErr error
-			final, runErr = NewProgram(model).Run()
+			final, runErr = runAnimated(model)
 			return runErr
 		})
 		return final, err

@@ -174,45 +174,7 @@ func TestScreensWithoutDecorativeGlyphs(t *testing.T) {
 	t.Cleanup(func() { SetGlyphs(true) })
 
 	theme := NewTheme(true)
-	size := tea.WindowSizeMsg{Width: 120, Height: 31}
-	view := func(m tea.Model) string {
-		_, _ = m.Update(size)
-		return m.View().Content
-	}
-	screens := map[string]func() string{
-		"header": func() string {
-			shell := NewShell(&theme, "Search > Results")
-			return shell.header(120)
-		},
-		"search home": func() string {
-			continueAll, recent := homeTestEntries()
-			return view(newSearchHomeModel(SearchHomeOptions{Continue: continueAll, Recent: recent}))
-		},
-		"searching": func() string {
-			plan, fire, _, _ := searchingTestEvents()
-			m := newSearchingModel("namakura", nil)
-			_, _ = m.Update(size)
-			applyAll(m, plan, fire)
-			width, _ := m.shell.ContentSize()
-			return m.View().Content + m.panelRows(width-resultsListWidth(width))
-		},
-		"try":       func() string { return view(newTryModelWithOptions(tryTestOptions())) },
-		"subtitles": func() string { return view(newSubtitlesModel(subtitleTestOptions())) },
-		"results": func() string {
-			return view(newAnimeResultsModel([]*models.Anime{{Name: "[PT-BR] Namakura Gatana", Source: "Animefire.io", Year: "1917", MediaType: models.MediaTypeAnime}}))
-		},
-		"picker with actions and a panel": func() string {
-			opts := actionTestOptions()
-			opts.Panel = &PickPanel{Label: "Now playing", Gloss: "再生中", Title: "Momotarou", Lines: []string{"Episode 1"}}
-			return view(newPickerModel([]PickItem{{Label: "Ep 1"}, {Label: "Ep 2"}}, opts))
-		},
-		"transfer": func() string {
-			return RenderTransfer(&Transfer{Label: "Download", Gloss: "ダウンロード", Title: "Namakura Gatana", Bar: NewTransferBar().ViewAs(0.5), Percent: 0.5}, 100)
-		},
-		"help": func() string {
-			return RenderHelp(&theme, "Results", []HelpRow{{Key: "q", Desc: "quit"}}, nil, 100, 30)
-		},
-	}
+	screens := everyScreen(&theme, 120, 31)
 	screenDrewGlyph := make(map[string]bool, len(screens))
 
 	for name, render := range screens {
@@ -238,6 +200,49 @@ func TestScreensWithoutDecorativeGlyphs(t *testing.T) {
 		}
 		return false
 	}(), "with the glyphs on some screen draws one, proving the flip does something")
+}
+
+// everyScreen renders each screen of the app at w by h.
+func everyScreen(theme *Theme, w, h int) map[string]func() string {
+	size := tea.WindowSizeMsg{Width: w, Height: h}
+	view := func(m tea.Model) string {
+		_, _ = m.Update(size)
+		return m.View().Content
+	}
+	return map[string]func() string{
+		"header": func() string {
+			shell := NewShell(theme, "Search > Results")
+			return shell.header(w)
+		},
+		"search home": func() string {
+			continueAll, recent := homeTestEntries()
+			return view(newSearchHomeModel(SearchHomeOptions{Continue: continueAll, Recent: recent}))
+		},
+		"searching": func() string {
+			plan, fire, _, _ := searchingTestEvents()
+			m := newSearchingModel("namakura", nil)
+			_, _ = m.Update(size)
+			applyAll(m, plan, fire)
+			width, _ := m.shell.ContentSize()
+			return m.View().Content + "\n" + m.panelRows(width-resultsListWidth(width))
+		},
+		"try":       func() string { return view(newTryModelWithOptions(tryTestOptions())) },
+		"subtitles": func() string { return view(newSubtitlesModel(subtitleTestOptions())) },
+		"results": func() string {
+			return view(newAnimeResultsModel([]*models.Anime{{Name: "[PT-BR] Namakura Gatana", Source: "Animefire.io", Year: "1917", MediaType: models.MediaTypeAnime}}))
+		},
+		"picker with actions and a panel": func() string {
+			opts := actionTestOptions()
+			opts.Panel = &PickPanel{Label: "Now playing", Gloss: "再生中", Title: "Momotarou", Lines: []string{"Episode 1"}}
+			return view(newPickerModel([]PickItem{{Label: "Ep 1"}, {Label: "Ep 2"}}, opts))
+		},
+		"transfer": func() string {
+			return RenderTransfer(&Transfer{Label: "Download", Gloss: "ダウンロード", Title: "Namakura Gatana", Bar: NewTransferBar().ViewAs(0.5), Percent: 0.5}, w)
+		},
+		"help": func() string {
+			return RenderHelp(theme, "Results", []HelpRow{{Key: "q", Desc: "quit"}}, nil, w, h)
+		},
+	}
 }
 
 // anyFlavorGlyph finds a flavor rune inside s and tells the first one it

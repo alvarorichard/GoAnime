@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  GO_VERSION: '1.27.4'
+  GO_VERSION: '1.27.5'
   GOFLAGS: -mod=readonly
   GOTOOLCHAIN: local
 
@@ -46,6 +46,12 @@ jobs:
       # broken source does not hide the state of the others.
       - name: Run live diagnostics
         run: go test -tags sourcehealth -run TestSourceHealthLive -count=1 -v ./internal/scraper
+
+      # A search that answers says nothing about the video: this follows each
+      # source to the first bytes of an episode.
+      - name: Run playback diagnostics
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: go test -tags sourcehealth -run TestSourcePlaybackLive -count=1 -v -timeout=10m ./internal/scraper
 
       - name: Run Pobreflix canaries
         if: ${{ !cancelled() && steps.deps.outcome == 'success' }}

@@ -147,7 +147,7 @@ For ARM64, replace `amd64` with `arm64`.
 
 ### From source
 
-With Go 1.27.3 or later:
+With Go 1.27.5 or later:
 
 ```bash
 go install github.com/alvarorichard/Goanime/v2/cmd/goanime@latest
@@ -220,8 +220,63 @@ goanime "one piece"
 
 Use spaces in the name, not hyphens.
 
-Anime downloads go to `~/.local/goanime/downloads/anime/` unless you pass
-`-o`:
+### Download library
+
+Press **F4** or **Ctrl+O** from Search or Episodes. The library keeps your
+search text and selection intact while you browse.
+
+```bash
+goanime --downloads                           # open the library
+goanime --list-downloads                      # print dates, sizes and paths
+goanime --set-download-dir "$HOME/My Videos"  # save a destination
+goanime --reset-download-dir                  # restore the default folders
+```
+
+| Key | Action |
+| --- | --- |
+| ↑ ↓ or j k | Move through the list |
+| Enter or → | Open a folder or play a video in mpv |
+| ← or Backspace | Go to the parent folder |
+| Tab | Switch between all videos and library folders |
+| / | Search by title, season or file name |
+| o | Sort by date, name or size |
+| i / r | Show details / refresh |
+| n | Create a default folder or paste a path |
+| d | Browse folders and drives to choose a destination |
+| 0 | Restore the original folders |
+| F1 / Esc | Show shortcuts / go back one step |
+
+#### Choose a folder with the keyboard
+
+1. Press **d** in the library. If the library is empty, **Enter** also opens the picker.
+2. Use **↑ ↓** and **Enter** to open a folder. **←** goes up one level.
+   Press **Tab** for **Places and drives** to jump to Downloads, your default folder or a drive.
+3. Select **Use this folder** or **+ New folder here**. To create a folder,
+   type a name such as `Anime` and press **Enter**. You can also create nested
+   folders in one step, for example `Anime/Season 1`.
+4. Review the path and press **Enter** to save the default. **Esc** goes back
+   without saving. GoAnime creates folders only after confirmation and checks
+   write access before saving your preference.
+
+Press **/** to search the open folder, **.** to show hidden folders, or **s**
+to select a highlighted folder without opening it. **n** starts folder creation
+directly. In the library, **n** also accepts a path such as `~/Videos/Anime`.
+
+The destination applies to anime, movies and TV. Command-line paths must be
+inside your home directory. To save on another drive, select a folder in the
+picker. If the drive is unavailable at startup, GoAnime warns you and uses
+the original folders for that run. A one-time `-o` or `--download-dir`
+override takes priority.
+
+The library includes videos in the default folders, the saved folder and any
+current `-o` folder, including videos you added yourself. Changing destinations
+leaves existing files in place. To revisit an earlier folder, run
+`goanime --downloads -o ~/OldFolder`. Without an interactive terminal,
+`--downloads` prints the list.
+
+### Download from the command line
+
+Anime downloads go to `~/.local/goanime/downloads/anime/` by default.
 
 ```bash
 goanime -d "one piece" 1                  # episode 1
@@ -231,9 +286,9 @@ goanime -d --quality 720p "frieren" 1     # a specific quality
 goanime -d -o ~/Anime "bleach" 10         # a custom directory
 ```
 
-The directory given to `-o` must be inside your home folder.
+Choose a directory inside your home folder without symlinks in the path.
 
-Movies and TV shows use `-dm` and go to `~/.local/goanime/downloads/movies/`:
+Movies and TV shows use `-dm` and default to `~/.local/goanime/downloads/movies/`:
 
 ```bash
 goanime -dm "Interstellar"                # a movie
@@ -397,9 +452,10 @@ common needs:
 | ----------------------------- | ------------------------------------------------------------------------ |
 | `GOANIME_ENABLED_SOURCES`     | Comma-separated sources to enable, such as `goyabu`                      |
 | `GOANIME_DISABLED_SOURCES`    | Comma-separated sources to skip                                          |
-| `GOANIME_THEME`               | `dark`, `light` or `auto` (default): `auto` asks the terminal once for its background |
+| `GOANIME_THEME`               | `dark`, `light` or `auto` (default): `auto` asks the terminal once for its background. Any other value is the name of a [color theme](#themes) |
 | `GOANIME_LANG`                | `pt-BR` enables Portuguese throughout the interactive interface, from search and episode selection to playback and downloads. The default is English. |
 | `GOANIME_TERMINAL`            | `conhost` keeps Windows GoAnime in the classic console instead of reopening it in Windows Terminal |
+| `GOANIME_NO_ANIMATION`        | Set to `1` to stop the motion and transitions of every theme |
 | `GOANIME_PLAIN`               | Set to `1` for the plain interface: no colors, no Japanese glosses, ASCII only (same as `--plain`, `NO_COLOR` or `TERM=dumb`) |
 | `GOANIME_SKIP_INTRO`          | Set to `1` to open search immediately and skip the first-launch dragon animation. |
 | `GOANIME_JAPANESE`            | `1` always shows the Japanese glosses, `0` always hides them; unset, GoAnime shows them where the terminal has a font for them |
@@ -422,6 +478,123 @@ Press `F2` on the search home screen to choose the interface language. Use the a
 The address variables point a source at a new domain when its site moves,
 without waiting for a new release.
 
+### Themes
+
+GoAnime draws every screen from one color theme. The default, `goanime`, uses
+the palette of goanime.online and follows a dark or light terminal. Fourteen more
+ship with it: `high-contrast`, `dracula`, `nord`, `gruvbox`, `catppuccin`,
+`tokyo-night`, `solarized-dark`, `solarized-light`, `evangelion`,
+`evangelion-unit01`, `evangelion-unit02`, `evangelion-classic`,
+`evangelion-01-classic` and `evangelion-02-classic`. The three Evangelion themes (orange
+on black, violet and green, red and yellow) also change the layout into a
+quiet control room: thin rules, a framed search, the time left of an episode as a
+battery countdown with its synchro ratio, and the three MAGI voting while the
+sources answer. Nothing on screen is there only to decorate. Red and warning
+stripes appear only when something failed, and the countdown turns red in the
+last tenth of an episode. A theme of yours with one of them as `base` keeps the
+layout.
+
+The three `-classic` themes are the same units in the original layout, for
+those who prefer it: warning stripes on the rules, the monitor frame around
+every screen, the PATTERN BLUE plate, SEELE's monoliths, the MAGI panel and the
+synchro graphs, the launch sequence on the loading screen, and the Japanese
+captions where the font draws them. They share the palette of the quiet theme
+of the same unit, with its second accent color back.
+
+Every colored theme opens its screens from the middle outward, and shows a
+loading screen while something is fetched: the name of what loads and a
+hairline that a bright stretch sweeps along, in the theme's own colors. It
+claims no progress it does not know. The Evangelion themes also move a little
+more: the countdown colon blinks, a glint runs along the synchro bar, and a
+short boot sequence plays when GoAnime opens (typing or any other key skips
+it). The motion uses only colors and text, so it works in any terminal and over
+SSH. Set `GOANIME_NO_ANIMATION=1` to keep everything still; plain mode is
+always still.
+
+One accent color carries the identity; structure is grey and red is only for
+failure. Japanese appears only where it means something: the opening, a
+finished or failed download, and an episode's title card (`第十九話`). Every
+screen has its own plain title on the header rule, downloads show the
+percentage in the countdown's figures with the real speed and time left, and
+confirmations are console windows.
+
+The series briefing stays in the terminal between screens. It shows the series
+title, episode count, source and audio when available. On a wide screen, the
+episode picker shows the highlighted episode, numbered as the series writes its
+episodes, and your watch progress for the whole series, even when you filter the
+list. The watched count comes from your local history.
+
+The home screen is quiet: the console on the left (search, an emblem of the
+A.T. Field rings under it, continue watching, favorites and recent searches) and, on a wide terminal, one
+instrument on the right: the battery countdown of the highlighted episode, or
+the local time when there is none. Smaller terminals get the console
+alone, and very small ones the usual home screen.
+
+A theme with one palette
+keeps it on a dark or a light terminal; `goanime` and `high-contrast` have both
+and follow the terminal.
+
+Press `F3` (or `Ctrl+T`) on the search home screen to open the themes screen.
+Moving the highlight applies that theme to the whole screen at once, with no
+restart. `Enter` keeps the highlighted theme and saves it for the next launch,
+and `Esc` puts the previous theme back. `n` writes a copy of the highlighted
+theme for you to edit, and `r` reads your theme files again. The screens opened
+afterwards use the same theme. With `--plain`, `NO_COLOR` or `TERM=dumb` there
+are no colors to change, so themes have no effect.
+
+From the command line:
+
+```bash
+goanime --list-themes                          # every theme, and the folder for your own
+goanime --theme nord                           # use a theme for this run
+goanime --set-theme dracula                    # save a theme as the default
+goanime --new-theme mine --theme-base nord     # create a theme file to edit
+```
+
+The theme comes from `--theme`, then `GOANIME_THEME` with a theme name, then the
+saved choice, then `goanime`. A name that does not exist is an error for
+`--theme` and `--set-theme`, and is skipped with a warning for the other two.
+
+Your own themes are JSON files in the `themes` folder (see [Files](#files)).
+`--new-theme` writes one with every color filled in. A file can also start from
+a built-in theme with `base` and set only the colors it changes:
+
+```json
+{
+  "version": 1,
+  "name": "midnight",
+  "description": "Nord with a pink accent",
+  "base": "nord",
+  "colors": {
+    "accent": "#D6336C",
+    "primary": "#F783AC",
+    "on_accent": "#FFFFFF"
+  }
+}
+```
+
+| Field         | Meaning                                                                                      |
+| ------------- | -------------------------------------------------------------------------------------------- |
+| `name`        | Lower-case letters, digits, `-` and `_`, up to 32 characters. Defaults to the file name. A built-in name, `dark`, `light`, `auto`, `default` and `none` are taken. |
+| `description` | Shown beside the name on the themes screen and in `--list-themes`.                           |
+| `base`        | A built-in theme to take the colors from.                                                    |
+| `variant`     | `dark` (default) or `light`: the palette to take from `base`, and whether the theme is drawn as a dark or a light terminal. |
+| `colors`      | Colors as `#RGB` or `#RRGGBB`. Without `base`, the fourteen required ones must all be set.   |
+
+The required colors are `background`, `text`, `soft`, `muted`, `faint`,
+`border`, `raised`, `primary`, `accent`, `on_accent`, `panel`, `panel_text`,
+`panel_muted` and `panel_label`. The optional ones, `selected_muted`,
+`selected_faint`, `panel_tone`, `panel_track`, `panel_code`,
+`panel_code_text` and `alert` (the countdown of the Evangelion layout), are worked out from the others when left out. `accent` fills
+the header and the highlighted row, with `on_accent` for the text on it, and
+`panel` is the fill of the details panel.
+
+A file that is not valid JSON, has an unknown or unreadable color, or has a bad
+name is skipped; GoAnime says which at startup and `--list-themes` lists it. A
+theme whose colors are hard to read (below 4.5:1 for text, soft text, panel text
+and the text on the accent, or 3:1 for muted text and the accents) still loads, and is marked `low contrast` on the themes screen and
+in `--list-themes`.
+
 ## Files
 
 | What            | Linux                                   | macOS                                                     | Windows                                       |
@@ -430,10 +603,12 @@ without waiting for a new release.
 | Downloads       | `~/.local/goanime/downloads/`           | `~/.local/goanime/downloads/`                             | `%USERPROFILE%\.local\goanime\downloads\`     |
 | Debug logs      | `~/.local/share/goanime/logs/`          | `~/Library/Logs/GoAnime/`                                 | `%LOCALAPPDATA%\GoAnime\logs\`                 |
 | Anime4K shaders | `~/.config/goanime/anime4k-shaders/`    | `~/Library/Application Support/goanime/anime4k-shaders/`  | `%APPDATA%\goanime\anime4k-shaders\`           |
+| Chosen theme    | `~/.config/goanime/theme.json`          | `~/Library/Application Support/goanime/theme.json`        | `%APPDATA%\goanime\theme.json`                |
+| Your themes     | `~/.config/goanime/themes/`             | `~/Library/Application Support/goanime/themes/`           | `%APPDATA%\goanime\themes\`                   |
 | yt-dlp          | `~/.cache/go-ytdlp/`                    | `~/Library/Caches/go-ytdlp/`                              | `%LOCALAPPDATA%\go-ytdlp\`                      |
 | Japanese font   | `~/.local/share/fonts/goanime/`         | —                                                         | —                                             |
 
-On Linux, the shader and yt-dlp folders follow `XDG_CONFIG_HOME` and
+On Linux, the shader, theme and yt-dlp folders follow `XDG_CONFIG_HOME` and
 `XDG_CACHE_HOME` when they are set, and the font folder follows
 `XDG_DATA_HOME`. Deleting the watch history file resets
 all progress. To uninstall GoAnime, remove the executable (or, with the
@@ -490,7 +665,7 @@ picked up.
 
 ### Japanese characters show as boxes
 
-The Japanese beside each heading (ゴーアニメ, 検索) is drawn with the
+The Japanese beside each heading (ゴーアニメ, 探索) is drawn with the
 terminal's fonts. When none of them has Japanese, GoAnime hides it instead
 of showing boxes:
 

@@ -21,12 +21,24 @@ import (
 	"golang.org/x/term"
 )
 
+// Process boundaries used by the startup cascade. Library-only commands
+// must return before any of the online services start.
+var (
+	exitProcess     = os.Exit
+	registerSolver  = cfsolver.Register
+	installSolver   = cfsolver.InstallInBackground
+	startTracker    = player.InitTrackerAsync
+	warmPlayer      = player.PreWarmMPVPath
+	warmClients     = util.PreWarmClients
+	warmConnections = util.PreWarmConnections
+)
+
 func main() {
 	// Exit code for scripts: 0 is success or a deliberate quit (help,
 	// version, user cancel), 1 is any genuine error. Registered FIRST so
 	// it runs LAST, after the cleanup below.
 	exitCode := 0
-	defer func() { os.Exit(exitCode) }()
+	defer func() { exitProcess(exitCode) }()
 	fail := func(err error) {
 		fmt.Fprintf(os.Stderr, "Error: %v\n", util.ErrorHandler(err))
 		exitCode = 1
@@ -50,6 +62,12 @@ func main() {
 	}
 	tui.LoadInterfaceLanguage()
 
+	// The color theme: GOANIME_THEME, else the one saved from the themes screen
+	// or --set-theme. A theme file that cannot be read is reported and skipped.
+	for _, warning := range tui.LoadTheme() {
+		fmt.Fprintf(os.Stderr, "Warning: %s\n", warning)
+	}
+
 	// Finish housekeeping from a previous --update: remove the backup and
 	// staged files only after this binary has started and its digest matches
 	// the one recorded by the updater. No marker means nothing to clean up.
@@ -59,13 +77,6 @@ func main() {
 	// that cannot be read is reported and ignored: sources keep their defaults.
 	if err := util.LoadSavedSourcePrefs(); err != nil {
 		fmt.Fprintf(os.Stderr, "Warning: %v (using the default sources)\n", err)
-	}
-
-	// Challenge-gated sources (Goyabu) are only reachable through the optional
-	// cfsolve tool. Use it when installed; otherwise fetch the pinned build in
-	// the background (silent on failure) and Goyabu joins the search once it lands.
-	if !cfsolver.Register() {
-		cfsolver.InstallInBackground()
 	}
 
 	// With --debug, record the machine, the terminal, the tools and each
@@ -139,8 +150,12 @@ func main() {
 	// RunCleanup, so the spinner/browser teardown can't re-corrupt it afterward.
 	sigChan := make(chan os.Signal, 1)
 	signal.Notify(sigChan, os.Interrupt, syscall.SIGTERM)
+	defer close(sigChan)
+	defer signal.Stop(sigChan)
 	go func() {
-		<-sigChan
+		if _, received := <-sigChan; !received {
+			return
+		}
 		util.RunCleanup()
 		restoreTerminal()
 		os.Exit(130)
@@ -155,22 +170,43 @@ func main() {
 	timer := util.StartTimer("TotalExecution")
 	defer timer.Stop()
 
+	animeName, err := util.FlagParser()
+	needsSource := err == nil || err == util.ErrDownloadRequested || err == util.ErrMovieDownloadRequested
+	if needsSource || err == util.ErrLibraryRequested {
+		if libraryErr := handlers.ConfigureDownloads(); libraryErr != nil {
+			fail(libraryErr)
+			return
+		}
+		if err == util.ErrLibraryRequested {
+			if commandErr := handlers.HandleLibraryRequest(util.GlobalLibraryRequest, os.Stdout); commandErr != nil {
+				fail(commandErr)
+			}
+			return
+		}
+	}
+
+	// Challenge-gated sources (Goyabu) are only reachable through the optional
+	// cfsolve tool. Use it when installed; otherwise fetch the pinned build in
+	// the background (silent on failure) and Goyabu joins the search once it lands.
+	if !registerSolver() {
+		installSolver()
+	}
+
 	// Initialize tracker early in background to avoid delays when playing movies
-	player.InitTrackerAsync()
+	startTracker()
 
 	// Pre-warm mpv binary lookup so StartVideo doesn't block on filesystem search
-	player.PreWarmMPVPath()
+	warmPlayer()
 
 	// Pre-initialize HTTP clients in background so the first search doesn't pay
 	// the Chrome TLS setup cost. The per-source scraper adapters are cheap, lazy
 	// structs the Model B providers build on first use — no pre-warm needed.
-	util.PreWarmClients()
-	util.PreWarmConnections()
+	warmClients()
+	warmConnections()
 
-	animeName, err := util.FlagParser()
 	// A --source that names no source is said so before anything is searched
 	// or downloaded; it used to search every source without a word.
-	if err == nil || err == util.ErrDownloadRequested || err == util.ErrMovieDownloadRequested {
+	if needsSource {
 		if srcErr := api.CheckSourceSelector(util.GlobalSource); srcErr != nil {
 			fail(srcErr)
 			return
@@ -204,6 +240,13 @@ func main() {
 		if err == util.ErrClearRequested {
 			if clearErr := handlers.HandleClearRequest(); clearErr != nil {
 				fail(clearErr)
+			}
+			return
+		}
+		// Check if error is a theme command (--list-themes, --set-theme, --new-theme)
+		if err == util.ErrThemeRequested {
+			if themeErr := handlers.HandleThemeRequest(); themeErr != nil {
+				fail(themeErr)
 			}
 			return
 		}

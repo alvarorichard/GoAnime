@@ -218,10 +218,15 @@ func (l *lineWriter) flush() {
 // LogFilePath stores the path to the current debug log file (exported for user visibility)
 var LogFilePath string
 
+var savedLocationStatus = tui.PrintNERVStatus
+
 // PrintSavedLocation prints a colored message showing where a downloaded file
 // or directory was saved: the label in the accent color, the path in plain text.
 // Falls back to plain text when the console cannot render ANSI safely.
 func PrintSavedLocation(label, path string) {
+	if savedLocationStatus(tui.UIText("ARCHIVE", "ARQUIVO"), path) {
+		return
+	}
 	if !tui.SupportsANSI(os.Stdout) {
 		fmt.Printf("%s %s\n", label, path)
 		return

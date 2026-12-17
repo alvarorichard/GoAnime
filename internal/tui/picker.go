@@ -35,6 +35,8 @@ const (
 
 // PickItem is one selectable row on a generic picker screen.
 type PickItem struct {
+	// Episode is the source number, independent of the filtered list index.
+	Episode int
 	Label   string // primary row text
 	Details string // secondary text at the right of the row (optional)
 	// Tags are short badges drawn after the label, such as "Filler".
@@ -78,6 +80,12 @@ type PickPanel struct {
 	Live     bool
 }
 
+// EpisodeList identifies a series picker and supplies its unfiltered totals.
+type EpisodeList struct {
+	Title   string
+	Watched int
+}
+
 // PickOptions configure a generic picker screen.
 type PickOptions struct {
 	Breadcrumb   string // shell navigation trail, e.g. "Search > Seasons"
@@ -88,6 +96,7 @@ type PickOptions struct {
 	Action       string // what enter does, for the footer: "play", "open"; "select" when empty
 	Context      string // right side of the header, such as the show being played
 	Panel        *PickPanel
+	Episodes     *EpisodeList
 	// Actions are screen-level single-key shortcuts (tela 5).
 	Actions []PickAction
 	// ActionsLabel heads the actions section ("Download"); "" hides it.
@@ -157,6 +166,7 @@ func (e pickEntry) row() row {
 }
 
 type pickerModel struct {
+	library       *downloadBrowser
 	theme         Theme
 	shell         Shell
 	options       PickOptions
@@ -304,6 +314,11 @@ func (m *pickerModel) setProgress(position, duration float64, ok bool) {
 // Printable keys type-to-filter like fzf (no need to press "/" first), so
 // typing "1000" jumps straight to episode 1000 in long lists.
 func (m *pickerModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+	if !m.showHelp && m.options.Episodes != nil {
+		if cmd, handled := updateLibrary(&m.library, &m.shell, msg); handled {
+			return m, cmd
+		}
+	}
 	if _, ok := msg.(list.FilterMatchesMsg); ok {
 		m.filterPending = false
 	}
@@ -399,7 +414,12 @@ func (m *pickerModel) layout() {
 	m.areaHeight = height
 	m.panelSide, m.panelWidth, m.plainPanel = false, 0, ""
 	listWidth, listHeight := width, height
-	if m.panel != nil {
+	switch {
+	case m.sortieBoard(width, height):
+		listWidth = width - nervBoardWidth - resultsGutter
+	case m.sortieStrip(width, height):
+		listHeight--
+	case m.panel != nil:
 		if Plain() {
 			if panel := fitPanel(&m.theme, m.panelContent(), width, height); panel != "" {
 				m.panelWidth = width
@@ -468,6 +488,9 @@ func (m *pickerModel) hints() []Hint {
 	}
 	if len(m.options.Actions) > 0 {
 		hints := []Hint{{Key: "enter", Desc: action, Essential: true}}
+		if localDownloads.lib != nil && m.options.Episodes != nil {
+			hints = append(hints, libraryHint())
+		}
 		for _, a := range m.options.Actions {
 			if a.Hint != "" {
 				hints = append(hints, Hint{Key: singleLine(a.Key), Desc: singleLine(a.Hint)})
@@ -514,6 +537,9 @@ func (m *pickerModel) actionsSection() string {
 
 // View renders the list, with the panel beside or above it when there is one.
 func (m *pickerModel) View() tea.View {
+	if m.library != nil {
+		return m.library.View()
+	}
 	width, height := m.shell.ContentSize()
 	// The help overlay takes the whole screen; the notice is for the list.
 	if !m.showHelp {
@@ -522,6 +548,11 @@ func (m *pickerModel) View() tea.View {
 	body := localizedListView(&m.entries)
 	if m.showHelp {
 		body = RenderHelp(&m.theme, helpScreenName(m.options.Breadcrumb), nil, m.helpExtra(), width, height)
+	} else if m.sortieBoard(width, height) {
+		column := lipgloss.NewStyle().Width(width - nervBoardWidth).Render(fitBlock(body, m.entries.Width(), height))
+		body = lipgloss.JoinHorizontal(lipgloss.Top, column, m.sortieView(height))
+	} else if m.sortieStrip(width, height) {
+		body = m.sortieSummary(width) + "\n" + body
 	} else if m.panelWidth > 0 {
 		if Plain() {
 			// The clock text follows playback; re-render, same height.
@@ -577,6 +608,12 @@ func (m *pickerModel) View() tea.View {
 // and, when present, the screen actions under their section heading.
 func (m *pickerModel) helpExtra() map[string][]HelpRow {
 	extra := helpShortcuts(m.keys)
+	if localDownloads.lib != nil && m.options.Episodes != nil {
+		if extra == nil {
+			extra = make(map[string][]HelpRow)
+		}
+		extra["DOWNLOAD"] = []HelpRow{{Key: "f4 ctrl+o", Desc: uiText("downloads and save folder", "downloads e pasta de destino")}}
+	}
 	for _, a := range m.options.Actions {
 		if a.Label == "" {
 			continue
@@ -783,7 +820,7 @@ func PickActioned(items []PickItem, opts PickOptions) (index int, action string,
 		var final tea.Model
 		err := RunClean(func() error {
 			var runErr error
-			final, runErr = NewProgram(model).Run()
+			final, runErr = runAnimated(model)
 			return runErr
 		})
 		return final, err

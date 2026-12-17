@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"net/http/cookiejar"
 	"net/url"
@@ -74,6 +75,43 @@ func (c *Client) IsSolverFreePlayer(rawURL string) bool {
 	return false
 }
 
+// redeflixMovedHosts are the hosts the player has lived on, newest first; a
+// client built by NewClient asks them when a listed host does not exist.
+// The catalog's links lag behind the player: they name a host that no longer
+// resolves while the page answers on another.
+var redeflixMovedHosts = []string{"redeflixapi.my", "redeflixapi.cfd", "redeflixapi.bar"}
+
+// hostGone reports whether err is a host name that does not resolve.
+func hostGone(err error) bool {
+	if err == nil {
+		return false
+	}
+	var dns *net.DNSError
+	if errors.As(err, &dns) && dns.IsNotFound {
+		return true
+	}
+	return strings.Contains(err.Error(), "no such host")
+}
+
+// redeflixAlternatives is pageURL's path on each fallback host other than its
+// own, in order.
+func redeflixAlternatives(hosts []string, pageURL string) []string {
+	u, err := url.Parse(strings.TrimSpace(pageURL))
+	if err != nil || u.Hostname() == "" {
+		return nil
+	}
+	var out []string
+	for _, h := range hosts {
+		if strings.EqualFold(u.Hostname(), h) {
+			continue
+		}
+		alt := *u
+		alt.Host = h
+		out = append(out, alt.String())
+	}
+	return out
+}
+
 // HasSolverFreePlayer reports whether any listed player page is on such a host.
 func (c *Client) HasSolverFreePlayer(servers []Server) bool {
 	for _, s := range GatedServers(servers) {
@@ -106,6 +144,15 @@ func (c *Client) ResolveRedeflix(ctx context.Context, serverURL string, want Aud
 	hc := &http.Client{Jar: jar, Timeout: playerHTTPTimeout, Transport: c.playerTransport}
 
 	body, finalURL, status, err := c.fetchPlayerPage(ctx, hc, pageURL, c.base()+"/")
+	if hostGone(err) {
+		// The catalog still lists the player on a host that no longer exists;
+		// the player moves from host to host, so ask where it lives now.
+		for _, alt := range redeflixAlternatives(c.movedHosts, pageURL) {
+			if body, finalURL, status, err = c.fetchPlayerPage(ctx, hc, alt, c.base()+"/"); !hostGone(err) {
+				break
+			}
+		}
+	}
 	if err != nil {
 		return Stream{}, fmt.Errorf("pobreflix: player page: %w", err)
 	}
@@ -114,7 +161,7 @@ func (c *Client) ResolveRedeflix(ctx context.Context, serverURL string, want Aud
 	}
 	m := redeflixTicketRe.FindSubmatch(body)
 	if m == nil {
-		// Since 2026-11-24 the page (now on redeflixapi.click) sits behind a
+		// Since 2026-11-24 the page (on redeflixapi.click when this was written) sits behind a
 		// Turnstile form gate; answering it yields the ticket page.
 		if _, ok := parseRedeflixGate(body); !ok {
 			return Stream{}, ErrNotRedeflixPlayer

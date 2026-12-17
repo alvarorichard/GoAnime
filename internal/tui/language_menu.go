@@ -11,7 +11,7 @@ const languageKey = "f2"
 
 func (m *searchHomeModel) handleLanguageKey(key string) bool {
 	if m.language == languageUnset {
-		if key != languageKey || m.showHelp || m.sources != nil || m.clearing != clearNothing || (m.lists != nil && m.lists.entry != homeEntryNone) {
+		if key != languageKey || m.showHelp || m.sources != nil || m.themes != nil || m.clearing != clearNothing || (m.lists != nil && m.lists.entry != homeEntryNone) {
 			return false
 		}
 		m.claimWelcome = nil

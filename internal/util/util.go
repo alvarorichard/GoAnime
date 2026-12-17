@@ -336,11 +336,22 @@ func FlagParser() (string, error) {
 	noSubsFlag := fs.Bool("no-subs", false, "disable subtitles")
 	downloadMenuFlag := fs.Bool("download-menu", false, "always show the episode options menu before playing (tela 6)")
 	outputDirFlag := fs.String("o", "", "output directory for downloads (default: ~/.local/goanime/downloads/anime/)")
+	fs.StringVar(outputDirFlag, "download-dir", "", "download directory for this run (same as -o)")
+	var library LibraryRequest
+	fs.BoolVar(&library.Browse, "downloads", false, "browse local downloads")
+	fs.BoolVar(&library.List, "list-downloads", false, "list downloaded videos and exit")
+	fs.StringVar(&library.Set, "set-download-dir", "", "save the default download directory")
+	fs.BoolVar(&library.Reset, "reset-download-dir", false, "restore the default download directories")
 	clearContinueFlag := fs.Bool("clear-continue", false, "empty the CONTINUE list of the home screen (watch history) and exit")
 	clearRecentFlag := fs.Bool("clear-recent", false, "empty the RECENT searches of the home screen and exit")
 	clearHistoryFlag := fs.Bool("clear-history", false, "empty both the CONTINUE list and the RECENT searches, and exit")
 	yesFlag := fs.Bool("yes", false, "with --clear-*, do not ask before clearing")
 	yesShortFlag := fs.Bool("y", false, "same as --yes")
+	themeFlag := fs.String("theme", "", "color theme for this run (see --list-themes); GOANIME_THEME=name does the same")
+	listThemesFlag := fs.Bool("list-themes", false, "list the color themes and the folder for your own, and exit")
+	setThemeFlag := fs.String("set-theme", "", "save a color theme as the default and exit")
+	newThemeFlag := fs.String("new-theme", "", "create a theme file to edit, started from --theme-base (default: the theme in use), and exit")
+	themeBaseFlag := fs.String("theme-base", "", "with --new-theme, the theme the new file starts from")
 	plainFlag := fs.Bool("plain", false, "plain interface: no colors, no Japanese glosses, ASCII only (also with NO_COLOR, TERM=dumb or GOANIME_PLAIN=1)")
 
 	// Upscale flags
@@ -378,8 +389,21 @@ func FlagParser() (string, error) {
 	// The clear commands print plain text and ask their question on stdin, so
 	// they skip the terminal probes: a probe the terminal never answers leaves
 	// a reader on stdin that swallows the answer to the question.
+	themeRequest, themeErr := themeRequestFrom(*listThemesFlag, *setThemeFlag, *newThemeFlag, *themeBaseFlag)
+	if themeErr != nil {
+		return "", themeErr
+	}
+	if *themeFlag != "" {
+		if err := tui.SetActiveTheme(*themeFlag); err != nil {
+			return "", err
+		}
+	}
 	clearRequest := clearRequestFrom(*clearContinueFlag, *clearRecentFlag, *clearHistoryFlag, *yesFlag || *yesShortFlag)
-	if clearRequest == nil {
+	requested, libraryErr := library.requested(fs, clearRequest != nil || themeRequest != nil || *downloadFlag || *movieDownloadFlag || *upscaleFlag || *updateFlag)
+	if libraryErr != nil {
+		return "", libraryErr
+	}
+	if clearRequest == nil && themeRequest == nil && (!requested || library.Browse && tui.CanShowSpinner()) {
 		probeTerminal()
 	}
 
@@ -429,6 +453,17 @@ func FlagParser() (string, error) {
 	if clearRequest != nil {
 		GlobalClearRequest = clearRequest
 		return "", ErrClearRequested
+	}
+
+	// Themes: --list-themes, --set-theme, --new-theme.
+	if themeRequest != nil {
+		GlobalThemeRequest = themeRequest
+		return "", ErrThemeRequested
+	}
+
+	if requested {
+		GlobalLibraryRequest = library
+		return "", ErrLibraryRequested
 	}
 
 	// Handle download mode
@@ -1058,6 +1093,9 @@ func DefaultDownloadDir() string {
 	if GlobalOutputDir != "" {
 		return GlobalOutputDir
 	}
+	if DownloadLibrary != nil && DownloadLibrary.Saved != "" {
+		return DownloadLibrary.Saved
+	}
 	userHome, _ := os.UserHomeDir()
 	return filepath.Join(userHome, ".local", "goanime", "downloads", "anime")
 }
@@ -1068,6 +1106,9 @@ func DefaultDownloadDir() string {
 func DefaultMovieDownloadDir() string {
 	if GlobalOutputDir != "" {
 		return GlobalOutputDir
+	}
+	if DownloadLibrary != nil && DownloadLibrary.Saved != "" {
+		return DownloadLibrary.Saved
 	}
 	userHome, _ := os.UserHomeDir()
 	return filepath.Join(userHome, ".local", "goanime", "downloads", "movies")

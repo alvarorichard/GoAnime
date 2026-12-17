@@ -385,10 +385,14 @@ func (m *searchingModel) skeletons(width int) string {
 	if Plain() {
 		char = "-"
 	}
-	bar := func(frac float64) string {
-		return m.theme.Faint.Render(strings.Repeat(char, max(int(float64(listWidth)*frac), 8)))
+	bar := func(row int, frac float64) string {
+		n := max(int(float64(listWidth)*frac), 8)
+		if m.theme.NERV {
+			return nervScan(&m.theme, char, n, row, frameNo())
+		}
+		return m.theme.Faint.Render(strings.Repeat(char, n))
 	}
-	return bar(0.45) + "\n" + bar(0.3)
+	return bar(0, 0.45) + "\n" + bar(1, 0.3)
 }
 
 // panelRows draws the SOURCES panel for the current fan-out state.
@@ -461,6 +465,10 @@ func renderSourcesPanel(theme *Theme, rows []sourcesPanelRow, off []models.Searc
 	if Plain() {
 		// Tela 9: sources as text, no paper panel, shadow or halftone.
 		return strings.Join(lines, "\n")
+	}
+	if theme.NERV {
+		// The frame's top rule carries the heading.
+		return nervSourcesPanel(theme, lines[1:], done, total, showProgress, width, maxHeight)
 	}
 	if len(lines)+2+1 > maxHeight {
 		return ""
@@ -592,7 +600,7 @@ func SearchLiveResults(opts SearchLiveOptions, events <-chan models.SearchEvent)
 		var final tea.Model
 		err := RunClean(func() error {
 			var runErr error
-			final, runErr = NewProgram(model).Run()
+			final, runErr = runAnimated(model)
 			return runErr
 		})
 		return final, err

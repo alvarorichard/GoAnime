@@ -762,11 +762,17 @@ func sanitizeOutputPath(p string) (string, error) {
 		return "", fmt.Errorf("output path must not start with '-' (looks like a flag)")
 	}
 	cleaned := filepath.Clean(p)
-	// Verify the resolved path stays within user home to prevent path traversal
-	userHome, err := os.UserHomeDir()
-	if err == nil {
+	// A drive selected in the folder browser grants access to that folder
+	// only. A sibling with the same prefix is never part of the selection.
+	if lib := util.DownloadLibrary; lib != nil {
+		if _, err := lib.MediaDir(filepath.Dir(cleaned)); err != nil {
+			return "", err
+		}
+	} else {
+		home, homeErr := os.UserHomeDir()
 		abs, absErr := filepath.Abs(cleaned)
-		if absErr == nil && !strings.HasPrefix(abs, userHome) {
+		rel, relErr := filepath.Rel(home, abs)
+		if homeErr != nil || absErr != nil || relErr != nil || !filepath.IsLocal(rel) {
 			return "", fmt.Errorf("output path escapes user home directory")
 		}
 	}
@@ -1145,14 +1151,14 @@ func downloadAndPlayEpisode(
 
 			// Fail fast without a TTY: the progress program blocks on Windows
 			// console input headless instead of erroring like Linux.
-			if !tui.HasTerminal() {
+			if !downloadTerminal() {
 				return fmt.Errorf("no terminal: progress UI requires a TTY")
 			}
 			m := newDownloadModel(snap.AnimeName, downloadDetail(episodeNumberStr), 0)
-			p := tui.NewProgram(m)
+			p := downloadProgress(m)
 
 			go func() {
-				dlErr := downloadBloggerDirect(directURL, episodePath, numThreads, m)
+				dlErr := bloggerTransfer(directURL, episodePath, numThreads, m)
 				if dlErr != nil {
 					m.mu.Lock()
 					m.err = fmt.Errorf("failed to download video: %w", dlErr)
@@ -1188,7 +1194,7 @@ func downloadAndPlayEpisode(
 				return err
 			}
 
-			fmt.Printf(tui.UIText("Download of episode %s completed!\n", "Download do episódio %s concluído!\n"), episodeNumberStr)
+			printEpisodeComplete(episodeNumberStr)
 			printDownloadLocation(episodePath)
 			downloadSubtitleFiles(episodePath, util.GetGlobalSubtitles(), func(format string, a ...any) {
 				fmt.Printf(format, a...)
@@ -1196,12 +1202,12 @@ func downloadAndPlayEpisode(
 
 		case downloadKindStream:
 			// Fail fast without a TTY (see above): progress UI hangs on Windows.
-			if !tui.HasTerminal() {
+			if !downloadTerminal() {
 				return fmt.Errorf("no terminal: progress UI requires a TTY")
 			}
 			// Use yt-dlp with progress bar
 			m := newDownloadModel(snap.AnimeName, downloadDetail(episodeNumberStr), 0)
-			p := tui.NewProgram(m)
+			p := downloadProgress(m)
 
 			// Estimate/obtain total size for progress percentage.
 			// For HLS streams, do NOT pre-seed a large estimate (like 500 MB)
@@ -1264,7 +1270,7 @@ func downloadAndPlayEpisode(
 			// Verify the file is a reasonable size for a video episode.
 			// HLS episodes are typically at least 20 MB; anything below 10 MB
 			// almost certainly indicates a truncated or failed download.
-			fmt.Printf(tui.UIText("Download of episode %s completed!\n", "Download do episódio %s concluído!\n"), episodeNumberStr)
+			printEpisodeComplete(episodeNumberStr)
 			printDownloadLocation(episodePath)
 
 			// Download selected subtitles alongside the video file
@@ -1390,6 +1396,10 @@ const (
 // Seams for the interactive menus in this file. The defaults open the real
 // terminal UI; tests replace them, so no menu needs a TTY to be exercised.
 var (
+	downloadTerminal    = tui.HasTerminal
+	downloadProgress    = tui.NewProgram
+	bloggerTransfer     = downloadBloggerDirect
+	localPlayerPaths    = mpvPaths
 	stdinIsTerminal     = func() bool { return term.IsTerminal(int(os.Stdin.Fd())) }
 	pickItemsFn         = tui.Pick
 	confirmFn           = confirmWithHuh
@@ -1826,6 +1836,12 @@ func handleUpscaleFromMenu() error {
 	}
 }
 
+func printEpisodeComplete(episodeNumberStr string) {
+	if !tui.PrintNERVStatus("MAGI", fmt.Sprintf(tui.UIText("Episode %s downloaded", "Episódio %s baixado"), episodeNumberStr)) {
+		fmt.Printf(tui.UIText("Download of episode %s completed!\n", "Download do episódio %s concluído!\n"), episodeNumberStr)
+	}
+}
+
 // printDownloadLocation prints the absolute path of the downloaded file so
 // the user knows where the file was saved (works on macOS, Linux, Windows).
 func printDownloadLocation(filePath string) {
@@ -2220,4 +2236,14 @@ func downloadStreamWithFallbacks(videoURL, path string, m *model, e streamEngine
 	}
 	util.Debugf("yt-dlp failed, trying direct HTTP: %v", err)
 	return e.directHTTP(videoURL, path, m)
+}
+
+// LocalVideoCommand uses GoAnime's mpv lookup without starting a network
+// session. Bubble Tea releases the terminal to mpv until the video closes.
+func LocalVideoCommand(path string) (*exec.Cmd, error) {
+	paths, err := localPlayerPaths()
+	if err != nil {
+		return nil, err
+	}
+	return exec.Command(paths[0], "--", path), nil // #nosec G204 -- mpv from the player locator, absolute library path after --
 }

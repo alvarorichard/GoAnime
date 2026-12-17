@@ -288,9 +288,10 @@ const (
 )
 
 type searchHomeModel struct {
-	theme Theme
-	shell Shell
-	input textinput.Model
+	library *downloadBrowser
+	theme   Theme
+	shell   Shell
+	input   textinput.Model
 
 	claimWelcome func() bool
 	welcomeFrame int
@@ -338,6 +339,11 @@ type searchHomeModel struct {
 	setSource   SetSourceFunc
 	sources     *sourcesPanel
 
+	// The f3 themes screen: themes is non-nil while it is open. Moving the
+	// highlight re-colors the whole screen at once (applyTheme).
+	themeHost themeHost
+	themes    *themePanel
+
 	result       SearchHomeResult
 	restore      HomeRestore // where the screen was when result was decided
 	err          error
@@ -355,15 +361,7 @@ func newSearchHomeModel(opts SearchHomeOptions) *searchHomeModel { //nolint:gocr
 	input := textinput.New()
 	input.Prompt = drawGlyph("❯ ", "> ")
 	input.Placeholder = searchInputPlaceholder()
-	styles := textinput.DefaultStyles(themeIsDark())
-	styles.Focused.Text = theme.Text
-	styles.Focused.Placeholder = theme.Muted
-	styles.Focused.Prompt = theme.Primary
-	styles.Blurred = styles.Focused
-	styles.Focused.Suggestion = theme.Muted
-	styles.Blurred.Suggestion = theme.Muted
-	styles.Cursor.Color = theme.Primary.GetForeground()
-	styles.Cursor.Shape = tea.CursorBlock
+	styles := homeInputStyles(&theme)
 	input.SetStyles(styles)
 	// The inline ghost text (the rest of the best suggestion, drawn after the
 	// cursor) is driven by syncGhost; the widget's own accept/cycle keys would
@@ -406,6 +404,7 @@ func newSearchHomeModel(opts SearchHomeOptions) *searchHomeModel { //nolint:gocr
 		loadSources:    opts.Sources,
 		setSource:      opts.SetSource,
 		saveLanguage:   saveInterfaceLanguage,
+		themeHost:      realThemeHost(),
 		debounce:       suggestDebounce,
 		sugCursor:      -1,
 	}
@@ -425,9 +424,91 @@ func newSearchHomeModel(opts SearchHomeOptions) *searchHomeModel { //nolint:gocr
 	return m
 }
 
+// homeInputStyles styles the search box from a theme.
+func homeInputStyles(theme *Theme) textinput.Styles {
+	styles := textinput.DefaultStyles(themeIsDark())
+	styles.Focused.Text = theme.Text
+	styles.Focused.Placeholder = theme.Muted
+	styles.Focused.Prompt = theme.Primary
+	styles.Blurred = styles.Focused
+	styles.Focused.Suggestion = theme.Muted
+	styles.Blurred.Suggestion = theme.Muted
+	styles.Cursor.Color = theme.Primary.GetForeground()
+	styles.Cursor.Shape = tea.CursorBlock
+	return styles
+}
+
+// applyTheme re-colors the screen with the theme now in use: the styles every
+// panel draws with, the header and footer, the search box and the name box of
+// the lists. The panels point at m.theme, so they follow without being rebuilt.
+func (m *searchHomeModel) applyTheme() {
+	m.theme = CurrentTheme()
+	m.shell.Theme = m.theme
+	m.sizeInput()
+	styles := homeInputStyles(&m.theme)
+	m.input.SetStyles(styles)
+	if m.lists != nil {
+		m.lists.restyle(&styles)
+	}
+}
+
+// dialogOpen reports whether the sources or the themes screen is open.
+func (m *searchHomeModel) dialogOpen() bool {
+	return m.themes != nil || m.sources != nil
+}
+
+// updateDialog feeds a key to whichever of the two screens is open.
+func (m *searchHomeModel) updateDialog(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
+	if m.themes != nil {
+		return m.updateThemes(msg)
+	}
+	return m.updateSources(msg)
+}
+
+// openDialog opens the screen a key asks for: ctrl+s the sources, f3 and
+// ctrl+t the themes.
+func (m *searchHomeModel) openDialog(key string) {
+	if isThemeKey(key) {
+		m.openThemes()
+		return
+	}
+	m.openSources()
+}
+
+// openThemes opens the themes screen.
+func (m *searchHomeModel) openThemes() {
+	m.dropSuggestions()
+	m.themes = newThemePanel(&m.theme, m.themeHost)
+}
+
+// updateThemes feeds a key to the open themes screen. A key that changed the
+// colors restyles the whole screen before the next frame, so the theme shows
+// while the screen is still open, as in an editor's theme picker.
+func (m *searchHomeModel) updateThemes(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
+	if msg.String() == "ctrl+c" {
+		m.themes.update(tea.KeyPressMsg{Code: tea.KeyEscape})
+		m.err = ErrSearchHomeCancelled
+		return m, tea.Quit
+	}
+	res := m.themes.update(msg)
+	if res.changed {
+		m.applyTheme()
+	}
+	if res.closed {
+		m.themes = nil
+		if res.message != "" {
+			m.notice = res.message
+			if res.bad {
+				m.notice = singleLine(res.message)
+			}
+		}
+	}
+	return m, nil
+}
+
 // themeIsDark reports the process theme for the input's base styles.
 func themeIsDark() bool {
-	return IsDark()
+	return ThemeIsDark()
 }
 
 func (m *searchHomeModel) rebuildRows() {
@@ -560,6 +641,13 @@ func (m *searchHomeModel) Init() tea.Cmd {
 // Update handles resize, typing, scope tabs, navigation and actions, then
 // refreshes the inline ghost text to match the resulting state.
 func (m *searchHomeModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+	if m.library != nil || (m.language == languageUnset && !m.showHelp && !m.dialogOpen() && m.clearing == clearNothing && (m.lists == nil || m.lists.entry == homeEntryNone)) {
+		if cmd, handled := updateLibrary(&m.library, &m.shell, msg); handled {
+			m.claimWelcome = nil
+			m.welcomeFrame = 0
+			return m, cmd
+		}
+	}
 	if key, ok := msg.(tea.KeyPressMsg); ok && m.handleLanguageKey(key.String()) {
 		if m.err != nil {
 			return m, tea.Quit
@@ -611,8 +699,8 @@ func (m *searchHomeModel) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m, nil
 		}
 		m.notice = ""
-		if m.sources != nil {
-			return m.updateSources(msg)
+		if m.dialogOpen() {
+			return m.updateDialog(msg)
 		}
 		if m.clearing != clearNothing {
 			return m.updateClearQuestion(msg)
@@ -629,8 +717,8 @@ func (m *searchHomeModel) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				m.showHelp = true
 				return m, nil
 			}
-		case "ctrl+s":
-			m.openSources()
+		case "ctrl+s", themeKey, themeKeyAlias:
+			m.openDialog(msg.String())
 			return m, nil
 		case "tab":
 			m.scopeIdx = (m.scopeIdx + 1) % len(m.scopes)
@@ -1139,8 +1227,13 @@ func countOf(n int, one, many string) string {
 }
 
 func (m *searchHomeModel) sizeInput() {
-	width, _ := m.shell.ContentSize()
-	m.input.SetWidth(max(width-lipgloss.Width(m.input.Prompt)-2, 8))
+	width, height := m.shell.ContentSize()
+	room := lipgloss.Width(m.input.Prompt) + 2
+	if m.commandHome(width, height) {
+		width, _ = commandColumns(width)
+		room += 3 // the NERV box's sides and air
+	}
+	m.input.SetWidth(max(width-room, 8))
 	m.sizeListsEntry()
 }
 
@@ -1206,6 +1299,9 @@ func (e *HomeContinueEntry) enterHint() string {
 
 // dialogHints describes the controls of the active dialog.
 func (m *searchHomeModel) dialogHints() (string, []Hint) {
+	if m.themes != nil {
+		return uiText("Themes", "Temas"), m.themes.hints()
+	}
 	if m.sources != nil {
 		return uiText("Sources", "Fontes"), m.sources.hints()
 	}
@@ -1243,6 +1339,7 @@ func (m *searchHomeModel) hints() []Hint {
 		{Key: "tab", Desc: uiText("scope", "escopo")},
 		helpHint(),
 		{Key: languageKey, Desc: uiText("language", "idioma"), Essential: true},
+		{Key: themeKey, Desc: uiText("theme", "tema")},
 		{Key: "ctrl+c", Desc: uiText("quit", "sair"), Essential: true},
 	}
 	if !m.focusInput {
@@ -1258,6 +1355,9 @@ func (m *searchHomeModel) hints() []Hint {
 		}
 		hints = append(hints[:2], append([]Hint{{Key: right, Desc: uiText("complete", "completar")}}, hints[2:]...)...)
 	}
+	if localDownloads.lib != nil {
+		hints = append(hints[:len(hints)-1], libraryHint(), hints[len(hints)-1])
+	}
 	hints = m.listsFooter(hints)
 	if hints[0].Desc == "" {
 		return hints[1:]
@@ -1268,6 +1368,9 @@ func (m *searchHomeModel) hints() []Hint {
 // View renders the search box, the scope tabs, the continue and recent
 // lists, and the details panel of the highlighted continue row.
 func (m *searchHomeModel) View() tea.View {
+	if m.library != nil {
+		return m.library.View()
+	}
 	view := tea.NewView(m.screenContent())
 	view.AltScreen = true
 	view.WindowTitle = "GoAnime"
@@ -1285,6 +1388,8 @@ func (m *searchHomeModel) screenContent() string {
 		body = m.languageMenuView()
 	case m.showHelp:
 		body = m.helpView(width, height)
+	case m.themes != nil:
+		body = m.themes.view(width, height)
 	case m.sources != nil:
 		body = m.sources.view(width)
 	default:
@@ -1302,10 +1407,14 @@ func (m *searchHomeModel) helpView(width, height int) string {
 		{Key: "enter", Desc: uiText("search, resume", "buscar ou retomar")},
 		{Key: "tab", Desc: uiText("change scope; FAVORITES lists your favorites", "mudar escopo ou abrir FAVORITOS")},
 		{Key: "ctrl+s", Desc: uiText("choose sources", "escolher fontes")},
+		{Key: themeKey + " " + themeKeyAlias, Desc: uiText("choose a theme", "escolher um tema")},
 		{Key: "r", Desc: uiText("from the start", "do início")},
 		{Key: "e", Desc: uiText("episodes", "episódios")},
 		{Key: "x", Desc: uiText("remove", "remover")},
 		{Key: "X", Desc: uiText("clear the list", "limpar a lista")},
+	}
+	if localDownloads.lib != nil {
+		rows = append([]HelpRow{{Key: "f4 ctrl+o", Desc: uiText("downloads and save folder", "downloads e pasta de destino")}}, rows...)
 	}
 	return RenderHelp(&m.theme, uiText("Search", "Busca"), append(rows, m.listsHelpRows()...), nil, width, height)
 }
@@ -1313,6 +1422,9 @@ func (m *searchHomeModel) helpView(width, height int) string {
 // homeView lays out the box, tabs and lists, with the panel beside the
 // continue list on a wide terminal (as text below it in plain mode).
 func (m *searchHomeModel) homeView(width, height int) string {
+	if m.commandHome(width, height) {
+		return m.nervHomeView(width, height)
+	}
 	var lines []string
 	focusLine := 0
 	add := func(section string, selectedLine int) {
@@ -1349,7 +1461,7 @@ func (m *searchHomeModel) homeView(width, height int) string {
 	}
 	lists, panel := m.listsView(width, height)
 	if lists != "" {
-		lists = m.sectionHeader(uiText("CONTINUE", "CONTINUAR"), "続き") + "\n" + lists
+		lists = m.sectionHeader(uiText("CONTINUE", "CONTINUAR"), "再開") + "\n" + lists
 		if panel != "" {
 			if Plain() {
 				// Tela 9: details as text below the lists.
@@ -1435,6 +1547,12 @@ func (m *searchHomeModel) scopeTabs() string {
 
 // sectionHeader draws a CONTINUE/RECENT heading with its Japanese gloss.
 func (m *searchHomeModel) sectionHeader(label, gloss string) string {
+	if m.theme.Classic {
+		return classicNervSection(&m.theme, label, gloss)
+	}
+	if m.theme.NERV {
+		return nervSection(&m.theme, label)
+	}
 	head := m.theme.Primary.Render(label)
 	if gloss != "" && ShowJapanese() {
 		head += m.theme.Gloss.Render("  " + gloss)
@@ -1442,13 +1560,8 @@ func (m *searchHomeModel) sectionHeader(label, gloss string) string {
 	return head
 }
 
-// listsView renders the continue rows and the details panel of the
-// highlighted continue row: beside the lists on a wide terminal, as text
-// below them in plain mode (tela 9).
-func (m *searchHomeModel) listsView(width, height int) (lists, panel string) {
-	if len(m.continueAll) == 0 {
-		return "", ""
-	}
+// continueItems are the CONTINUE rows.
+func (m *searchHomeModel) continueItems() []homeRowItem {
 	items := make([]homeRowItem, 0, len(m.continueAll))
 	now := m.now()
 	for _, e := range m.continueAll {
@@ -1460,6 +1573,17 @@ func (m *searchHomeModel) listsView(width, height int) (lists, panel string) {
 		}
 		items = append(items, homeRowItem{status: status, title: e.DisplayTitle(), note: note, key: relativeDay(e.UpdatedAt, now)})
 	}
+	return items
+}
+
+// listsView renders the continue rows and the details panel of the
+// highlighted continue row: beside the lists on a wide terminal, as text
+// below them in plain mode (tela 9).
+func (m *searchHomeModel) listsView(width, height int) (lists, panel string) {
+	if len(m.continueAll) == 0 {
+		return "", ""
+	}
+	items := m.continueItems()
 	lists = renderHomeRows(&m.theme, items, m.sectionCursor(homeRowContinue), m.listWidth(width))
 
 	row, ok := m.currentRowForPanel()
@@ -1628,9 +1752,13 @@ func (m *searchHomeModel) continuePanel(e *HomeContinueEntry) *panelContent {
 	if meta != "" {
 		lines = append(lines, meta)
 	}
+	gloss := "再開"
+	if card := episodeCard(e.EpisodeNum); m.theme.NERV && card != "" {
+		gloss = card
+	}
 	return &panelContent{
 		label: uiText("Continue", "Continuar"),
-		gloss: "続き",
+		gloss: gloss,
 		title: title,
 		lines: lines,
 		progress: &panelProgress{
@@ -1746,6 +1874,9 @@ func (m *searchHomeModel) windowLines(head string, items []homeRowItem, win rowW
 func (m *searchHomeModel) favoritesView(width int) string {
 	if len(m.favoriteAll) == 0 {
 		// Always on the menu, so it can be found before the first favorite.
+		if m.theme.NERV && width < 64 {
+			return m.theme.Muted.Render(uiText("  ctrl+f on a result to save it", "  ctrl+f para salvar um resultado"))
+		}
 		return m.theme.Muted.Render(uiText("  Nothing here yet · press ctrl+f on a result to add it", "  Sem favoritos. Pressione ctrl+f em um resultado para salvá-lo."))
 	}
 	shown := m.favoriteAll[:min(len(m.favoriteAll), homeFavoritesShown)]
@@ -1796,7 +1927,7 @@ func SearchHome(opts SearchHomeOptions) (SearchHomeResult, error) { //nolint:goc
 		var final tea.Model
 		err := RunClean(func() error {
 			var runErr error
-			final, runErr = NewProgram(model).Run()
+			final, runErr = runAnimated(model)
 			return runErr
 		})
 		return final, err
