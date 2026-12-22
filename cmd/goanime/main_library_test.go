@@ -18,16 +18,15 @@ func TestLibraryStartupCascade(t *testing.T) {
 	for _, key := range []string{"HOME", "USERPROFILE", "AppData", "XDG_CONFIG_HOME"} {
 		t.Setenv(key, home)
 	}
-	original, exit, register, install := os.Args, exitProcess, registerSolver, installSolver
+	original, exit, register := os.Args, exitProcess, registerSolver
 	tracker, mpv, clients, connections := startTracker, warmPlayer, warmClients, warmConnections
 	t.Cleanup(func() {
-		os.Args, exitProcess, registerSolver, installSolver = original, exit, register, install
+		os.Args, exitProcess, registerSolver = original, exit, register
 		startTracker, warmPlayer, warmClients, warmConnections = tracker, mpv, clients, connections
 	})
 	var calls []string
 	record := func(name string) func() { return func() { calls = append(calls, name) } }
 	registerSolver = func() bool { calls = append(calls, "register"); return false }
-	installSolver = record("install")
 	startTracker = record("tracker")
 	warmPlayer = record("mpv")
 	warmClients = record("clients")
@@ -54,5 +53,5 @@ func TestLibraryStartupCascade(t *testing.T) {
 	assert.Empty(t, lib.Saved)
 	assert.Empty(t, calls, "a local operation started network or player services")
 	run(1, "--source", "no-such-source-in-tests", "fixture")
-	assert.Equal(t, []string{"register", "install", "tracker", "mpv", "clients", "connections"}, calls)
+	assert.Equal(t, []string{"register", "tracker", "mpv", "clients", "connections"}, calls)
 }

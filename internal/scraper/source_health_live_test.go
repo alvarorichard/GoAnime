@@ -35,7 +35,7 @@ func TestSourceHealthLive(t *testing.T) {
 // TestSourcePlaybackLive follows each source from search to the first bytes of
 // video, which a search alone does not prove.
 func TestSourcePlaybackLive(t *testing.T) {
-	cfsolver.Register()
+	cfsolver.RegisterConfigured()
 	for _, source := range healthTargets() {
 		t.Run(scraperDisplayName(source), func(t *testing.T) {
 			ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)

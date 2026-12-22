@@ -7,11 +7,12 @@
 // netx.ChallengeSolver only then. Without the binary nothing is registered and
 // gated sources keep reporting the challenge as blocked.
 //
-// Nothing needs configuring. The binary is looked for next to the goanime
-// executable, in a "cfsolve" folder there, in GoAnime's config folder and on
-// PATH. The browser profile it impersonates is embedded in GoAnime (see
-// profile.go) and unpacked on first use. GOANIME_CFSOLVE_BIN points at a
-// "challenge" binary kept somewhere else.
+// cfsolve is no longer maintained (2026-12-22) and no longer clears the gates of
+// Goyabu and Pobreflix, so the program does not ship, download or look for it:
+// it runs only when GOANIME_CFSOLVE_BIN points at a "challenge" binary
+// (RegisterConfigured). The browser profile it impersonates is embedded in
+// GoAnime (see profile.go) and unpacked on first use. The bundling and download
+// code is unused and goes away with this package.
 package cfsolver
 
 import (
@@ -123,6 +124,16 @@ func Register() bool {
 	}
 	netx.RegisterChallengeSolver(s)
 	return true
+}
+
+// Configured reports whether the user pointed GoAnime at a cfsolve binary.
+func Configured() bool { return os.Getenv(envBin) != "" }
+
+// RegisterConfigured is Register for the program itself: it uses cfsolve only
+// when GOANIME_CFSOLVE_BIN names it. A copy an earlier GoAnime unpacked or
+// downloaded is left alone, because it no longer clears any gate.
+func RegisterConfigured() bool {
+	return Configured() && Register()
 }
 
 // userAgent reads the User-Agent the profile impersonates. Cloudflare binds
@@ -279,7 +290,7 @@ var ErrProfileMismatch = errors.New("the installed cfsolve does not match this G
 func runError(err error, stderr string) error {
 	last := lastLine(stderr)
 	if strings.Contains(last, "stored answers name reference build") {
-		return fmt.Errorf("cfsolve: %w (%s); reinstall it with scripts/get-cfsolve.sh --build, or delete it to let GoAnime download the matching one", ErrProfileMismatch, last)
+		return fmt.Errorf("cfsolve: %w (%s); rebuild it with scripts/get-cfsolve.sh --build", ErrProfileMismatch, last)
 	}
 	return fmt.Errorf("cfsolve: %w: %s", err, last)
 }

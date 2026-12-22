@@ -25,8 +25,7 @@ import (
 // must return before any of the online services start.
 var (
 	exitProcess     = os.Exit
-	registerSolver  = cfsolver.Register
-	installSolver   = cfsolver.InstallInBackground
+	registerSolver  = cfsolver.RegisterConfigured
 	startTracker    = player.InitTrackerAsync
 	warmPlayer      = player.PreWarmMPVPath
 	warmClients     = util.PreWarmClients
@@ -185,12 +184,10 @@ func main() {
 		}
 	}
 
-	// Challenge-gated sources (Goyabu) are only reachable through the optional
-	// cfsolve tool. Use it when installed; otherwise fetch the pinned build in
-	// the background (silent on failure) and Goyabu joins the search once it lands.
-	if !registerSolver() {
-		installSolver()
-	}
+	// cfsolve, which cleared Cloudflare's gates, is unmaintained and no longer
+	// does. It is used only when GOANIME_CFSOLVE_BIN asks for it; without it
+	// Goyabu stays out of the search.
+	registerSolver()
 
 	// Initialize tracker early in background to avoid delays when playing movies
 	startTracker()

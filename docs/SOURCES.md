@@ -15,10 +15,10 @@ updated. A [daily workflow](../.github/workflows/source-health.yml) checks them.
 | AnimeDrive    | Anime      | Portuguese (Brazil) |                                      |
 | AnimesROLL    | Anime      | Portuguese (Brazil) | Subtitled and dubbed                 |
 | AnimesFHD     | Anime      | Portuguese (Brazil) | Seasons, dub/sub, native MP4/HLS     |
-| Goyabu        | Anime      | Portuguese (Brazil) | Off by default, needs cfsolve        |
+| Goyabu        | Anime      | Portuguese (Brazil) | Unavailable, blocked by Cloudflare   |
 | StartFlix     | Movies, TV | Portuguese (Brazil) | Dubbed and subtitled                 |
 | TopCine       | Movies, TV | Portuguese (Brazil) | Catalog only, plays through StartFlix |
-| Pobreflix     | Movies, TV | Portuguese (Brazil) | Some pages need cfsolve              |
+| Pobreflix     | Movies, TV | Portuguese (Brazil) | Pages with a gated player do not play |
 | Pomfy         | Movies, TV | Portuguese (Brazil) | Search by name or TMDB id            |
 | Pluto TV      | Movies, TV | By region (Brazil: mostly Portuguese) | Free, plays without ads            |
 
@@ -61,8 +61,8 @@ site moves.
   Portuguese are offered), burned-in subtitles otherwise. `GOANIME_MIRURO_AUDIO=dub`
   prefers the dub; an episode without one plays subtitled. Titles AniList marks
   as not yet released are left out of the results.
-- **Pobreflix**: plays public MP4s directly. Pages with a Turnstile-gated
-  player need cfsolve; without it GoAnime falls back to the StartFlix panel.
+- **Pobreflix**: plays public MP4s directly. The player behind a
+  Cloudflare Turnstile does not play; GoAnime falls back to the StartFlix panel.
 - **Pluto TV** (`goanime --source plutotv "death note"`): the free service,
   read through the same keyless JSON the website uses; there is no account and
   no key. The catalog depends on the country you connect from, and a VPN
@@ -92,13 +92,12 @@ site moves.
 
 ## Cloudflare (cfsolve)
 
-Goyabu and Pobreflix's player are behind Cloudflare. On networks that do not
-challenge them they just work. Elsewhere they need
-[cfsolve](https://github.com/chris124567/cfsolve), which release builds
-bundle it (and can still download and verify it on first run). Every release
-platform bundles it; on any other platform Goyabu only works on unchallenged
-networks (`GOANIME_ENABLED_SOURCES=goyabu`).
+Goyabu and Pobreflix's own player are behind Cloudflare. GoAnime used to pass it
+with [cfsolve](https://github.com/chris124567/cfsolve), which stopped working on
+both and was abandoned by its author on 2026-12-22. GoAnime no longer ships or
+downloads it.
 
-- `GOANIME_CFSOLVE_AUTODOWNLOAD=0` turns the download off.
-- `GOANIME_CFSOLVE_BIN` points at your own binary.
+- Goyabu stays out of the search. On a network Cloudflare does not challenge,
+  `GOANIME_ENABLED_SOURCES=goyabu` still turns it on.
+- `GOANIME_CFSOLVE_BIN` points at a cfsolve binary of your own.
 - Developers: see [CFSOLVE.md](CFSOLVE.md).

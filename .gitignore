@@ -34,6 +34,6 @@ claude
 # folder .tokensave
 .tokensave/
 
-# cfsolve binaries the release workflow bundles into the build
+# cfsolve binaries (no longer bundled into the build)
 internal/scraper/cfsolver/embedded/*
 !internal/scraper/cfsolver/embedded/.gitkeep

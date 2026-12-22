@@ -21,14 +21,14 @@ func cleanChoices(t *testing.T) {
 func TestGoyabuNote(t *testing.T) {
 	assert.Empty(t, goyabuNote(true), "with the solver there is nothing to warn about")
 	got := goyabuNote(false)
-	assert.Contains(t, got, "cfsolve")
+	assert.Contains(t, got, "blocked by Cloudflare")
 	assert.Contains(t, got, "docs/CFSOLVE.md", "the note says where to read more")
 }
 
 func TestGoyabuDescriptorCarriesTheNote(t *testing.T) {
 	cleanChoices(t)
 	withSolver(t, false)
-	assert.Contains(t, goyabuDescriptor(t).Note, "cfsolve")
+	assert.Contains(t, goyabuDescriptor(t).Note, "blocked by Cloudflare")
 	withSolver(t, true)
 	assert.Empty(t, goyabuDescriptor(t).Note)
 }

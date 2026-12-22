@@ -295,3 +295,34 @@ func TestSolveChallengeProfileMismatchIsActionable(t *testing.T) {
 		t.Fatal("an unrelated failure must not read as a profile mismatch")
 	}
 }
+
+// A cfsolve an earlier GoAnime left in the config folder must not be used: only
+// GOANIME_CFSOLVE_BIN turns the tool on.
+func TestRegisterConfiguredNeedsTheVariable(t *testing.T) {
+	cfg := t.TempDir()
+	for _, key := range []string{"HOME", "XDG_CONFIG_HOME", "XDG_CACHE_HOME", "AppData", "LocalAppData"} {
+		t.Setenv(key, cfg)
+	}
+	t.Cleanup(func() { netx.RegisterChallengeSolver(nil) })
+	netx.RegisterChallengeSolver(nil)
+	dir, err := os.UserConfigDir()
+	if err != nil {
+		t.Fatal(err)
+	}
+	bin := filepath.Join(dir, "goanime", "cfsolve", localBinaryName(runtime.GOOS))
+	if err := os.MkdirAll(filepath.Dir(bin), 0o750); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(bin, []byte("x"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	t.Setenv(envBin, "")
+	if RegisterConfigured() || netx.ChallengeSolverAvailable() {
+		t.Error("a leftover cfsolve was registered without GOANIME_CFSOLVE_BIN")
+	}
+	t.Setenv(envBin, bin)
+	if !RegisterConfigured() || !netx.ChallengeSolverAvailable() {
+		t.Error("GOANIME_CFSOLVE_BIN did not register the binary it names")
+	}
+}
