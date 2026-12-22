@@ -1,3 +1,36 @@
+# GoAnime Release Notes - Version 2.0.7
+
+Release date: 2026-12-22
+
+Downloads work again for Pomfy and every other stream that goes through yt-dlp. Goyabu and cfsolve are switched off.
+
+## Fixes
+
+- **Downloads through yt-dlp work again.** Version 2.0.6 passed one of yt-dlp's options as if it were a second video, so yt-dlp stopped with `Fixed output name but more than one file to download`. Every Pomfy title was affected, because its audio comes in separate tracks, and so was any stream that the built-in downloader hands to yt-dlp.
+- **Pomfy says when its player refuses you.** When the player's host answers HTTP 403 or 429, GoAnime now says that the connection was refused and to try later, instead of saying that the title has no player.
+
+## Goyabu and cfsolve
+
+- **Goyabu is unavailable.** Cloudflare blocks it, and cfsolve, the tool that used to get past it, no longer does. Goyabu stays out of the search, which no longer spends time on a check that fails, and the sources screen says why. On a network that Cloudflare does not challenge, `GOANIME_ENABLED_SOURCES=goyabu` still turns it on.
+- **cfsolve is no longer included or downloaded.** Its author stopped maintaining it on 2026-12-22. Releases do not carry it any more. `GOANIME_CFSOLVE_BIN` still accepts a binary of your own, and `GOANIME_CFSOLVE_AUTODOWNLOAD` has no effect.
+- The copy that earlier versions left in the `cfsolve` folder of the GoAnime config folder is not used and can be deleted.
+
+## Dependencies
+
+- `github.com/charmbracelet/x/ansi` v0.12.2, and the indirect `bitset` v1.30.1, `go-colorful` v1.5.0, `go-runewidth` v0.0.34 and `golang.org/x/exp`.
+
+## CI
+
+- CI and releases no longer build cfsolve, and its weekly update is gone. Each release binary is still started before it is published, the Linux ones also on AlmaLinux 9.
+
+## Known Limitations
+
+Seen in live tests on 2026-12-22 from a Brazilian residential connection:
+
+- **Pobreflix**'s site was down (HTTP 504). Its player behind Cloudflare's Turnstile does not play; titles with a direct file or that the StartFlix panel carries do not need it.
+- **AnimesROLL**: subtitled One Piece episodes have missing pieces, because part of the video is gone from the site's host. The other titles tested play.
+- **Pomfy** may refuse a connection for a while after many requests.
+
 # GoAnime Release Notes - Version 2.0.6
 
 Release date: 2026-12-16
