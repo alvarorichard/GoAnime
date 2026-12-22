@@ -88,6 +88,10 @@ var (
 
 	// ErrNoSources is returned when watch-sources lists no player for a title.
 	ErrNoSources = errors.New("pomfy: no watch sources listed for this title")
+	// ErrPlayerRefused is returned when a title has a player but its host
+	// refuses this connection (HTTP 403 or 429): the title is there, and
+	// waiting may help.
+	ErrPlayerRefused = errors.New("pomfy: the player host refused the request")
 
 	// ErrNoTMDBAPIKey is the search prerequisite: Pomfy's API is keyed by
 	// TMDB id, so text search needs TMDB to translate names to ids.
@@ -438,15 +442,35 @@ func (c *Client) ResolveStream(ctx context.Context, tmdbID int64, kind MediaKind
 	if err != nil {
 		return nil, err
 	}
-	var lastErr error
+	var lastErr, refused error
 	for _, src := range sources {
 		stream, err := c.ResolveByse(ctx, src, watchPage)
 		if err == nil {
 			return stream, nil
 		}
 		lastErr = err
+		if playerRefused(err) {
+			refused = err
+		}
+	}
+	if refused != nil {
+		return nil, fmt.Errorf("%w: %w", ErrPlayerRefused,
+			netx.NewBlockedChallengeError(SourceName, detailLayer, refused.Error(), refused))
 	}
 	return nil, fmt.Errorf("%w: %v", ErrNoSources, lastErr)
+}
+
+// playerRefused reports whether err comes from an HTTP 403 or 429. The status
+// sits under the diagnostic of the call that failed, so each one is looked at.
+func playerRefused(err error) bool {
+	var d *netx.SourceDiagnostic
+	for errors.As(err, &d) {
+		if d.StatusCode == http.StatusForbidden || d.StatusCode == http.StatusTooManyRequests {
+			return true
+		}
+		err = d.Err
+	}
+	return false
 }
 
 // --- title metadata (the site's serialized SSR payloads) ---

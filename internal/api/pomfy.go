@@ -375,6 +375,8 @@ func describePomfyErr(err error) error {
 		return &friendlyError{cause: err, msg: tui.UIText("Pomfy's title search could not reach TMDB — even on the site's public key pool. Set TMDB_API_KEY (free at themoviedb.org) for a reliable quota, or search other sources.", "O Pomfy não conseguiu acessar o TMDB com as chaves públicas. Configure TMDB_API_KEY (gratuita em themoviedb.org) ou busque em outras fontes.")}
 	case errors.Is(err, pomfy.ErrNotOnCatalog):
 		return &friendlyError{cause: err, msg: tui.UIText("This title is not on Pomfy yet. Try searching it on another source.", "Este título ainda não está no Pomfy. Busque em outra fonte.")}
+	case errors.Is(err, pomfy.ErrPlayerRefused):
+		return &friendlyError{cause: err, msg: tui.UIText("Pomfy's player refused this connection, probably for a while. The title is still there: try again later, or search it on another source.", "O reprodutor do Pomfy recusou esta conexão, provavelmente por um tempo. O título continua lá: tente mais tarde ou busque em outra fonte.")}
 	case errors.Is(err, pomfy.ErrNoSources):
 		return &friendlyError{cause: err, msg: tui.UIText("Pomfy has no player listed for this title yet. Try again later, or search it on another source.", "O Pomfy ainda não tem um reprodutor para este título. Tente mais tarde ou busque em outra fonte.")}
 	case errors.Is(err, pomfy.ErrNoEpisodeSource):
