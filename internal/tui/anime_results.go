@@ -957,6 +957,46 @@ func (m *animeResultsModel) hints() []Hint {
 	return hints
 }
 
+// ResultsView is where the user was on a result screen: the title they opened
+// and the filter in use. It names the title by its address, so it also finds it
+// in a list that has changed since.
+type ResultsView struct {
+	Filter      string
+	Source, URL string
+}
+
+// restore puts the filter back and highlights the title that was opened, with
+// the version of it that was chosen. A title no longer listed leaves the
+// highlight on the first row.
+func (m *animeResultsModel) restore(view ResultsView) {
+	if view.Filter != "" {
+		m.results.SetFilterText(view.Filter)
+	}
+	for row, it := range m.results.VisibleItems() {
+		item, ok := it.(animeGroupItem)
+		if !ok {
+			continue
+		}
+		for i, v := range item.group.versions {
+			if v.anime.URL == view.URL && v.anime.Source == view.Source {
+				m.versionSel[item.pos] = i
+				m.results.Select(row)
+				m.reservePlainPanel()
+				return
+			}
+		}
+	}
+}
+
+// view is what restore needs to bring the screen back as it is.
+func (m *animeResultsModel) view() ResultsView {
+	v := ResultsView{Source: m.selected.Source, URL: m.selected.URL}
+	if m.results.FilterState() == list.FilterApplied {
+		v.Filter = m.results.FilterValue()
+	}
+	return v
+}
+
 type animeResultsRunner func(tea.Model) (tea.Model, error)
 
 // SelectAnime opens the result screen and returns the chosen anime.
@@ -967,13 +1007,19 @@ func SelectAnime(animes []*models.Anime) (*models.Anime, error) {
 // SelectAnimeWithQuery is SelectAnime with the search query, shown quoted at
 // the right of the header (tela 3).
 func SelectAnimeWithQuery(animes []*models.Anime, query string) (*models.Anime, error) {
+	return SelectAnimeInView(animes, query, &ResultsView{})
+}
+
+// SelectAnimeInView is SelectAnimeWithQuery opened at view, which is updated
+// when a title is chosen.
+func SelectAnimeInView(animes []*models.Anime, query string, view *ResultsView) (*models.Anime, error) {
 	if len(groupAnimeResults(animes)) == 0 {
 		return nil, ErrNoAnimeResults
 	}
 	if !HasTerminal() {
 		return nil, fmt.Errorf("no terminal: stdin is not a TTY")
 	}
-	return selectAnimeWithQueryRunner(animes, query, func(model tea.Model) (tea.Model, error) {
+	return selectAnimeInViewRunner(animes, query, view, func(model tea.Model) (tea.Model, error) {
 		var final tea.Model
 		err := RunClean(func() error {
 			var runErr error
@@ -991,6 +1037,11 @@ func selectAnimeWithRunner(animes []*models.Anime, run animeResultsRunner) (*mod
 
 // selectAnimeWithQueryRunner is selectAnimeWithRunner with the search query.
 func selectAnimeWithQueryRunner(animes []*models.Anime, query string, run animeResultsRunner) (*models.Anime, error) {
+	return selectAnimeInViewRunner(animes, query, &ResultsView{}, run)
+}
+
+// selectAnimeInViewRunner is selectAnimeWithQueryRunner opened at view.
+func selectAnimeInViewRunner(animes []*models.Anime, query string, view *ResultsView, run animeResultsRunner) (*models.Anime, error) {
 	if len(groupAnimeResults(animes)) == 0 {
 		return nil, ErrNoAnimeResults
 	}
@@ -998,7 +1049,11 @@ func selectAnimeWithQueryRunner(animes []*models.Anime, query string, run animeR
 		return nil, fmt.Errorf("anime result runner not configured")
 	}
 
-	final, err := run(newAnimeResultsModelWithQuery(animes, query))
+	screen := newAnimeResultsModelWithQuery(animes, query)
+	if *view != (ResultsView{}) {
+		screen.restore(*view)
+	}
+	final, err := run(screen)
 	if err != nil {
 		return nil, fmt.Errorf("run anime result screen: %w", err)
 	}
@@ -1012,5 +1067,6 @@ func selectAnimeWithQueryRunner(animes []*models.Anime, query string, run animeR
 	if model.selected == nil {
 		return nil, ErrSelectionCancelled
 	}
+	*view = model.view()
 	return model.selected, nil
 }
