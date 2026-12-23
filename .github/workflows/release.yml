@@ -143,18 +143,6 @@ jobs:
             ext: ''
             cc: gcc
           
-          # macOS builds (native on macos)
-          - os: darwin
-            arch: amd64
-            runner: macos-15
-            ext: ''
-            cc: clang
-          - os: darwin
-            arch: arm64
-            runner: macos-latest
-            ext: ''
-            cc: clang
-          
           # Windows builds (native on windows)
           - os: windows
             arch: amd64
@@ -236,12 +224,6 @@ jobs:
           
           Write-Host "Built $OUTPUT_NAME with SQLite support"
 
-      # The Intel binary is built on an Apple Silicon runner and runs there
-      # under Rosetta.
-      - name: Install Rosetta
-        if: matrix.os == 'darwin' && matrix.arch == 'amd64'
-        run: sudo softwareupdate --install-rosetta --agree-to-license || true
-
       # A binary that does not start stops the release. Linux ones are also
       # started in OLDEST_LINUX_IMAGE.
       - name: Check that the binary starts
@@ -261,24 +243,55 @@ jobs:
           retention-days: 1
 
   # =============================================================================
-  # Job 3: Merge macOS binaries into a single universal (x86_64 + arm64) binary
+  # Job 3: Build both macOS binaries and merge them into a universal one
   # =============================================================================
+  # One job for everything macOS: GitHub often has no macOS runner free, and each
+  # job that needs one can stall the release. macos-15, not latest: a CGO build
+  # needs at least the macOS it was built on, unless told otherwise.
   macos-universal:
     name: Build macOS Universal Binary
-    runs-on: macos-latest
-    needs: build
+    runs-on: macos-15
+    needs: test
     steps:
-      - name: Download macOS amd64 binary
-        uses: actions/download-artifact@v8
+      - name: Checkout code
+        uses: actions/checkout@v7
         with:
-          name: ${{ env.BINARY_NAME }}-darwin-amd64
-          path: staging/amd64
+          fetch-depth: 0
 
-      - name: Download macOS arm64 binary
-        uses: actions/download-artifact@v8
+      - name: Set up Go
+        uses: actions/setup-go@v7
         with:
-          name: ${{ env.BINARY_NAME }}-darwin-arm64
-          path: staging/arm64
+          go-version: ${{ env.GO_VERSION }}
+          cache: true
+
+      - name: Build binaries
+        env:
+          GOOS: darwin
+          CGO_ENABLED: 1
+          CC: clang
+        run: |
+          VERSION="${GITHUB_REF#refs/tags/}"
+          BUILD_TIME=$(date -u '+%Y-%m-%dT%H:%M:%SZ')
+          COMMIT=$(git rev-parse --short HEAD)
+
+          LDFLAGS="-s -w"
+          LDFLAGS="${LDFLAGS} -X github.com/alvarorichard/Goanime/v2/internal/version.Version=${VERSION}"
+          LDFLAGS="${LDFLAGS} -X github.com/alvarorichard/Goanime/v2/internal/version.BuildTime=${BUILD_TIME}"
+          LDFLAGS="${LDFLAGS} -X github.com/alvarorichard/Goanime/v2/internal/version.Commit=${COMMIT}"
+
+          for arch in amd64 arm64; do
+            GOARCH=$arch go build -trimpath -ldflags "${LDFLAGS}" -o "staging/${BINARY_NAME}-darwin-$arch" ./cmd/goanime
+          done
+
+      # The runner is Apple Silicon: the Intel binary runs under Rosetta.
+      - name: Install Rosetta
+        run: sudo softwareupdate --install-rosetta --agree-to-license || true
+
+      # A binary that does not start stops the release.
+      - name: Check that the binaries start
+        run: |
+          "staging/${BINARY_NAME}-darwin-amd64" --version
+          "staging/${BINARY_NAME}-darwin-arm64" --version
 
       - name: Create universal binary with lipo
         run: |
@@ -287,8 +300,8 @@ jobs:
           OUTPUT_NAME="${{ env.BINARY_NAME }}-darwin-universal"
 
           lipo -create \
-            "staging/amd64/${{ env.BINARY_NAME }}-darwin-amd64" \
-            "staging/arm64/${{ env.BINARY_NAME }}-darwin-arm64" \
+            "staging/${BINARY_NAME}-darwin-amd64" \
+            "staging/${BINARY_NAME}-darwin-arm64" \
             -output "dist/${OUTPUT_NAME}"
 
           chmod +x "dist/${OUTPUT_NAME}"
@@ -503,10 +516,6 @@ jobs:
       - name: Prepare release assets
         run: |
           mkdir -p release
-
-          # Only the universal macOS binary is published; drop the per-arch
-          # darwin builds that only exist as lipo inputs
-          rm -rf artifacts/${{ env.BINARY_NAME }}-darwin-amd64 artifacts/${{ env.BINARY_NAME }}-darwin-arm64
 
           # Move all binaries to release folder and create archives
           for dir in artifacts/*/; do

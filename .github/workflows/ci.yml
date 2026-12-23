@@ -334,16 +334,6 @@ jobs:
             goarch: amd64
             binary_name: goanime.exe
             asset_name: goanime-windows-amd64
-          - os: macos-latest
-            goos: darwin
-            goarch: amd64
-            binary_name: goanime-darwin-amd64
-            asset_name: goanime-darwin-amd64
-          - os: macos-latest
-            goos: darwin
-            goarch: arm64
-            binary_name: goanime-darwin-arm64
-            asset_name: goanime-darwin-arm64
     steps:
       - name: Check out code
         uses: actions/checkout@v7
@@ -377,7 +367,7 @@ jobs:
         shell: bash
         env:
           CGO_ENABLED: 1
-          CC: ${{ matrix.goos == 'darwin' && 'clang' || 'gcc' }}
+          CC: gcc
           GOOS: ${{ matrix.goos }}
           GOARCH: ${{ matrix.goarch }}
         run: |
@@ -385,10 +375,6 @@ jobs:
           go build -o dist/${{ matrix.binary_name }} -ldflags="-s -w" -trimpath ./cmd/goanime
           go version -m dist/${{ matrix.binary_name }} | grep -q 'CGO_ENABLED=1' \
             || { echo "::error::${{ matrix.binary_name }} was built without CGO: no progress tracking"; exit 1; }
-
-      - name: Install Rosetta
-        if: matrix.goos == 'darwin' && matrix.goarch == 'amd64'
-        run: sudo softwareupdate --install-rosetta --agree-to-license || true
 
       # What release.yml checks of every binary it publishes.
       - name: Check that the binary starts
@@ -437,6 +423,70 @@ jobs:
           path: |
             dist/${{ matrix.asset_name }}.zip
             dist/${{ matrix.asset_name }}.zip.sha256
+          retention-days: 30
+
+  # Both Mac binaries on one machine, like release.yml: GitHub often has no
+  # macOS runner free, and each job that needs one can stall the run.
+  build-macos:
+    name: Build darwin/amd64 and darwin/arm64
+    needs: [quality, security, test, mutation]
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v7
+
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version: ${{ env.GO_VERSION }}
+
+      - name: Get dependencies
+        run: go mod download
+
+      - name: Build binaries
+        env:
+          CGO_ENABLED: 1
+          CC: clang
+          GOOS: darwin
+        run: |
+          mkdir -p dist
+          for arch in amd64 arm64; do
+            bin="goanime-darwin-$arch"
+            GOARCH=$arch go build -o "dist/$bin" -ldflags="-s -w" -trimpath ./cmd/goanime
+            go version -m "dist/$bin" | grep -q 'CGO_ENABLED=1' \
+              || { echo "::error::$bin was built without CGO: no progress tracking"; exit 1; }
+          done
+
+      # The runner is Apple Silicon: the Intel binary runs under Rosetta.
+      - name: Install Rosetta
+        run: sudo softwareupdate --install-rosetta --agree-to-license || true
+
+      - name: Check that the binaries start
+        run: |
+          dist/goanime-darwin-amd64 --version
+          dist/goanime-darwin-arm64 --version
+
+      - name: Create archives
+        run: |
+          cd dist
+          for bin in goanime-darwin-amd64 goanime-darwin-arm64; do
+            tar -czvf "$bin.tar.gz" "$bin"
+            shasum -a 256 "$bin.tar.gz" > "$bin.tar.gz.sha256"
+          done
+
+      - name: Upload Intel binary
+        uses: actions/upload-artifact@v7
+        with:
+          name: goanime-darwin-amd64
+          path: dist/goanime-darwin-amd64.tar.gz*
+          retention-days: 30
+
+      - name: Upload Apple Silicon binary
+        uses: actions/upload-artifact@v7
+        with:
+          name: goanime-darwin-arm64
+          path: dist/goanime-darwin-arm64.tar.gz*
           retention-days: 30
 
   # Windows Installer Job - Creates an offline installer with bundled mpv

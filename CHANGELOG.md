@@ -29,6 +29,7 @@ Downloads work again for Pomfy and every other stream that goes through yt-dlp. 
 ## CI
 
 - CI and releases no longer build cfsolve, and its weekly update is gone. Each release binary is still started before it is published, the Linux ones also on AlmaLinux 9.
+- Both Mac binaries are built on one machine, so a run is less likely to stall when GitHub has no macOS runner free.
 
 ## Known Limitations
 
