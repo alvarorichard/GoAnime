@@ -284,6 +284,8 @@ func (m *downloadBrowser) confirmKey(key string) tea.Cmd {
 		m.status = uiText("Default folder saved.", "Pasta padrão salva.")
 		if m.lib.Override != "" {
 			m.status = uiText("Saved for next run. -o is active.", "Salva para a próxima execução. -o está ativo.")
+		} else if m.lib.Env != "" {
+			m.status = uiText("Saved. GOANIME_DOWNLOAD_DIR still wins.", "Salva. GOANIME_DOWNLOAD_DIR tem prioridade.")
 		}
 		return m.Init()
 	}

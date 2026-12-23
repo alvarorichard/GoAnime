@@ -194,3 +194,20 @@ func TestDownloadsFitsAndPreservesCaller(t *testing.T) {
 	regPress(picker, "esc", "enter")
 	assert.Equal(t, 2, picker.selectedIndex)
 }
+
+// Issue #247: a folder saved while GOANIME_DOWNLOAD_DIR is set does not take
+// its place, and the screen says so.
+func TestDownloadsSaysTheVariableWins(t *testing.T) {
+	m := testLibrary(t)
+	m.lib.Env = filepath.Join(m.lib.Home, "Env")
+	view := func() string { return ansi.Strip(m.View().Content) }
+	assert.Contains(t, view(), filepath.Join("~", "Env"))
+	regPress(m, "n", "type:Mine", "enter")
+	assert.Contains(t, view(), "GOANIME_DOWNLOAD_DIR is set")
+	_, scan := m.Update(regKey("enter"))
+	require.NotNil(t, scan)
+	_, _ = m.Update(scan())
+	assert.Contains(t, view(), "GOANIME_DOWNLOAD_DIR still wins")
+	assert.Contains(t, m.places(80, 20), "Saved folder")
+	assert.Equal(t, m.lib.Env, m.lib.Destination())
+}

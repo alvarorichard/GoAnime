@@ -251,6 +251,8 @@ func (m *downloadBrowser) places(w, h int) string {
 			names = append(names, uiText("Default folder", "Pasta padrão"))
 		case m.lib.Standard:
 			names = append(names, "Original")
+		case m.lib.Saved:
+			names = append(names, uiText("Saved folder", "Pasta salva"))
 		default:
 			names = append(names, uiText("This run (-o)", "Sessão (-o)"))
 		}

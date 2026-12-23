@@ -34,7 +34,7 @@ func externalDirectory(dir string) (string, error) {
 	if actual != dir {
 		return "", errors.New("folder path changed")
 	}
-	info, err := os.Stat(dir)
+	info, err := os.Stat(dir) // #nosec G703 -- the folder the user chose for their own downloads
 	if err != nil || !info.IsDir() {
 		return "", errors.New("folder unavailable")
 	}

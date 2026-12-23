@@ -19,8 +19,14 @@ import (
 // Scans get a snapshot of the roots before leaving the UI thread.
 type Library struct {
 	Home, Standard, Override, Saved string
-	config                          string
+	// Env is the folder GOANIME_DOWNLOAD_DIR names. It wins over Saved, and
+	// Override (-o) wins over it.
+	Env    string
+	config string
 }
+
+// EnvDir is the variable that names the default download folder.
+const EnvDir = "GOANIME_DOWNLOAD_DIR"
 
 // Keep the fallible OS operations together. A disk failure must leave the
 // last committed preference usable both in memory and on disk.
@@ -49,29 +55,41 @@ func Open(override string) (*Library, error) {
 			return nil, err
 		}
 	}
+	var envErr error
+	if env := os.Getenv(EnvDir); env != "" {
+		// Under the home folder, like -o: only the folder browser may choose
+		// a place outside it.
+		if l.Env, envErr = l.Resolve(env); envErr != nil {
+			envErr = fmt.Errorf("%s: %w", EnvDir, envErr)
+		}
+	}
+	return l, errors.Join(envErr, l.loadSaved())
+}
+
+func (l *Library) loadSaved() error {
 	data, err := os.ReadFile(l.config) // #nosec G304 -- fixed file in the user configuration directory
 	if errors.Is(err, fs.ErrNotExist) {
-		return l, nil
+		return nil
 	}
 	if err != nil {
-		return l, err
+		return err
 	}
 	if strings.HasPrefix(strings.TrimSpace(string(data)), "{") {
 		var chosen externalFolder
 		if err := json.Unmarshal(data, &chosen); err != nil {
-			return l, err
+			return err
 		}
 		l.Saved, err = externalDirectory(chosen.Folder)
-		return l, err
+		return err
 	}
 	var path string
 	if err := json.Unmarshal(data, &path); err != nil {
-		return l, err
+		return err
 	}
 	if path != "" {
 		l.Saved, err = l.Resolve(path)
 	}
-	return l, err
+	return err
 }
 
 // Resolve checks even the existing prefix of a not-yet-created folder.
@@ -180,19 +198,28 @@ func (l *Library) Destination() string {
 	return l.Default()
 }
 
-// Default returns the saved destination independently of a one-run override.
+// Default returns the chosen destination independently of a one-run override.
 func (l *Library) Default() string {
-	if l.Saved != "" {
-		return l.Saved
+	if dir := l.Chosen(); dir != "" {
+		return dir
 	}
 	return l.Standard
+}
+
+// Chosen is the default folder the user picked, by GOANIME_DOWNLOAD_DIR or by
+// saving one. Empty keeps the separate anime and movie folders.
+func (l *Library) Chosen() string {
+	if l.Env != "" {
+		return l.Env
+	}
+	return l.Saved
 }
 
 // Roots includes existing default downloads even when a new output folder
 // is selected. Scan deduplicates overlapping paths.
 func (l *Library) Roots() []string {
 	roots := []string{l.Standard}
-	for _, dir := range []string{l.Saved, l.Override} {
+	for _, dir := range []string{l.Env, l.Saved, l.Override} {
 		if dir != "" && !slices.Contains(roots, dir) {
 			roots = append(roots, dir)
 		}

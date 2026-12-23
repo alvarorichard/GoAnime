@@ -121,7 +121,7 @@ func ShowBeautifulHelp() {
 	addOption(&helpContent, "--download-menu", "Always show the episode options menu before playing (tela 6).")
 	addOption(&helpContent, "--downloads", "Browse local downloads, play a video or choose a folder. F4 opens the same screen from Search or Episodes.")
 	addOption(&helpContent, "--list-downloads", "Print downloaded videos, sizes and paths without opening the interface.")
-	addOption(&helpContent, "--set-download-dir PATH", "Save a destination under your home folder for future downloads. Existing files stay in place.")
+	addOption(&helpContent, "--set-download-dir PATH", "Save a destination under your home folder for future downloads. Existing files stay in place. GOANIME_DOWNLOAD_DIR, if set, wins over it.")
 	addOption(&helpContent, "--reset-download-dir", "Restore separate anime and movie folders without moving files.")
 	addOption(&helpContent, "-o, --download-dir", "Output directory for downloads (default: ~/.local/goanime/downloads/anime/, or ~/.local/goanime/downloads/movies/ with -dm). Must be inside your home folder. Files use Plex naming: Anime - S01E01.mp4.")
 	addOption(&helpContent, "--clear-continue", "Empty the CONTINUE list of the home screen (the watch history) and exit. Asks first; add --yes to skip the question.")
