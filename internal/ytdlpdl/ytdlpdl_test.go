@@ -4,6 +4,9 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"os"
+	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
 	"testing"
@@ -495,13 +498,25 @@ func commandFailures(impl func(Spec) []string) (f []string) {
 	if slices.Contains(plain, "--add-headers") {
 		f = append(f, "headers set when none were given")
 	}
-	if full[len(full)-1] != "--hls-use-mpegts" || full[len(full)-2] != "https://cdn/x.m3u8" {
-		f = append(f, fmt.Sprintf("URL and raw flag not last: %v", full[len(full)-2:]))
+	for name, args := range map[string][]string{"full": full, "plain": plain} {
+		end := slices.Index(args, "--")
+		if end < 0 {
+			f = append(f, name+": no end-of-options marker")
+			continue
+		}
+		// Anything after "--" is a URL to yt-dlp, and a second one makes it
+		// refuse the fixed output name.
+		if got := args[end+1:]; !slices.Equal(got, []string{"https://cdn/x.m3u8"}) {
+			f = append(f, fmt.Sprintf("%s: positional arguments %v, want only the URL", name, got))
+		}
+		if !slices.Contains(args[:end], "--hls-use-mpegts") {
+			f = append(f, name+": --hls-use-mpegts is not set as an option")
+		}
 	}
 	return f
 }
 
-func realCommandArgs(spec Spec) []string { return ytdlpArgs(spec, spec.URL, "--hls-use-mpegts") }
+func realCommandArgs(spec Spec) []string { return ytdlpArgs(spec, spec.URL) }
 
 func TestNewYtdlpCommand(t *testing.T) {
 	assert.Empty(t, commandFailures(realCommandArgs))
@@ -538,15 +553,49 @@ func TestNewYtdlpCommandMeta(t *testing.T) {
 		"no socket timeout":   strip("--socket-timeout"),
 		"no buffer":           strip("--buffer-size"),
 		"mpegts dropped": func(s Spec) []string {
-			return ytdlpArgs(s, s.URL)
+			a := realCommandArgs(s)
+			i := slices.Index(a, "--hls-use-mpegts")
+			return slices.Delete(slices.Clone(a), i, i+1)
+		},
+		"mpegts passed as a second url": func(s Spec) []string {
+			return ytdlpArgs(s, s.URL, "--hls-use-mpegts")
 		},
 		"url dropped": func(s Spec) []string {
-			return ytdlpArgs(s, "--hls-use-mpegts")
+			return ytdlpArgs(s)
 		},
 	}
 	for name, m := range mutants {
 		assert.NotEmpty(t, commandFailures(m), "mutant %q survived", name)
 	}
+}
+
+// TestGoEngineRunSendsOnlyTheURLAsPositional runs the real engine against a
+// stand-in yt-dlp that records its arguments. go-ytdlp 1.6.1 began putting "--"
+// before what Run is given, which turned a flag passed there into a second URL
+// and failed every download.
+func TestGoEngineRunSendsOnlyTheURLAsPositional(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("the stand-in yt-dlp is a shell script")
+	}
+	dir := t.TempDir()
+	argsFile := filepath.Join(dir, "args")
+	script := "#!/bin/sh\nprintf '%s\\n' \"$@\" > \"$YTDLP_ARGS_FILE\"\n"
+	require.NoError(t, os.WriteFile(filepath.Join(dir, "yt-dlp"), []byte(script), 0o700)) // #nosec G306 -- must be executable
+	t.Setenv("YTDLP_ARGS_FILE", argsFile)
+	t.Setenv("PATH", dir+string(os.PathListSeparator)+os.Getenv("PATH"))
+	// Keep an installed copy in the user's cache from being picked instead.
+	t.Setenv("HOME", dir)
+	t.Setenv("XDG_CACHE_HOME", filepath.Join(dir, "cache"))
+
+	require.NoError(t, GoEngine{}.Run(context.Background(), Spec{URL: "https://cdn/x.m3u8", Output: "/o/ep.mp4"}, nil))
+
+	raw, err := os.ReadFile(argsFile) // #nosec G304 -- the test's own temp file
+	require.NoError(t, err)
+	args := strings.Split(strings.TrimSpace(string(raw)), "\n")
+	end := slices.Index(args, "--")
+	require.GreaterOrEqual(t, end, 0, "no end-of-options marker in %v", args)
+	assert.Equal(t, []string{"https://cdn/x.m3u8"}, args[end+1:])
+	assert.Contains(t, args[:end], "--hls-use-mpegts")
 }
 
 // ---- Run / Outcome ------------------------------------------------------

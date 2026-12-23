@@ -20,9 +20,9 @@ env:
   BINARY_NAME: goanime
   GOFLAGS: -mod=readonly
   GOTOOLCHAIN: local
-  # Each Linux binary is also started here, with the solver it unpacks: glibc
-  # 2.34, the oldest GoAnime runs on (see cfsolve-build.yml).
-  CFSOLVE_LINUX_IMAGE: almalinux:9
+  # Each Linux binary is also started here: glibc 2.34, the oldest GoAnime
+  # runs on.
+  OLDEST_LINUX_IMAGE: almalinux:9
 
 jobs:
   # =============================================================================
@@ -126,12 +126,7 @@ jobs:
   build:
     name: Build ${{ matrix.os }}-${{ matrix.arch }}
     runs-on: ${{ matrix.runner }}
-    # Every published binary carries its platform's cfsolve, so a new user
-    # never has to set anything up: a build whose solver is missing fails, and
-    # with it the release (the cfsolve jobs themselves may fail, but then the
-    # artifact this job needs is missing).
-    needs: [test, cfsolve]
-    if: ${{ !cancelled() && needs.test.result == 'success' }}
+    needs: test
     strategy:
       fail-fast: false
       matrix:
@@ -147,18 +142,6 @@ jobs:
             runner: ubuntu-24.04-arm
             ext: ''
             cc: gcc
-          
-          # macOS builds (native on macos)
-          - os: darwin
-            arch: amd64
-            runner: macos-15
-            ext: ''
-            cc: clang
-          - os: darwin
-            arch: arm64
-            runner: macos-latest
-            ext: ''
-            cc: clang
           
           # Windows builds (native on windows)
           - os: windows
@@ -192,34 +175,6 @@ jobs:
         id: version
         shell: bash
         run: echo "VERSION=${GITHUB_REF#refs/tags/}" >> $GITHUB_OUTPUT
-
-      # Bundle this platform's cfsolve (go:embed in internal/scraper/cfsolver),
-      # so the executable is the only file a user needs. The profile is
-      # embedded too and must come from the commit the binary was built from.
-      - name: Require the cfsolve build
-        if: needs.cfsolve.outputs.sha == ''
-        shell: bash
-        run: |
-          echo "::error::cfsolve's latest commit could not be read or built; a release must carry the solver"
-          exit 1
-
-      - name: Take the cfsolve profile from the commit this release builds
-        shell: bash
-        env:
-          CFSOLVE_SHA: ${{ needs.cfsolve.outputs.sha }}
-        run: scripts/update-cfsolve.sh "$CFSOLVE_SHA" --no-build
-
-      - name: Download the cfsolve binary to bundle
-        uses: actions/download-artifact@v8
-        with:
-          name: challenge-${{ matrix.os }}-${{ matrix.arch }}${{ matrix.ext }}
-          path: internal/scraper/cfsolver/embedded
-
-      - name: Show what is bundled
-        shell: bash
-        run: |
-          ls -la internal/scraper/cfsolver/embedded
-          test -s "internal/scraper/cfsolver/embedded/challenge-${{ matrix.os }}-${{ matrix.arch }}${{ matrix.ext }}"
 
       - name: Build binary (Unix)
         if: matrix.os != 'windows'
@@ -269,24 +224,15 @@ jobs:
           
           Write-Host "Built $OUTPUT_NAME with SQLite support"
 
-      # The Intel binary is built on an Apple Silicon runner and runs there
-      # under Rosetta.
-      - name: Install Rosetta
-        if: matrix.os == 'darwin' && matrix.arch == 'amd64'
-        run: sudo softwareupdate --install-rosetta --agree-to-license || true
-
-      # Start the binary the way a new user does, with an empty config folder:
-      # it must unpack the solver it carries, and that solver must start (on
-      # Linux, also in CFSOLVE_LINUX_IMAGE). A failure here stops the release.
-      - name: Check what a new user gets
+      # A binary that does not start stops the release. Linux ones are also
+      # started in OLDEST_LINUX_IMAGE.
+      - name: Check that the binary starts
         shell: bash
         run: |
           bin="dist/${{ env.BINARY_NAME }}-${{ matrix.os }}-${{ matrix.arch }}${{ matrix.ext }}"
-          solver="internal/scraper/cfsolver/embedded/challenge-${{ matrix.os }}-${{ matrix.arch }}${{ matrix.ext }}"
+          "$bin" --version
           if [ "${{ matrix.os }}" = linux ]; then
-            scripts/check-bundled-cfsolve.sh "$bin" "$solver" --in-image "$CFSOLVE_LINUX_IMAGE"
-          else
-            scripts/check-bundled-cfsolve.sh "$bin" "$solver"
+            docker run --rm -v "$PWD/dist:/dist:ro" "$OLDEST_LINUX_IMAGE" "/$bin" --version
           fi
 
       - name: Upload artifact
@@ -297,38 +243,55 @@ jobs:
           retention-days: 1
 
   # =============================================================================
-  # Job 2b: Build cfsolve (clears Cloudflare's gates for Goyabu and Pobreflix; no browser)
+  # Job 3: Build both macOS binaries and merge them into a universal one
   # =============================================================================
-  # cfsolve-build.yml compiles upstream's latest commit for every platform. Each
-  # GoAnime build bundles its own platform's binary and the profile from that
-  # same commit, and the binaries join the signed checksums-sha256.txt below,
-  # which is what the downloader verifies. Required: a platform whose solver
-  # fails to build fails its GoAnime build, so no release goes out without it.
-  # No cache: a release compiles what it ships.
-  cfsolve:
-    name: cfsolve
-    needs: test
-    uses: ./.github/workflows/cfsolve-build.yml
-
-  # =============================================================================
-  # Job 3: Merge macOS binaries into a single universal (x86_64 + arm64) binary
-  # =============================================================================
+  # One job for everything macOS: GitHub often has no macOS runner free, and each
+  # job that needs one can stall the release. macos-15, not latest: a CGO build
+  # needs at least the macOS it was built on, unless told otherwise.
   macos-universal:
     name: Build macOS Universal Binary
-    runs-on: macos-latest
-    needs: build
+    runs-on: macos-15
+    needs: test
     steps:
-      - name: Download macOS amd64 binary
-        uses: actions/download-artifact@v8
+      - name: Checkout code
+        uses: actions/checkout@v7
         with:
-          name: ${{ env.BINARY_NAME }}-darwin-amd64
-          path: staging/amd64
+          fetch-depth: 0
 
-      - name: Download macOS arm64 binary
-        uses: actions/download-artifact@v8
+      - name: Set up Go
+        uses: actions/setup-go@v7
         with:
-          name: ${{ env.BINARY_NAME }}-darwin-arm64
-          path: staging/arm64
+          go-version: ${{ env.GO_VERSION }}
+          cache: true
+
+      - name: Build binaries
+        env:
+          GOOS: darwin
+          CGO_ENABLED: 1
+          CC: clang
+        run: |
+          VERSION="${GITHUB_REF#refs/tags/}"
+          BUILD_TIME=$(date -u '+%Y-%m-%dT%H:%M:%SZ')
+          COMMIT=$(git rev-parse --short HEAD)
+
+          LDFLAGS="-s -w"
+          LDFLAGS="${LDFLAGS} -X github.com/alvarorichard/Goanime/v2/internal/version.Version=${VERSION}"
+          LDFLAGS="${LDFLAGS} -X github.com/alvarorichard/Goanime/v2/internal/version.BuildTime=${BUILD_TIME}"
+          LDFLAGS="${LDFLAGS} -X github.com/alvarorichard/Goanime/v2/internal/version.Commit=${COMMIT}"
+
+          for arch in amd64 arm64; do
+            GOARCH=$arch go build -trimpath -ldflags "${LDFLAGS}" -o "staging/${BINARY_NAME}-darwin-$arch" ./cmd/goanime
+          done
+
+      # The runner is Apple Silicon: the Intel binary runs under Rosetta.
+      - name: Install Rosetta
+        run: sudo softwareupdate --install-rosetta --agree-to-license || true
+
+      # A binary that does not start stops the release.
+      - name: Check that the binaries start
+        run: |
+          "staging/${BINARY_NAME}-darwin-amd64" --version
+          "staging/${BINARY_NAME}-darwin-arm64" --version
 
       - name: Create universal binary with lipo
         run: |
@@ -337,8 +300,8 @@ jobs:
           OUTPUT_NAME="${{ env.BINARY_NAME }}-darwin-universal"
 
           lipo -create \
-            "staging/amd64/${{ env.BINARY_NAME }}-darwin-amd64" \
-            "staging/arm64/${{ env.BINARY_NAME }}-darwin-arm64" \
+            "staging/${BINARY_NAME}-darwin-amd64" \
+            "staging/${BINARY_NAME}-darwin-arm64" \
             -output "dist/${OUTPUT_NAME}"
 
           chmod +x "dist/${OUTPUT_NAME}"
@@ -510,8 +473,7 @@ jobs:
   release:
     name: Create Release
     runs-on: ubuntu-24.04
-    needs: [build, macos-universal, windows-installer, cfsolve]
-    # Every build succeeded, so every platform's solver was built and bundled.
+    needs: [build, macos-universal, windows-installer]
     if: ${{ !cancelled() && needs.build.result == 'success' && needs.macos-universal.result == 'success' && needs.windows-installer.result == 'success' }}
     # The environment holds the minisign secret key and requires a reviewer's
     # approval, so nothing is signed or published without a human saying yes.
@@ -551,20 +513,9 @@ jobs:
           name: windows-installer
           path: artifacts/windows-installer
 
-      - name: Download cfsolve binaries
-        uses: actions/download-artifact@v8
-        with:
-          path: cfsolve-assets
-          pattern: challenge-*
-          merge-multiple: true
-
       - name: Prepare release assets
         run: |
           mkdir -p release
-
-          # Only the universal macOS binary is published; drop the per-arch
-          # darwin builds that only exist as lipo inputs
-          rm -rf artifacts/${{ env.BINARY_NAME }}-darwin-amd64 artifacts/${{ env.BINARY_NAME }}-darwin-arm64
 
           # Move all binaries to release folder and create archives
           for dir in artifacts/*/; do
@@ -591,23 +542,6 @@ jobs:
           
           echo "Release assets prepared:"
           ls -la release/
-
-      - name: Add cfsolve binaries to the release assets
-        run: |
-          # Before the checksums are generated, so they are covered by the signed
-          # checksums-sha256.txt that GoAnime verifies before running one.
-          shopt -s nullglob
-          found=(cfsolve-assets/challenge-*)
-          for f in "${found[@]}"; do
-            cp "$f" "release/$(basename "$f")"
-            chmod +x "release/$(basename "$f")"
-          done
-          # GoAnime downloads these when a build carries no solver (go install).
-          for asset in challenge-linux-amd64 challenge-linux-arm64 challenge-darwin-arm64 \
-                       challenge-darwin-amd64 challenge-windows-amd64.exe; do
-            test -s "release/$asset" || { echo "::error::no $asset among the release assets"; exit 1; }
-          done
-          ls -l release/challenge-*
 
       - name: Generate checksums
         run: |
@@ -654,9 +588,6 @@ jobs:
 
       - name: Generate changelog
         id: changelog
-        env:
-          CFSOLVE_SHA: ${{ needs.cfsolve.outputs.sha }}
-          CFSOLVE_REPO: ${{ needs.cfsolve.outputs.repo }}
         run: |
           VERSION=${{ steps.version.outputs.VERSION }}
           VERSION_NUMBER=${{ steps.version.outputs.VERSION_NUMBER }}
@@ -759,10 +690,6 @@ jobs:
           echo "| Arch Linux | x86_64 | \`yay -S goanime\` (AUR) |" >> RELEASE_NOTES.md
           echo "" >> RELEASE_NOTES.md
           echo "All binaries are built with SQLite tracking support enabled." >> RELEASE_NOTES.md
-          if [ -n "$CFSOLVE_SHA" ] && compgen -G 'release/challenge-*' >/dev/null; then
-            echo "" >> RELEASE_NOTES.md
-            echo "The cfsolve binaries in this release (\`challenge-*\`, also bundled in GoAnime) are built from [${CFSOLVE_REPO}@${CFSOLVE_SHA:0:12}](https://github.com/${CFSOLVE_REPO}/commit/${CFSOLVE_SHA})." >> RELEASE_NOTES.md
-          fi
 
           cat RELEASE_NOTES.md
 
@@ -789,17 +716,6 @@ jobs:
           generate_release_notes: false
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-
-      - name: Attach cfsolve binaries
-        run: |
-          shopt -s nullglob
-          files=(release/challenge-*)
-          if [ "${#files[@]}" -gt 0 ]; then
-            gh release upload "$GITHUB_REF_NAME" "${files[@]}" --clobber
-          fi
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Release summary
         run: |

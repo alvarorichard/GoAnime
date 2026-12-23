@@ -7,6 +7,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -126,6 +127,52 @@ func TestGetAnimeEpisodesPaginatesThroughTheOldSlug(t *testing.T) {
 			episodes, err := c.GetAnimeEpisodes(srv.URL + "/anime/a/blchx004pp")
 			if len(episodes) != tc.want || (tc.want == 0) != (err != nil) {
 				t.Fatalf("episodes = %+v, err = %v; want %d", episodes, err, tc.want)
+			}
+		})
+	}
+}
+
+// The site's /page/N/ links 404 for some titles; ?paged=N lists their episodes.
+func TestGetAnimeEpisodesPaginatesWithTheQuery(t *testing.T) {
+	t.Parallel()
+	const first = `<h1>Digimon</h1><a href="/video/a/3/">Episódio 3</a><a href="/anime/a/dgmn%C3%A3/page/3/">3</a>`
+	for name, tc := range map[string]struct {
+		paged map[string]string
+		want  []string
+	}{
+		"query pages": {map[string]string{
+			"2": `<a href="/video/a/2/">Episódio 2</a>`,
+			"3": `<a href="/video/a/1/">Episódio 1</a>`,
+		}, []string{"Episódio 1", "Episódio 2", "Episódio 3"}},
+		"query ignored: an error, not a short list": {map[string]string{"2": first, "3": first}, nil},
+		"query empty":  {map[string]string{"2": `<p></p>`, "3": `<p></p>`}, nil},
+		"a page fails": {map[string]string{"2": `<a href="/video/a/2/">Episódio 2</a>`}, nil},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				if r.URL.Path != "/anime/a/dgmnã" {
+					http.NotFound(w, r)
+					return
+				}
+				body := first
+				if n := r.URL.Query().Get("paged"); n != "" {
+					if body = tc.paged[n]; body == "" {
+						http.NotFound(w, r)
+						return
+					}
+				}
+				_, _ = w.Write([]byte(body))
+			}))
+			defer srv.Close()
+
+			episodes, err := NewClientForTest(srv.Client(), srv.URL).GetAnimeEpisodes(srv.URL + "/anime/a/dgmn%C3%A3")
+			var got []string
+			for _, episode := range episodes {
+				got = append(got, episode.Number)
+			}
+			if !slices.Equal(got, tc.want) || (tc.want == nil) != (err != nil) {
+				t.Fatalf("episodes = %v, err = %v; want %v", got, err, tc.want)
 			}
 		})
 	}

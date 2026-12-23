@@ -1093,8 +1093,8 @@ func DefaultDownloadDir() string {
 	if GlobalOutputDir != "" {
 		return GlobalOutputDir
 	}
-	if DownloadLibrary != nil && DownloadLibrary.Saved != "" {
-		return DownloadLibrary.Saved
+	if DownloadLibrary != nil && DownloadLibrary.Chosen() != "" {
+		return DownloadLibrary.Chosen()
 	}
 	userHome, _ := os.UserHomeDir()
 	return filepath.Join(userHome, ".local", "goanime", "downloads", "anime")
@@ -1107,8 +1107,8 @@ func DefaultMovieDownloadDir() string {
 	if GlobalOutputDir != "" {
 		return GlobalOutputDir
 	}
-	if DownloadLibrary != nil && DownloadLibrary.Saved != "" {
-		return DownloadLibrary.Saved
+	if DownloadLibrary != nil && DownloadLibrary.Chosen() != "" {
+		return DownloadLibrary.Chosen()
 	}
 	userHome, _ := os.UserHomeDir()
 	return filepath.Join(userHome, ".local", "goanime", "downloads", "movies")

@@ -1,3 +1,44 @@
+# GoAnime Release Notes - Version 2.0.7
+
+Release date: 2026-12-22
+
+Downloads work again for Pomfy and every other stream that goes through yt-dlp. Going back from a title shows the same results at once. Goyabu and cfsolve are switched off.
+
+## Search and downloads
+
+- **Going back from a title keeps your search results** (#218). The list reopens at once, on the title you opened, with its version and your filter, instead of asking every source again. If you opened a title while sources were still answering, their results are in the list when you come back.
+- **`GOANIME_DOWNLOAD_DIR` sets the default download folder** (#247) for anime, movies and TV. It must be under your home folder and is created if missing. `-o` wins over it, and it wins over the folder saved with `--set-download-dir` or in the download library.
+
+## Fixes
+
+- **Downloads through yt-dlp work again.** Version 2.0.6 passed one of yt-dlp's options as if it were a second video, so yt-dlp stopped with `Fixed output name but more than one file to download`. Every Pomfy title was affected, because its audio comes in separate tracks, and so was any stream that the built-in downloader hands to yt-dlp.
+- **Pomfy says when its player refuses you.** When the player's host answers HTTP 403 or 429, GoAnime now says that the connection was refused and to try later, instead of saying that the title has no player.
+- **AnimesDigital lists long titles whose page links are broken**, such as Fairy Tail (2018), Digimon Universe and Digimon Ghost Game. They showed no episodes at all.
+- **StartFlix's optional 2Embed fallback plays again.** The host ties each video address to the program that asked for it, and GoAnime asked as one browser and played as another, which got HTTP 403. It also skips servers that hide the video inside an image, which mpv cannot play. The fallback is still off unless `GOANIME_2EMBED_URL` is set.
+
+## Goyabu and cfsolve
+
+- **Goyabu is unavailable.** Cloudflare blocks it, and cfsolve, the tool that used to get past it, no longer does. Goyabu stays out of the search, which no longer spends time on a check that fails, and the sources screen says why. On a network that Cloudflare does not challenge, `GOANIME_ENABLED_SOURCES=goyabu` still turns it on.
+- **cfsolve is no longer included or downloaded.** Its author stopped maintaining it on 2026-12-22. Releases do not carry it any more. `GOANIME_CFSOLVE_BIN` still accepts a binary of your own, and `GOANIME_CFSOLVE_AUTODOWNLOAD` has no effect.
+- The copy that earlier versions left in the `cfsolve` folder of the GoAnime config folder is not used and can be deleted.
+
+## Dependencies
+
+- `github.com/charmbracelet/x/ansi` v0.12.2, and the indirect `bitset` v1.30.1, `go-colorful` v1.5.0, `go-runewidth` v0.0.34 and `golang.org/x/exp`.
+
+## CI
+
+- CI and releases no longer build cfsolve, and its weekly update is gone. Each release binary is still started before it is published, the Linux ones also on AlmaLinux 9.
+- Both Mac binaries are built on one machine, so a run is less likely to stall when GitHub has no macOS runner free.
+
+## Known Limitations
+
+Seen in live tests on 2026-12-22 from a Brazilian residential connection:
+
+- **Pobreflix**'s site was down (HTTP 504). Its player behind Cloudflare's Turnstile does not play; titles with a direct file or that the StartFlix panel carries do not need it.
+- **AnimesROLL**: subtitled One Piece episodes have missing pieces, because part of the video is gone from the site's host. The other titles tested play.
+- **Pomfy** may refuse a connection for a while after many requests.
+
 # GoAnime Release Notes - Version 2.0.6
 
 Release date: 2026-12-16

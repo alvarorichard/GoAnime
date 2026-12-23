@@ -4,9 +4,12 @@ import (
 	"context"
 	"errors"
 	"net/http"
+	"net/url"
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/alvarorichard/Goanime/v2/internal/scraper/netx"
 )
 
 // The resolveByse paths: every recording shape the fake CDN can answer —
@@ -170,10 +173,45 @@ func TestResolveHelpersOverWorld(t *testing.T) {
 		t.Errorf("stream = %q", stream.URL)
 	}
 
-	// The dead every-source case surfaces ErrNoSources.
+	// A host that answers 403 has the title and refuses us.
 	world.cdn.refuseSo = true
-	if _, err := c.ResolveStream(ctx, 550, KindMovie, 0, 0, DefaultBase+"/assistir/550"); !errors.Is(err, ErrNoSources) {
-		t.Fatalf("all-sources-dead err = %v, want ErrNoSources", err)
+	if _, err := c.ResolveStream(ctx, 550, KindMovie, 0, 0, DefaultBase+"/assistir/550"); !errors.Is(err, ErrPlayerRefused) {
+		t.Fatalf("403 err = %v, want ErrPlayerRefused", err)
+	}
+}
+
+// A refused player and a dead one are told apart: only the first is worth
+// waiting for, and only the first is skipped by the health check as a block.
+func TestResolveStreamTellsRefusedFromDead(t *testing.T) {
+	for _, tc := range []struct {
+		status  int
+		refused bool
+	}{
+		{http.StatusForbidden, true},
+		{http.StatusTooManyRequests, true},
+		{http.StatusNotFound, false},
+		{http.StatusInternalServerError, false},
+	} {
+		t.Run(http.StatusText(tc.status), func(t *testing.T) {
+			world := newFakeWorld(t)
+			cdn := newFakeByseCDNWith(t, "ref", 6, sealFixture(t, recordJSON(t)), byseKnobs{captchaStatus: tc.status})
+			target, err := url.Parse(cdn.srv.URL)
+			if err != nil {
+				t.Fatal(err)
+			}
+			world.hc.Transport.(hostRoutedTransport).targets["cdn.test"] = target
+
+			_, err = world.client().ResolveStream(context.Background(), 550, KindMovie, 0, 0, DefaultBase+"/assistir/550")
+			if got := errors.Is(err, ErrPlayerRefused); got != tc.refused {
+				t.Errorf("refused = %v, want %v (err %v)", got, tc.refused, err)
+			}
+			if got := errors.Is(err, ErrNoSources); got == tc.refused {
+				t.Errorf("no sources = %v, want %v (err %v)", got, !tc.refused, err)
+			}
+			if tc.refused && !netx.DiagnoseError(SourceName, "playback", err).ShouldSkipHealthCheck() {
+				t.Errorf("the refusal is not diagnosed as a block: %v", err)
+			}
+		})
 	}
 }
 

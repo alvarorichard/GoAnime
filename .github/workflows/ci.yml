@@ -316,20 +316,9 @@ jobs:
         shell: bash
         run: go test -count=1 -parallel=3 -timeout 20m ./internal/sourcesguard -run '^TestDownload(GuardKillsMutants|FunctionsAreFullyCovered)$'
 
-  # The binaries below bundle cfsolve built from upstream's latest commit, as a
-  # release does. The cache keeps each platform's binary until upstream moves,
-  # so most runs compile nothing.
-  cfsolve:
-    name: cfsolve
-    uses: ./.github/workflows/cfsolve-build.yml
-    with:
-      cache: true
-
   build-binaries:
     name: Build ${{ matrix.goos }}/${{ matrix.goarch }}
-    needs: [quality, security, test, mutation, cfsolve]
-    # cfsolve is optional: build without it rather than not at all.
-    if: ${{ !cancelled() && needs.quality.result == 'success' && needs.security.result == 'success' && needs.test.result == 'success' && needs.mutation.result == 'success' }}
+    needs: [quality, security, test, mutation]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     strategy:
@@ -345,16 +334,6 @@ jobs:
             goarch: amd64
             binary_name: goanime.exe
             asset_name: goanime-windows-amd64
-          - os: macos-latest
-            goos: darwin
-            goarch: amd64
-            binary_name: goanime-darwin-amd64
-            asset_name: goanime-darwin-amd64
-          - os: macos-latest
-            goos: darwin
-            goarch: arm64
-            binary_name: goanime-darwin-arm64
-            asset_name: goanime-darwin-arm64
     steps:
       - name: Check out code
         uses: actions/checkout@v7
@@ -366,23 +345,6 @@ jobs:
 
       - name: Get dependencies
         run: go mod download
-
-      # Bundle cfsolve like release builds do (go:embed): the binary this run
-      # built and the profile from the same commit. A platform whose cfsolve
-      # build failed just builds without it.
-      - name: Take the cfsolve profile from the commit this run builds
-        if: needs.cfsolve.outputs.sha != ''
-        shell: bash
-        env:
-          CFSOLVE_SHA: ${{ needs.cfsolve.outputs.sha }}
-        run: scripts/update-cfsolve.sh "$CFSOLVE_SHA" --no-build
-
-      - name: Bundle cfsolve
-        continue-on-error: true
-        uses: actions/download-artifact@v8
-        with:
-          name: challenge-${{ matrix.goos }}-${{ matrix.goarch }}${{ matrix.goos == 'windows' && '.exe' || '' }}
-          path: internal/scraper/cfsolver/embedded
 
       # Like release.yml: progress tracking is SQLite, which needs CGO.
       - name: Install GCC (Windows)
@@ -405,7 +367,7 @@ jobs:
         shell: bash
         env:
           CGO_ENABLED: 1
-          CC: ${{ matrix.goos == 'darwin' && 'clang' || 'gcc' }}
+          CC: gcc
           GOOS: ${{ matrix.goos }}
           GOARCH: ${{ matrix.goarch }}
         run: |
@@ -414,25 +376,13 @@ jobs:
           go version -m dist/${{ matrix.binary_name }} | grep -q 'CGO_ENABLED=1' \
             || { echo "::error::${{ matrix.binary_name }} was built without CGO: no progress tracking"; exit 1; }
 
-      - name: Install Rosetta
-        if: matrix.goos == 'darwin' && matrix.goarch == 'amd64'
-        run: sudo softwareupdate --install-rosetta --agree-to-license || true
-
-      # What release.yml requires of every binary, checked here on each push for
-      # every binary that carries a solver: started with an empty config folder,
-      # it unpacks that solver and the solver starts (on Linux, in AlmaLinux 9 too).
-      - name: Check what a new user gets
+      # What release.yml checks of every binary it publishes.
+      - name: Check that the binary starts
         shell: bash
         run: |
-          solver="internal/scraper/cfsolver/embedded/challenge-${{ matrix.goos }}-${{ matrix.goarch }}${{ matrix.goos == 'windows' && '.exe' || '' }}"
-          if [ ! -s "$solver" ]; then
-            echo "::notice::this build carries no cfsolve; nothing to check"
-            exit 0
-          fi
+          "dist/${{ matrix.binary_name }}" --version
           if [ "${{ matrix.goos }}" = linux ]; then
-            scripts/check-bundled-cfsolve.sh "dist/${{ matrix.binary_name }}" "$solver" --in-image almalinux:9
-          else
-            scripts/check-bundled-cfsolve.sh "dist/${{ matrix.binary_name }}" "$solver"
+            docker run --rm -v "$PWD/dist:/dist:ro" almalinux:9 "/dist/${{ matrix.binary_name }}" --version
           fi
 
       - name: Create archive (Unix)
@@ -475,12 +425,74 @@ jobs:
             dist/${{ matrix.asset_name }}.zip.sha256
           retention-days: 30
 
+  # Both Mac binaries on one machine, like release.yml: GitHub often has no
+  # macOS runner free, and each job that needs one can stall the run.
+  build-macos:
+    name: Build darwin/amd64 and darwin/arm64
+    needs: [quality, security, test, mutation]
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v7
+
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version: ${{ env.GO_VERSION }}
+
+      - name: Get dependencies
+        run: go mod download
+
+      - name: Build binaries
+        env:
+          CGO_ENABLED: 1
+          CC: clang
+          GOOS: darwin
+        run: |
+          mkdir -p dist
+          for arch in amd64 arm64; do
+            bin="goanime-darwin-$arch"
+            GOARCH=$arch go build -o "dist/$bin" -ldflags="-s -w" -trimpath ./cmd/goanime
+            go version -m "dist/$bin" | grep -q 'CGO_ENABLED=1' \
+              || { echo "::error::$bin was built without CGO: no progress tracking"; exit 1; }
+          done
+
+      # The runner is Apple Silicon: the Intel binary runs under Rosetta.
+      - name: Install Rosetta
+        run: sudo softwareupdate --install-rosetta --agree-to-license || true
+
+      - name: Check that the binaries start
+        run: |
+          dist/goanime-darwin-amd64 --version
+          dist/goanime-darwin-arm64 --version
+
+      - name: Create archives
+        run: |
+          cd dist
+          for bin in goanime-darwin-amd64 goanime-darwin-arm64; do
+            tar -czvf "$bin.tar.gz" "$bin"
+            shasum -a 256 "$bin.tar.gz" > "$bin.tar.gz.sha256"
+          done
+
+      - name: Upload Intel binary
+        uses: actions/upload-artifact@v7
+        with:
+          name: goanime-darwin-amd64
+          path: dist/goanime-darwin-amd64.tar.gz*
+          retention-days: 30
+
+      - name: Upload Apple Silicon binary
+        uses: actions/upload-artifact@v7
+        with:
+          name: goanime-darwin-arm64
+          path: dist/goanime-darwin-arm64.tar.gz*
+          retention-days: 30
+
   # Windows Installer Job - Creates an offline installer with bundled mpv
   build-windows-installer:
     name: Build Windows installer
-    needs: [quality, security, test, mutation, cfsolve]
-    # cfsolve is optional: build without it rather than not at all.
-    if: ${{ !cancelled() && needs.quality.result == 'success' && needs.security.result == 'success' && needs.test.result == 'success' && needs.mutation.result == 'success' }}
+    needs: [quality, security, test, mutation]
     runs-on: windows-latest
     timeout-minutes: 45
     steps:
@@ -520,20 +532,6 @@ jobs:
           }
           gcc --version
           Write-Host "GCC available for CGO builds"
-
-      - name: Take the cfsolve profile from the commit this run builds
-        if: needs.cfsolve.outputs.sha != ''
-        shell: bash
-        env:
-          CFSOLVE_SHA: ${{ needs.cfsolve.outputs.sha }}
-        run: scripts/update-cfsolve.sh "$CFSOLVE_SHA" --no-build
-
-      - name: Bundle cfsolve
-        continue-on-error: true
-        uses: actions/download-artifact@v8
-        with:
-          name: challenge-windows-amd64.exe
-          path: internal/scraper/cfsolver/embedded
 
       - name: Build GoAnime binary with SQLite
         shell: pwsh

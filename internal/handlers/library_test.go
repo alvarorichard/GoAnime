@@ -40,3 +40,23 @@ func TestLibraryRequestRoutesBothMediaTypes(t *testing.T) {
 	assert.Equal(t, filepath.Join(l.Standard, "movies"), util.DefaultMovieDownloadDir())
 	assert.FileExists(t, file)
 }
+
+func TestSavingAFolderSaysTheVariableWins(t *testing.T) {
+	home := t.TempDir()
+	for _, key := range []string{"HOME", "USERPROFILE", "XDG_CONFIG_HOME", "AppData"} {
+		t.Setenv(key, home)
+	}
+	t.Setenv(downloads.EnvDir, "~/Env")
+	prev, out := util.DownloadLibrary, util.GlobalOutputDir
+	t.Cleanup(func() { util.DownloadLibrary, util.GlobalOutputDir = prev, out })
+	util.GlobalOutputDir = ""
+	require.NoError(t, ConfigureDownloads())
+
+	var buf bytes.Buffer
+	require.NoError(t, HandleLibraryRequest(util.LibraryRequest{Set: "~/Media"}, &buf))
+	env := filepath.Join(home, "Env")
+	assert.Contains(t, buf.String(), downloads.EnvDir)
+	assert.Contains(t, buf.String(), env)
+	assert.Equal(t, env, util.DefaultDownloadDir())
+	assert.Equal(t, env, util.DefaultMovieDownloadDir())
+}

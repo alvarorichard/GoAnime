@@ -1,10 +1,15 @@
 package api
 
 import (
+	"errors"
+	"fmt"
+	"strings"
 	"testing"
 
 	"github.com/alvarorichard/Goanime/v2/internal/api/source"
 	"github.com/alvarorichard/Goanime/v2/internal/models"
+	"github.com/alvarorichard/Goanime/v2/internal/scraper/providers/pomfy"
+	"github.com/alvarorichard/Goanime/v2/internal/tui"
 	"github.com/alvarorichard/Goanime/v2/internal/util"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -153,4 +158,22 @@ func TestResolvePomfyStreamRejectsAMissingTitleOrEpisode(t *testing.T) {
 	require.Error(t, err)
 	_, err = ResolvePomfyStream(&models.Anime{Name: "x"}, &models.Episode{}, "")
 	require.Error(t, err)
+}
+
+// A refused player must not be reported as a title without one.
+func TestDescribePomfyErrTellsARefusalFromAMissingPlayer(t *testing.T) {
+	refused := fmt.Errorf("%w: HTTP 403", pomfy.ErrPlayerRefused)
+	missing := fmt.Errorf("%w: none", pomfy.ErrNoSources)
+
+	got := describePomfyErr(refused)
+	if !errors.Is(got, pomfy.ErrPlayerRefused) {
+		t.Errorf("the cause is lost: %v", got)
+	}
+	want := tui.UIText("refused this connection", "recusou esta conexão")
+	if !strings.Contains(got.Error(), want) {
+		t.Errorf("message = %q, want it to contain %q", got, want)
+	}
+	if other := describePomfyErr(missing).Error(); strings.Contains(other, want) {
+		t.Errorf("a missing player reads as a refusal: %q", other)
+	}
 }

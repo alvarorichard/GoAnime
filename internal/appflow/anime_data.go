@@ -27,6 +27,9 @@ var (
 	// searchWithRetryFn is the per-attempt search used inside SearchAnimeWithRetry.
 	searchWithRetryFn = api.SearchAnimeEnhanced
 
+	// reopenResultsFn shows the results of the last search again.
+	reopenResultsFn = api.ReopenResults
+
 	// aniListFetchFn fetches AniList metadata for an anime title.
 	aniListFetchFn = api.FetchAnimeFromAniList
 
@@ -190,6 +193,26 @@ func SearchAnimeWithRetry(name string) (*models.Anime, error) {
 // kind, or every source when it is empty. The search that finds a title is
 // remembered; see SearchToRepeat.
 func SearchAnimeWithRetryIn(name, scope string) (*models.Anime, error) {
+	return searchUntilChosen(name, scope, searchWithRetryFn)
+}
+
+// ReopenResultsIn is the way back from a title: it shows the results it was
+// opened from, as they were left, and searches again only when they are not
+// there any more. From then on it is SearchAnimeWithRetryIn.
+func ReopenResultsIn(name, scope string) (*models.Anime, error) {
+	return searchUntilChosen(name, scope, func(name, scope string) (*models.Anime, error) {
+		anime, err := reopenResultsFn(name, scope)
+		if errors.Is(err, api.ErrNoSavedResults) {
+			return searchWithRetryFn(name, scope)
+		}
+		return anime, err
+	})
+}
+
+// searchUntilChosen makes the first attempt with first and the following ones,
+// after the user changes the search, with a new search.
+func searchUntilChosen(name, scope string, first func(name, scope string) (*models.Anime, error)) (*models.Anime, error) {
+	search := first
 	currentName := name
 	loopSource := scope
 
@@ -204,7 +227,8 @@ func SearchAnimeWithRetryIn(name, scope string) (*models.Anime, error) {
 		} else {
 			util.Debugf("Searching for: %s (searching all sources)", currentName)
 		}
-		anime, searchErr := searchWithRetryFn(currentName, source)
+		anime, searchErr := search(currentName, source)
+		search = searchWithRetryFn
 
 		if searchErr == nil && anime != nil {
 			util.Debugf("[PERF] SearchAnimeWithRetry completed in %v", time.Since(searchStart))

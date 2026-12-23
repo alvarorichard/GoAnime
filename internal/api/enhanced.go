@@ -187,7 +187,7 @@ func fetchStreamViaRegistry(episode *models.Episode, anime *models.Anime, qualit
 // Enhanced search that supports multiple sources - fans out across every registered source
 func SearchAnimeEnhanced(name, src string) (*models.Anime, error) {
 	return searchAnimeEnhanced(name, src, searchFetchFn, func(animes []*models.Anime) (*models.Anime, error) {
-		return tui.SelectAnimeWithQuery(animes, name)
+		return keepResults(name, src, animes).choose()
 	}, enrichAnimeData)
 }
 
@@ -319,7 +319,8 @@ func searchAnimeEnhanced(
 		// the highlighted title early; otherwise the collected results
 		// continue below exactly as the spinner path returns them.
 		var liveErr error
-		animes, liveChosen, liveErr = runLiveSearchIn(searchCtx, name, registryKinds)
+		var rest <-chan liveOutcome
+		animes, liveChosen, rest, liveErr = runLiveSearchIn(searchCtx, name, registryKinds)
 		if liveErr != nil {
 			// A deliberate quit or back travels like a selection error so
 			// the retry loop below treats it the same way.
@@ -330,6 +331,9 @@ func searchAnimeEnhanced(
 				return nil, fmt.Errorf("%w: %w", ErrSearchAborted, liveErr)
 			}
 			return nil, fmt.Errorf("failed to search: %w", liveErr)
+		}
+		if liveChosen != nil {
+			keepRemainingResults(searchCtx, name, src, liveChosen, rest)
 		}
 	} else {
 		runWithSpinner(tui.UIText("Searching for anime...", "Buscando anime…"), func() {
@@ -347,62 +351,20 @@ func searchAnimeEnhanced(
 	var selectedAnime *models.Anime
 	if liveChosen != nil {
 		// Enter on the SEARCHING screen opened the highlighted title early:
-		// skip the result pipeline (the fetch may still be running).
-		selectedAnime = liveChosen
+		// skip the result pipeline (the fetch may still be running). The copy
+		// keeps what is played apart from the results still being collected.
+		opened := *liveChosen
+		selectedAnime = &opened
 		util.Debug("Anime selected", "name", selectedAnime.Name, "source", selectedAnime.Source)
 	} else {
-		validAnimes := make([]*models.Anime, 0, len(animes))
-		for _, anime := range animes {
-			if anime != nil {
-				validAnimes = append(validAnimes, anime)
-			}
-		}
-		resolveAmbiguousYears(searchCtx, validAnimes)
-		animes = filterPanelDead(validAnimes)
-
-		if len(animes) == 0 {
-			return nil, fmt.Errorf("%w for: %s", ErrNoResults, name)
-		}
-		if err := identifyAnimeSources(animes, normalizedSource); err != nil {
+		var err error
+		if animes, err = prepareResults(searchCtx, name, normalizedSource, animes); err != nil {
 			return nil, err
 		}
-
-		util.Debug("Search results summary", "total", len(animes))
-
-		breakdown := countSourceBreakdown(animes)
-		util.Debug("Source breakdown",
-			"AnimeFire", breakdown.AnimeFire,
-			"StartFlix", breakdown.StartFlix,
-			"TopCine", breakdown.TopCine,
-			"Goyabu", breakdown.Goyabu,
-			"AnimesDigital", breakdown.AnimesDigital,
-			"HiAnime", breakdown.HiAnime,
-			"Miruro", breakdown.Miruro,
-			"AnimeDrive", breakdown.AnimeDrive,
-			"AnimesFHD", breakdown.AnimesFHD,
-			"PlutoTV", breakdown.PlutoTV,
-		)
-
-		// Sort results by query relevance first, then language: the closest
-		// title match opens at the top even when a source's own search is
-		// loose (StartFlix's WordPress ?s matches description text, so "todo
-		// poderoso" returns 15 unrelated titles). Portuguese first within
-		// equal relevance, as before.
-		scores := make(map[*models.Anime]int, len(animes))
-		for _, a := range animes {
-			scores[a] = models.RelevanceScore(name, a.Name, a.Year)
-		}
-		sort.SliceStable(animes, func(i, j int) bool {
-			if scores[animes[i]] != scores[animes[j]] {
-				return scores[animes[i]] > scores[animes[j]]
-			}
-			return languagePriority(animes[i].Name) < languagePriority(animes[j].Name)
-		})
 
 		if selectAnime == nil {
 			return nil, fmt.Errorf("anime selection not configured")
 		}
-		var err error
 		selectedAnime, err = selectAnime(animes)
 		if errors.Is(err, tui.ErrSelectionBack) {
 			return nil, ErrBackToSearch
@@ -435,6 +397,59 @@ func searchAnimeEnhanced(
 	}
 
 	return selectedAnime, nil
+}
+
+// prepareResults turns what the sources answered into the list the result
+// screen shows: dead titles out, sources named, closest match first.
+func prepareResults(ctx context.Context, name, normalizedSource string, animes []*models.Anime) ([]*models.Anime, error) {
+	validAnimes := make([]*models.Anime, 0, len(animes))
+	for _, anime := range animes {
+		if anime != nil {
+			validAnimes = append(validAnimes, anime)
+		}
+	}
+	resolveAmbiguousYears(ctx, validAnimes)
+	animes = filterPanelDead(validAnimes)
+
+	if len(animes) == 0 {
+		return nil, fmt.Errorf("%w for: %s", ErrNoResults, name)
+	}
+	if err := identifyAnimeSources(animes, normalizedSource); err != nil {
+		return nil, err
+	}
+
+	util.Debug("Search results summary", "total", len(animes))
+
+	breakdown := countSourceBreakdown(animes)
+	util.Debug("Source breakdown",
+		"AnimeFire", breakdown.AnimeFire,
+		"StartFlix", breakdown.StartFlix,
+		"TopCine", breakdown.TopCine,
+		"Goyabu", breakdown.Goyabu,
+		"AnimesDigital", breakdown.AnimesDigital,
+		"HiAnime", breakdown.HiAnime,
+		"Miruro", breakdown.Miruro,
+		"AnimeDrive", breakdown.AnimeDrive,
+		"AnimesFHD", breakdown.AnimesFHD,
+		"PlutoTV", breakdown.PlutoTV,
+	)
+
+	// Sort results by query relevance first, then language: the closest
+	// title match opens at the top even when a source's own search is
+	// loose (StartFlix's WordPress ?s matches description text, so "todo
+	// poderoso" returns 15 unrelated titles). Portuguese first within
+	// equal relevance, as before.
+	scores := make(map[*models.Anime]int, len(animes))
+	for _, a := range animes {
+		scores[a] = models.RelevanceScore(name, a.Name, a.Year)
+	}
+	sort.SliceStable(animes, func(i, j int) bool {
+		if scores[animes[i]] != scores[animes[j]] {
+			return scores[animes[i]] > scores[animes[j]]
+		}
+		return languagePriority(animes[i].Name) < languagePriority(animes[j].Name)
+	})
+	return animes, nil
 }
 
 // identifyAnimeSources fills a blank Source from the search selector or the

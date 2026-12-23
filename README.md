@@ -232,6 +232,11 @@ goanime --set-download-dir "$HOME/My Videos"  # save a destination
 goanime --reset-download-dir                  # restore the default folders
 ```
 
+`GOANIME_DOWNLOAD_DIR` sets the default folder for anime, movies and TV instead,
+for example `export GOANIME_DOWNLOAD_DIR="$HOME/Videos/GoAnime"`. It must be
+under your home folder and is created if missing. It wins over the saved
+destination, and `-o` wins over it.
+
 | Key | Action |
 | --- | --- |
 | ↑ ↓ or j k | Move through the list |

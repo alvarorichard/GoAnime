@@ -151,7 +151,7 @@ func TestPortuguesePickerFilterAndSubtitleScreen(t *testing.T) {
 func TestPortugueseSourceReasonsTransferAndForms(t *testing.T) {
 	t.Setenv("GOANIME_LANG", "pt-BR")
 	assert.Equal(t, "temporariamente indisponível (HTTP 503)", SourceReasonText("is temporarily unavailable (HTTP 503)"))
-	assert.Equal(t, "desativada por padrão; requer cfsolve para verificar o acesso pelo Cloudflare (docs/CFSOLVE.md)", SourceReasonText("off by default; needs cfsolve to pass Cloudflare (docs/CFSOLVE.md)"))
+	assert.Equal(t, "desativada por padrão; indisponível: bloqueada pelo Cloudflare (docs/CFSOLVE.md)", SourceReasonText("off by default; unavailable: blocked by Cloudflare (docs/CFSOLVE.md)"))
 	assert.Contains(t, ansi.Strip(RenderTransfer(&Transfer{State: TransferDone}, 80)), "Concluído")
 	assert.Equal(t, "confirmar", FormKeyMap().Confirm.Submit.Help().Desc)
 }

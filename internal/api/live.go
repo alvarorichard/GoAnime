@@ -47,16 +47,18 @@ func canShowLiveSearch() bool {
 // answered or the budget ran out, the collected results for the RESULTS
 // screen. Cancelling or going back surfaces the screen's error.
 func runLiveSearch(name string, kinds []apisource.SourceKind) (animes []*models.Anime, chosen *models.Anime, err error) {
-	return runLiveSearchIn(context.Background(), name, kinds)
+	animes, chosen, _, err = runLiveSearchIn(context.Background(), name, kinds)
+	return animes, chosen, err
 }
 
 // runLiveSearchIn is runLiveSearch under parent, whose values (the language a
-// tab asks for) reach every source searched.
-func runLiveSearchIn(parent context.Context, name string, kinds []apisource.SourceKind) (animes []*models.Anime, chosen *models.Anime, err error) {
+// tab asks for) reach every source searched. A title opened early does not stop
+// the search: rest delivers what every source answered, for the way back to the
+// results.
+func runLiveSearchIn(parent context.Context, name string, kinds []apisource.SourceKind) (animes []*models.Anime, chosen *models.Anime, rest <-chan liveOutcome, err error) {
 	events := make(chan models.SearchEvent, 64)
 	finished := make(chan liveOutcome, 1)
 	ctx, cancel := context.WithCancel(parent)
-	defer cancel()
 	// Capture the seams up front: the fetch goroutine must keep working
 	// with the hook it started with, even if SearchAnimeAuto swaps the
 	// global for a direct reopen meanwhile.
@@ -69,16 +71,18 @@ func runLiveSearchIn(parent context.Context, name string, kinds []apisource.Sour
 			default:
 			}
 		})
+		cancel()
 		finished <- liveOutcome{a, e}
 	}()
 
 	res, runErr := run(tui.SearchLiveOptions{Query: name}, events)
 	if runErr != nil {
-		return nil, nil, runErr
+		cancel()
+		return nil, nil, nil, runErr
 	}
 	if res.Chosen != nil {
-		return nil, res.Chosen, nil
+		return nil, res.Chosen, finished, nil
 	}
 	out := <-finished
-	return out.animes, nil, out.err
+	return out.animes, nil, nil, out.err
 }

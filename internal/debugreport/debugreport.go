@@ -117,22 +117,17 @@ func sourcesSection(descs []source.Descriptor) diag.Section {
 	return s
 }
 
-// cfsolveSection says whether the tool that clears Cloudflare gates is there,
-// since "Goyabu is missing" is usually this.
+// cfsolveSection says whether the unmaintained Cloudflare tool is in use: only
+// GOANIME_CFSOLVE_BIN turns it on.
 func cfsolveSection() diag.Section {
-	s := diag.Section{Title: "cfsolve"}
-	add := func(k, v string) { s.Rows = append(s.Rows, diag.Row{Key: k, Value: v}) }
-	if sol, ok := cfsolver.Discover(); ok {
-		add("Binary", sol.Bin)
-	} else {
-		add("Binary", "not installed")
+	value := "not used (GOANIME_CFSOLVE_BIN is not set)"
+	if cfsolver.Configured() {
+		value = "not found"
+		if sol, ok := cfsolver.Discover(); ok {
+			value = sol.Bin
+		}
 	}
-	if cfsolver.AutoDownloadEnabled() {
-		add("Auto-download", "on")
-	} else {
-		add("Auto-download", "off (GOANIME_CFSOLVE_AUTODOWNLOAD=0)")
-	}
-	return s
+	return diag.Section{Title: "cfsolve", Rows: []diag.Row{{Key: "Binary", Value: value}}}
 }
 
 // probeProviders asks each enabled provider's homepage how it answers and

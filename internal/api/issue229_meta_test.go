@@ -486,7 +486,7 @@ var issue229Mutants = []mutant{
 	},
 	{
 		name:  "a title with no episodes is played anyway",
-		edits: []codeEdit{{handlersFile, "\t\t\t// even if the search was edited on the way.\n\t\t\tcurrentAnimeName, currentScope = env.repeatSearch(currentAnimeName, currentScope)\n\t\t\tcontinue\n", "\t\t\t// even if the search was edited on the way.\n\t\t\tcurrentAnimeName, currentScope = env.repeatSearch(currentAnimeName, currentScope)\n"}},
+		edits: []codeEdit{{handlersFile, "\t\t\t// even if the search was edited on the way.\n\t\t\tcurrentAnimeName, currentScope = env.repeatSearch(currentAnimeName, currentScope)\n\t\t\tsearch = env.reopen\n\t\t\tcontinue\n", "\t\t\t// even if the search was edited on the way.\n\t\t\tcurrentAnimeName, currentScope = env.repeatSearch(currentAnimeName, currentScope)\n"}},
 		kills: map[string][]string{handlersPkg: {"TestATitleWithNoEpisodesSendsTheUserBackToTheResults", "TestAnUnopenableTitleSendsTheUserBackToTheResultsItWasIn"}},
 	},
 	{

@@ -92,7 +92,6 @@ func isolatedEnv(home string) []string {
 		"XDG_CACHE_HOME=" + filepath.Join(home, ".cache"),
 		"PATH=" + os.Getenv("PATH"),
 		// No background tool downloads from a test.
-		"GOANIME_CFSOLVE_AUTODOWNLOAD=0",
 	}
 }
 

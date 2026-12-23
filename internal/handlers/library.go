@@ -20,7 +20,7 @@ func ConfigureDownloads() error {
 		return err
 	}
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "Warning: %v (using default download folders)\n", err)
+		fmt.Fprintf(os.Stderr, "Warning: %v (downloads go to %s)\n", err, lib.Destination())
 	}
 	util.DownloadLibrary = lib
 	util.GlobalOutputDir = lib.Override
@@ -41,6 +41,10 @@ func HandleLibraryRequest(r util.LibraryRequest, out io.Writer) error {
 	}
 	if r.Reset || r.Set != "" {
 		if err := lib.Save(r.Set); err != nil {
+			return err
+		}
+		if lib.Env != "" {
+			_, err := fmt.Fprintf(out, tui.UIText("Saved. %s is set and wins over it: %s\n", "Salvo. %s está definida e tem prioridade: %s\n"), downloads.EnvDir, lib.Env)
 			return err
 		}
 		_, err := fmt.Fprintln(out, tui.UIText("Download destination", "Destino dos downloads"), lib.Destination())

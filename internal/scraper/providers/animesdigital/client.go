@@ -368,16 +368,52 @@ type numberedEpisode struct {
 	url   string
 }
 
-// paginationRoot returns the URL that /page/N/ must be appended to. The site
-// renamed its title pages (/anime/a/bleach now redirects to /anime/a/blchx004pp)
-// and the pagination links it publishes use the new name, which answers 404;
-// only the old one paginates. The old name is the slug of the title, and it is
-// used only when it redirects to the very page being listed, so episodes of
-// another title are never mixed in.
-func (c *Client) paginationRoot(ctx context.Context, first *getResult, root string) string {
-	if _, err := c.getDocument(ctx, root+"/page/2/", "episodes"); err == nil {
-		return root
+// paginationFormat returns the address of page N of a title, with %d for N.
+// The /page/N/ links the site publishes answer 404 for some titles (Digimon
+// Ghost Game, 2026-12-22), while ?paged=N, WordPress's own query, lists the
+// same episodes for every title tried. ?paged=2 is used only when it lists an
+// episode the first page does not: a site that ignores it answers with the
+// first page, and the episodes missing from the list would go unnoticed.
+func (c *Client) paginationFormat(ctx context.Context, first *getResult, listed []numberedEpisode, root string) string {
+	const pretty, query = "/page/%d/", "?paged=%d"
+	if _, err := c.getDocument(ctx, root+fmt.Sprintf(pretty, 2), "episodes"); err == nil {
+		return escapeFormat(root) + pretty
 	}
+	base := strings.TrimRight(first.finalURL, "/")
+	if u, err := url.Parse(base); err == nil && u.RawQuery == "" {
+		if page, err := c.getDocument(ctx, base+fmt.Sprintf(query, 2), "episodes"); err == nil {
+			if more, _, _ := c.parseEpisodePage(page.doc); hasNewEpisode(listed, more) {
+				return escapeFormat(base) + query
+			}
+		}
+	}
+	return escapeFormat(c.oldSlugRoot(ctx, first, root)) + pretty
+}
+
+// escapeFormat keeps a percent-encoded address literal in a format string.
+func escapeFormat(address string) string { return strings.ReplaceAll(address, "%", "%%") }
+
+// hasNewEpisode reports whether more has an episode that listed does not.
+func hasNewEpisode(listed, more []numberedEpisode) bool {
+	known := make(map[string]bool, len(listed))
+	for _, episode := range listed {
+		known[episode.url] = true
+	}
+	for _, episode := range more {
+		if !known[episode.url] {
+			return true
+		}
+	}
+	return false
+}
+
+// oldSlugRoot returns the URL that /page/N/ must be appended to when neither
+// address above works. The site renamed its title pages (/anime/a/bleach
+// redirected to /anime/a/blchx004pp) and for a time only the old name
+// paginated. The old name is the slug of the title, and it is used only when it
+// redirects to the very page being listed, so episodes of another title are
+// never mixed in.
+func (c *Client) oldSlugRoot(ctx context.Context, first *getResult, root string) string {
 	slug := titleSlug(first.doc.Find("h1").First().Text())
 	if slug == "" {
 		return root
@@ -482,7 +518,7 @@ func (c *Client) GetAnimeEpisodesContext(ctx context.Context, animeURL string) (
 	}
 
 	if maxPage > 1 {
-		root = c.paginationRoot(ctx, first, root)
+		pageFormat := c.paginationFormat(ctx, first, all, root)
 		type pageResult struct {
 			episodes []numberedEpisode
 			err      error
@@ -496,7 +532,7 @@ func (c *Client) GetAnimeEpisodesContext(ctx context.Context, animeURL string) (
 			go func() {
 				defer wg.Done()
 				for page := range jobs {
-					doc, err := c.getDocument(ctx, fmt.Sprintf("%s/page/%d/", root, page), "episodes")
+					doc, err := c.getDocument(ctx, fmt.Sprintf(pageFormat, page), "episodes")
 					if err != nil {
 						results <- pageResult{err: err}
 						continue

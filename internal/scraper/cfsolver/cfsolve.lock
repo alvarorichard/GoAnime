@@ -1,7 +1,5 @@
-# The cfsolve commit the profile in this folder comes from. CI and release
-# builds move both to upstream's latest commit before building
-# (.github/workflows/cfsolve-build.yml); "go test", local builds and
-# scripts/get-cfsolve.sh --build use what is committed here. Change it with
-# scripts/update-cfsolve.sh, which moves the sha and the profile together.
+# The cfsolve commit the profile in this folder comes from, which
+# scripts/get-cfsolve.sh --build builds. GoAnime no longer ships cfsolve; see
+# docs/CFSOLVE.md.
 repo=https://github.com/chris124567/cfsolve
 sha=044267b64ebf52c35fd0e8d1779e701b4d8a45cc

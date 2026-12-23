@@ -234,6 +234,11 @@ goanime --set-download-dir "$HOME/Meus vídeos" # guardar uma pasta para os pró
 goanime --reset-download-dir                  # restaurar as pastas padrão
 ```
 
+`GOANIME_DOWNLOAD_DIR` define a pasta padrão de animes, filmes e séries, por
+exemplo `export GOANIME_DOWNLOAD_DIR="$HOME/Videos/GoAnime"`. Ela precisa ficar
+dentro da sua pasta pessoal e é criada se não existir. Tem prioridade sobre a
+pasta salva, e o `-o` tem prioridade sobre ela.
+
 | Tecla | Ação |
 | --- | --- |
 | ↑ ↓ ou j k | Percorrer a lista |

@@ -287,7 +287,7 @@ func (t *gateTransport) RoundTrip(req *http.Request) (*http.Response, error) {
 	restoreBody(resp, body)
 
 	if !netx.ChallengeSolverAvailable() {
-		util.Debug("Goyabu: challenged, but no challenge solver is registered (install cfsolve)", "url", req.URL.String())
+		util.Debug("Goyabu: challenged, but no challenge solver is registered", "url", req.URL.String())
 		return resp, nil
 	}
 
@@ -456,7 +456,7 @@ func (t *gateTransport) solve(req *http.Request) (string, bool) {
 	if err != nil || res == nil {
 		util.Debug("Goyabu: challenge solve failed", "url", target.String(), "err", err)
 		if errors.Is(err, cfsolver.ErrProfileMismatch) {
-			util.Warn("Goyabu needs a newer cfsolve: reinstall it with scripts/get-cfsolve.sh --build (or delete the installed one so GoAnime downloads the matching build).")
+			util.Warn("Goyabu needs a newer cfsolve: rebuild it with scripts/get-cfsolve.sh --build.")
 		}
 		return "", false
 	}

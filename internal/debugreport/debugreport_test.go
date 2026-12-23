@@ -1,10 +1,13 @@
 package debugreport
 
 import (
+	"os"
+	"path/filepath"
 	"testing"
 
 	_ "github.com/alvarorichard/Goanime/v2/internal/api/providers" // registers the sources, as the program does at start-up
 	"github.com/alvarorichard/Goanime/v2/internal/api/source"
+	"github.com/alvarorichard/Goanime/v2/internal/diag"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -54,16 +57,16 @@ func TestRegisteredSourcesAreSortedForAStableReport(t *testing.T) {
 	assert.Equal(t, len(source.Kinds()), len(descs))
 }
 
-func TestCfsolveSectionAlwaysSaysWhetherTheToolIsThere(t *testing.T) {
-	t.Setenv("GOANIME_CFSOLVE_BIN", "/nonexistent/challenge")
-	t.Setenv("GOANIME_CFSOLVE_AUTODOWNLOAD", "0")
-
-	s := cfsolveSection()
-
-	got := map[string]string{}
-	for _, r := range s.Rows {
-		got[r.Key] = r.Value
+func TestCfsolveSectionSaysWhetherTheToolIsInUse(t *testing.T) {
+	bin := filepath.Join(t.TempDir(), "challenge")
+	require.NoError(t, os.WriteFile(bin, []byte("x"), 0o600))
+	t.Setenv("XDG_CACHE_HOME", t.TempDir())
+	for env, want := range map[string]string{
+		"":                       "not used (GOANIME_CFSOLVE_BIN is not set)",
+		"/nonexistent/challenge": "not found",
+		bin:                      bin,
+	} {
+		t.Setenv("GOANIME_CFSOLVE_BIN", env)
+		assert.Equal(t, []diag.Row{{Key: "Binary", Value: want}}, cfsolveSection().Rows)
 	}
-	assert.Equal(t, "not installed", got["Binary"])
-	assert.Contains(t, got["Auto-download"], "off")
 }

@@ -150,8 +150,8 @@ func SourceReasonText(reason string) string {
 		return "ativada por GOANIME_ENABLED_SOURCES"
 	case "turned off by you":
 		return "desativada por você"
-	case "needs cfsolve to pass Cloudflare (docs/CFSOLVE.md)":
-		return "requer cfsolve para verificar o acesso pelo Cloudflare (docs/CFSOLVE.md)"
+	case "unavailable: blocked by Cloudflare (docs/CFSOLVE.md)":
+		return "indisponível: bloqueada pelo Cloudflare (docs/CFSOLVE.md)"
 	case "temporarily unavailable":
 		return "temporariamente indisponível"
 	case "refusing this network — retrying keeps it blocked; wait ~15 min or switch network":

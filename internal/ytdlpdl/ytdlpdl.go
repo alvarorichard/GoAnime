@@ -32,7 +32,8 @@ func NewCommand(spec Spec) *ytdlp.Command {
 		BufferSize("32M").
 		FragmentRetries("5").
 		Retries("5").
-		SocketTimeout(30)
+		SocketTimeout(30).
+		HLSUseMPEGTS()
 	if spec.Impersonate {
 		dl.Impersonate("chrome")
 	}
@@ -62,8 +63,9 @@ func (GoEngine) Run(ctx context.Context, spec Spec, onProgress func(ytdlp.Progre
 	if onProgress != nil {
 		dl.ProgressFunc(200*time.Millisecond, onProgress)
 	}
-	// --hls-use-mpegts has no typed method, so it goes as a raw argument.
-	_, err := dl.Run(ctx, spec.URL, "--hls-use-mpegts")
+	// Only the URL: go-ytdlp puts "--" before every argument of Run, so a flag
+	// passed here is read as a second URL and yt-dlp refuses the fixed output.
+	_, err := dl.Run(ctx, spec.URL)
 	return err
 }
 

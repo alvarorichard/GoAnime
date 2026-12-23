@@ -24,6 +24,7 @@ type searchCall struct{ name, scope string }
 // loopRig is a playbackEnv that records what the loop asks of it. last stands
 // for appflow's record of the search that found the title now playing.
 type loopRig struct {
+	reopened []searchCall // the searches whose results were shown again
 	env      playbackEnv
 	searches []searchCall
 	played   []string // "series:<name>" / "movie:<name>", in order
@@ -103,6 +104,10 @@ func newLoopRig(t *testing.T) *loopRig {
 			return r.last.name, r.last.scope
 		},
 		discordOn: func() bool { return true },
+	}
+	r.env.reopen = func(name, scope string) (*models.Anime, error) {
+		r.reopened = append(r.reopened, searchCall{name, scope})
+		return r.env.search(name, scope)
 	}
 	prev := util.GlobalSource
 	util.GlobalSource = ""
@@ -390,4 +395,21 @@ func TestAFreshSearchAfterAChangedScopeGoesBackToTheGlobalScope(t *testing.T) {
 	require.Len(t, r.searches, 3)
 	assert.Equal(t, searchCall{"wind breaker", "hianime"}, r.searches[1])
 	assert.Equal(t, searchCall{"", ""}, r.searches[2], "the new search is over every source again, not stuck on the last one's scope")
+}
+
+// Issue #218: backing out of a title shows its results again; only the first
+// time through, and what follows, is a search.
+func TestBackingOutReopensTheResults(t *testing.T) {
+	r := newLoopRig(t)
+	r.onSeries = func(call int, _ *models.Anime) error {
+		if call <= 2 {
+			return player.ErrBackToAnimeSelection
+		}
+		return nil
+	}
+
+	r.run("bleach")
+
+	assert.Len(t, r.searches, 3)
+	assert.Equal(t, []searchCall{{"bleach", ""}, {"bleach", ""}}, r.reopened)
 }

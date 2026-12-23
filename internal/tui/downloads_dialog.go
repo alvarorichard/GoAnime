@@ -113,6 +113,8 @@ func (m *downloadBrowser) dialogText(w, h int) string {
 		gap()
 		if m.lib.Override != "" {
 			note(uiText("Takes effect next run. This run uses -o.", "Vale na próxima execução. Esta sessão usa -o."))
+		} else if m.lib.Env != "" {
+			note(uiText("GOANIME_DOWNLOAD_DIR is set and wins over this folder.", "GOANIME_DOWNLOAD_DIR está definida e tem prioridade sobre esta pasta."))
 		}
 		note(uiText("Applies to future downloads. Existing files stay in place.", "Vale para os próximos downloads. Nenhum arquivo será movido."))
 		if h >= 12 && w >= 38 {

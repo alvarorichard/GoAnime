@@ -63,7 +63,9 @@ func HandlePlaybackMode(animeName string) {
 // The real one is realPlaybackEnv; tests answer for the terminal and the
 // sources.
 type playbackEnv struct {
-	search       func(name, scope string) (*models.Anime, error)
+	search func(name, scope string) (*models.Anime, error)
+	// reopen shows the results of a search again, as they were left.
+	reopen       func(name, scope string) (*models.Anime, error)
 	fetchDetails func(*models.Anime)
 	episodes     func(*models.Anime) ([]models.Episode, error)
 	handleSeries func(ctx context.Context, anime *models.Anime, episodes []models.Episode, total int, discordOn bool) error
@@ -77,6 +79,7 @@ type playbackEnv struct {
 func realPlaybackEnv(discordManager *discord.Manager) playbackEnv {
 	return playbackEnv{
 		search:       appflow.SearchAnimeWithRetryIn,
+		reopen:       appflow.ReopenResultsIn,
 		fetchDetails: appflow.FetchAnimeDetails,
 		episodes:     appflow.GetAnimeEpisodes,
 		handleSeries: playback.HandleSeries,
@@ -88,15 +91,17 @@ func realPlaybackEnv(discordManager *discord.Manager) playbackEnv {
 }
 
 // runPlaybackLoop searches, opens the title the user picks and plays it, and
-// when they back out of it searches again.
+// when they back out of it shows the results again.
 func runPlaybackLoop(ctx context.Context, env playbackEnv, animeName string) {
 	currentAnimeName := animeName
 	currentScope := util.GlobalSource
+	search := env.search
 
 	for {
 		// Use enhanced search with retry logic
 		searchTimer := util.StartTimer("SearchAnime:WithRetry")
-		anime, err := env.search(currentAnimeName, currentScope)
+		anime, err := search(currentAnimeName, currentScope)
+		search = env.search
 		searchTimer.Stop()
 
 		if err == nil && anime == nil && env.drainHome() {
@@ -149,6 +154,7 @@ func runPlaybackLoop(ctx context.Context, env playbackEnv, animeName string) {
 			// The results to come back to are the ones this title was in,
 			// even if the search was edited on the way.
 			currentAnimeName, currentScope = env.repeatSearch(currentAnimeName, currentScope)
+			search = env.reopen
 			continue
 		}
 
@@ -179,6 +185,7 @@ func runPlaybackLoop(ctx context.Context, env playbackEnv, animeName string) {
 			// during playback (issue #229: backing out of Wind Breaker landed on
 			// the results for the show searched before it).
 			currentAnimeName, currentScope = env.repeatSearch(currentAnimeName, currentScope)
+			search = env.reopen
 			continue
 		}
 
