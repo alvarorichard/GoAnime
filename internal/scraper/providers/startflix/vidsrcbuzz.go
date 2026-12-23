@@ -68,6 +68,12 @@ const (
 	// set: "" (the default) keeps the chain off the air.
 	Default2EmbedEnv = "GOANIME_2EMBED_URL"
 
+	// buzzUserAgent is what every request of the chain sends. A /_stream
+	// address answers only the User-Agent it was minted for and gives any other
+	// HTTP 403 (2026-12-22), so it has to be the one the playlist relay
+	// (hlsrelay.go) reads the playlist with.
+	buzzUserAgent = netx.UserAgent
+
 	// buzzBodyLimit caps every body the chain reads. Embed pages run the
 	// size of a normal page (Q included); VOD media playlists go larger —
 	// The Godfather's 1080p rendition listed 855 segments and measured
@@ -505,7 +511,7 @@ func probe2EmbedSegments(ctx context.Context, body []byte, playlistURL, referer 
 	if err != nil {
 		return err
 	}
-	req.Header.Set("User-Agent", userAgent)
+	req.Header.Set("User-Agent", buzzUserAgent)
 	req.Header.Set("Accept", "*/*")
 	req.Header.Set("Range", "bytes=0-65535")
 	if referer != "" {
@@ -519,9 +525,17 @@ func probe2EmbedSegments(ctx context.Context, body []byte, playlistURL, referer 
 	if resp.StatusCode != http.StatusOK && resp.StatusCode != http.StatusPartialContent {
 		return fmt.Errorf("segment probe answered %s", resp.Status)
 	}
-	_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, buzzSegmentProbeLimit))
+	head, _ := io.ReadAll(io.LimitReader(resp.Body, buzzSegmentProbeLimit))
+	if bytes.HasPrefix(head, pngMagic) {
+		// The relay can redirect to the ad CDN that adLaced2Embed refuses by
+		// name, where the segment is a PNG with the video hidden after it
+		// (Inception, 2026-12-22). mpv shows it as an image and stops.
+		return errors.New("the segment is a PNG image, not video")
+	}
 	return nil
 }
+
+var pngMagic = []byte("\x89PNG\r\n\x1a\n")
 
 // buzzRefReport quotes a signed ref for debug output: a stable prefix, so
 // logs identify a server without printing a whole token.
@@ -592,7 +606,7 @@ func buzzGetBody(ctx context.Context, rawURL, referer string) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	req.Header.Set("User-Agent", userAgent)
+	req.Header.Set("User-Agent", buzzUserAgent)
 	req.Header.Set("Accept", "application/json, text/html, */*")
 	if referer != "" {
 		req.Header.Set("Referer", referer)

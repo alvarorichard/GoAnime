@@ -586,3 +586,63 @@ func assertRelayedRendition(t *testing.T, stream *Stream, upstream string) {
 	require.Equal(t, http.StatusOK, status)
 	assert.Contains(t, body, "https://relay3.videm.xyz/seg?u=", "and leads to its segments")
 }
+
+// A /_stream address answers only the User-Agent it was minted for (HTTP 403 to
+// any other, 2026-12-22), and mpv reads the playlist through the relay.
+func TestResolve2EmbedPlaylistAnswersTheRelay(t *testing.T) {
+	var minted string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch {
+		case strings.HasPrefix(r.URL.Path, "/embed/movie/"):
+			_, _ = w.Write([]byte(`<script>var Q = {"t":"tok","ssr":{"servers":[{"ref":"r1","name":"A"}]}};</script>`))
+		case r.URL.Path == "/pl/api.php":
+			minted = r.UserAgent()
+			_, _ = w.Write([]byte(`{"url":"/_stream?id=1","type":"hls"}`))
+		case r.URL.Path == "/_stream" && r.UserAgent() == minted:
+			_, _ = w.Write([]byte("#EXTM3U\n#EXTINF:10,\n/seg.ts\n#EXT-X-ENDLIST\n"))
+		case r.URL.Path == "/seg.ts":
+			_, _ = w.Write([]byte("video"))
+		default:
+			http.Error(w, "forbidden", http.StatusForbidden)
+		}
+	}))
+	defer srv.Close()
+	t.Setenv(Default2EmbedEnv, srv.URL)
+	prev := buzzHTTPFn
+	buzzHTTPFn = srv.Client
+	t.Cleanup(func() { buzzHTTPFn = prev })
+
+	stream, err := resolve2Embed(context.Background(), KindMovie, "tt1375666", 0, 0, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	relayed := nameThePlaylist(stream, nil)
+	resp, err := http.Get(relayed.URL) // #nosec G107 -- the relay on loopback
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = resp.Body.Close() }()
+	if relayed.URL == stream.URL || resp.StatusCode != http.StatusOK {
+		t.Fatalf("relay %s answered HTTP %d", relayed.URL, resp.StatusCode)
+	}
+}
+
+func TestProbe2EmbedSegmentsRefusesVideoDisguisedAsPNG(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/disguised":
+			http.Redirect(w, r, "/image", http.StatusFound)
+		case "/image":
+			_, _ = w.Write([]byte("\x89PNG\r\n\x1a\n...video"))
+		default:
+			_, _ = w.Write([]byte("G@...video"))
+		}
+	}))
+	defer srv.Close()
+	prev := buzzHTTPFn
+	buzzHTTPFn = srv.Client
+	t.Cleanup(func() { buzzHTTPFn = prev })
+
+	require.NoError(t, probe2EmbedSegments(context.Background(), []byte("#EXTM3U\n/video\n"), srv.URL, ""))
+	require.Error(t, probe2EmbedSegments(context.Background(), []byte("#EXTM3U\n/disguised\n"), srv.URL, ""))
+}
