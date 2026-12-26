@@ -21,8 +21,8 @@ import (
 const (
 	// SourceName is the canonical source name used in saved titles.
 	SourceName = "AnimesFHD"
-	// DefaultBase is the public site and API origin, checked on 2026-11-11.
-	DefaultBase     = "https://animesfhd.net"
+	// DefaultBase is the public site and API origin, checked on 2026-12-26.
+	DefaultBase     = "https://animesfhd.org"
 	maxBodySize     = 4 << 20
 	maxEpisodePages = 100
 )

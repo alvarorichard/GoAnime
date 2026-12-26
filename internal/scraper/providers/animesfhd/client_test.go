@@ -26,7 +26,7 @@ func fixture(t *testing.T, name string) []byte {
 func TestDefaultHost20261111(t *testing.T) {
 	t.Parallel()
 	c := NewAnimesFHDClient()
-	if c.baseURL != "https://animesfhd.net" || c.http == nil || c.userAgent == "" {
+	if c.baseURL != "https://animesfhd.org" || c.http == nil || c.userAgent == "" {
 		t.Fatalf("unexpected client defaults: base=%q", c.baseURL)
 	}
 }

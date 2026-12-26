@@ -500,7 +500,7 @@ func identifyAnimeSources(animes []*models.Anime, normalizedSource string) error
 					anime.Source = "AnimesDigital"
 				case strings.Contains(lowerURL, "anroll.io"):
 					anime.Source = "AnimesROLL"
-				case strings.Contains(lowerURL, "animesfhd.net"):
+				case strings.Contains(lowerURL, "animesfhd.org"), strings.Contains(lowerURL, "animesfhd.net"):
 					anime.Source = "AnimesFHD"
 				case strings.Contains(lowerURL, "startflix"):
 					anime.Source = "StartFlix"

@@ -707,8 +707,8 @@ func (p *animesfhdProvider) Describe() source.Descriptor {
 		Priority:    70,
 		Explicit:    []string{"AnimesFHD"},
 		Tags:        []string{"[animesfhd]"},
-		URLMatchers: []string{"animesfhd.net"},
-		ProbeURL:    "https://animesfhd.net",
+		URLMatchers: []string{"animesfhd.org", "animesfhd.net"},
+		ProbeURL:    "https://animesfhd.org",
 	}
 }
 
