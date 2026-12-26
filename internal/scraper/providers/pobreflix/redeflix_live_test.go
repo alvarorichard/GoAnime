@@ -44,6 +44,11 @@ func TestLivePobreflixRedeflixPlaysWithoutASolver(t *testing.T) {
 		t.Logf("the player is behind its Turnstile gate, as expected: %v", err)
 		return
 	}
+	if errors.Is(err, pobreflix.ErrPlayerRefused) {
+		// The player answers 403 to some networks, GitHub's runners included.
+		// That is a gate, not a broken source; anything else still fails.
+		t.Skipf("the player refuses this network: %v", err)
+	}
 	if err != nil {
 		t.Fatalf("resolve: %v", err)
 	}
@@ -90,6 +95,11 @@ func TestLivePobreflixSeriesEpisodePlaysWithoutASolver(t *testing.T) {
 	if errors.Is(err, pobreflix.ErrPlayerSolverMissing) {
 		t.Logf("the player is behind its Turnstile gate, as expected: %v", err)
 		return
+	}
+	if errors.Is(err, pobreflix.ErrPlayerRefused) {
+		// The player answers 403 to some networks, GitHub's runners included.
+		// That is a gate, not a broken source; anything else still fails.
+		t.Skipf("the player refuses this network: %v", err)
 	}
 	if err != nil {
 		t.Fatalf("resolve %s: %v", gated[0].URL, err)
