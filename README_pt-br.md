@@ -416,8 +416,8 @@ ambiente cobrem casos menos comuns:
 | `GOANIME_PLAIN`               | `1` para o modo simples: sem cores, sem glosas em japonês, só ASCII (igual a `--plain`, `NO_COLOR` ou `TERM=dumb`) |
 | `GOANIME_SKIP_INTRO`          | Use `1` para abrir a busca direto e pular a animação do dragão da primeira execução. |
 | `GOANIME_JAPANESE`            | `1` sempre mostra as glosas em japonês, `0` sempre esconde; sem ela, o GoAnime mostra onde o terminal tem fonte para elas |
-| `GOANIME_HIANIME_AUDIO`       | Áudio do HiAnime: `sub` (padrão) ou `dub`                                |
-| `GOANIME_MIRURO_AUDIO`        | Áudio do Miruro: `sub` (padrão) ou `dub`                                 |
+| `GOANIME_HIANIME_AUDIO`       | Áudio do HiAnime: `sub` (padrão) ou `dub`. `--audio` tem prioridade      |
+| `GOANIME_MIRURO_AUDIO`        | Áudio do Miruro: `sub` (padrão) ou `dub`. `--audio` tem prioridade       |
 | `GOANIME_STRICT_SOURCE`       | `1` para mostrar um erro em vez de adivinhar uma fonte desconhecida      |
 | `GOANIME_ANIMEFIRE_API`       | Endereço da API do AnimeFire                                             |
 | `GOANIME_ANIMEDRIVE_URL`      | Endereço da AnimeDrive                                                   |

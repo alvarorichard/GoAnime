@@ -1,3 +1,11 @@
+# GoAnime Release Notes - Version 2.0.8
+
+Release date: unreleased
+
+## Fixes
+
+- **`--audio english` picks the dub on HiAnime and Miruro** (#254), and `--audio japanese` the subtitled track. Both sources ignored the option and played the subtitled track. It wins over `GOANIME_HIANIME_AUDIO` and `GOANIME_MIRURO_AUDIO`, and a warning says when an episode does not have the track.
+
 # GoAnime Release Notes - Version 2.0.7
 
 Release date: 2026-12-22

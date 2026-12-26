@@ -62,6 +62,9 @@ func (c *HiAnimeClient) GetEpisodeStreamURL(ctx context.Context, episodeURL, qua
 				zokoServerName+" (the only one this source can read)", nil)
 	}
 	util.Debug("HiAnime server selected", "episode", epID, "server", chosen.Name, "audio", chosen.Audio)
+	if requested := util.RequestedAnimeAudio(); requested != "" && (requested == audioDub) != (chosen.Audio == audioDub) {
+		util.Warn("HiAnime does not carry the --audio track for this episode", "requested", requested, "playing", chosen.Audio)
+	}
 
 	embedOrigin := originOf(chosen.Embed)
 	page, err := c.getBody(ctx, chosen.Embed, "embed", func(req *http.Request) {

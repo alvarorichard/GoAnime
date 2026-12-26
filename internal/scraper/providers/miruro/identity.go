@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/alvarorichard/Goanime/v2/internal/scraper/netx"
+	"github.com/alvarorichard/Goanime/v2/internal/util"
 )
 
 // Package-level regexes: compiled once, per the provider contract.
@@ -109,9 +110,15 @@ const (
 	trackDub     = "dub"
 )
 
-// preferredAudio returns the audio to try first: subtitled by default;
-// GOANIME_MIRURO_AUDIO accepts "sub"/"jpn" or "dub"/"eng".
+// preferredAudio returns the audio to try first. --audio wins, then
+// GOANIME_MIRURO_AUDIO ("sub"/"jpn" or "dub"/"eng"), then subtitled.
 func preferredAudio() string {
+	switch util.RequestedAnimeAudio() {
+	case "dub":
+		return trackDub
+	case "sub":
+		return trackHardSub
+	}
 	switch strings.ToLower(strings.TrimSpace(os.Getenv("GOANIME_MIRURO_AUDIO"))) {
 	case "dub", "dubbed", "eng":
 		return trackDub

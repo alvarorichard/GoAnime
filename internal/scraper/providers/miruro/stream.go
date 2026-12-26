@@ -116,6 +116,9 @@ func (c *Client) GetEpisodeStreamURL(ctx context.Context, episodeURL, quality st
 		}
 		util.Debug("Miruro stream selected", "episode", ref.Number, "track", cand.track,
 			"provider", cand.provider, "server", cand.server)
+		if requested := util.RequestedAnimeAudio(); requested != "" && requested != audioOf(cand.track) {
+			util.Warn("Miruro does not carry the --audio track for this episode", "requested", requested, "playing", audioOf(cand.track))
+		}
 
 		streamURL = cand.url
 		if v, ok := selectVariant(body, cand.url, quality); ok {

@@ -12,6 +12,7 @@ import (
 
 	"github.com/PuerkitoBio/goquery"
 	"github.com/alvarorichard/Goanime/v2/internal/scraper/netx"
+	"github.com/alvarorichard/Goanime/v2/internal/util"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -98,6 +99,14 @@ func TestPreferredAudio(t *testing.T) {
 
 	t.Run("override", func(t *testing.T) {
 		t.Setenv("GOANIME_HIANIME_AUDIO", "dub")
+		assert.Equal(t, audioDub, preferredAudio())
+	})
+	t.Run("--audio wins over the variable", func(t *testing.T) {
+		lang, explicit := util.GlobalAudioLanguage, util.GlobalAudioLanguageExplicit
+		t.Cleanup(func() { util.GlobalAudioLanguage, util.GlobalAudioLanguageExplicit = lang, explicit })
+		util.GlobalAudioLanguage, util.GlobalAudioLanguageExplicit = "english", true
+
+		t.Setenv("GOANIME_HIANIME_AUDIO", "sub")
 		assert.Equal(t, audioDub, preferredAudio())
 	})
 	t.Run("unknown value falls back to sub", func(t *testing.T) {

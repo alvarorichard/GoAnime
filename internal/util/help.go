@@ -116,7 +116,7 @@ func ShowBeautifulHelp() {
 	addOption(&helpContent, "--quality", "Specify video quality (best, worst, 720p, 1080p, etc.). Default: best.")
 	addOption(&helpContent, "--type", "With -dm, set to tv to download one episode of a TV show instead of a movie. Takes the show, the season and the episode.")
 	addOption(&helpContent, "--subs", "Preferred subtitle language for movies and TV shows. Default: english.")
-	addOption(&helpContent, "--audio", "Preferred audio language for movies and TV shows, such as pt-BR or english.")
+	addOption(&helpContent, "--audio", "Preferred audio language, such as pt-BR or english. On HiAnime and Miruro, english picks the dub and japanese the subtitled track.")
 	addOption(&helpContent, "--no-subs", "Disable subtitles.")
 	addOption(&helpContent, "--download-menu", "Always show the episode options menu before playing (tela 6).")
 	addOption(&helpContent, "--downloads", "Browse local downloads, play a video or choose a folder. F4 opens the same screen from Search or Episodes.")

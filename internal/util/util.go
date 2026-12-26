@@ -171,6 +171,26 @@ func GetGlobalAudioLanguage() string {
 	return GlobalAudioLanguage
 }
 
+// RequestedAnimeAudio maps an explicit --audio onto the two tracks the anime
+// sources offer: "dub" for English, "sub" for the original Japanese. It reads
+// the list in order and returns the first entry it understands. It returns ""
+// when --audio was not passed or names no language those sources have, so the
+// caller keeps its own preference.
+func RequestedAnimeAudio() string {
+	if !GlobalAudioLanguageExplicit {
+		return ""
+	}
+	for _, entry := range strings.Split(GetGlobalAudioLanguage(), ",") {
+		switch strings.ToLower(strings.TrimSpace(entry)) {
+		case "english", "eng", "en", "dub", "dubbed":
+			return "dub"
+		case "japanese", "jpn", "ja", "sub", "subbed":
+			return "sub"
+		}
+	}
+	return ""
+}
+
 // GetSubtitleArgs returns mpv arguments for subtitles.
 //
 // Always emits one --sub-file=URL per track. Never use --sub-files=URL1:URL2:
