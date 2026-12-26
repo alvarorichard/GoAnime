@@ -650,6 +650,11 @@ func playVideo(
 		}
 		util.Debugf("Applying language preferences: audio=%s, subs=%s", audioLang, subsLang)
 	}
+	// A source that picked one of a playlist's audio tracks wins: without it
+	// mpv plays the playlist's default.
+	if track := util.GetStreamAudioTrack(); track != "" {
+		audioLang = track
+	}
 
 	// External subtitle files, from whichever source resolved them.
 	// The screen's header and UP NEXT panel read this context (tela 7).

@@ -610,7 +610,8 @@ func downloadWithYtDlp(url, path string, m *model) error {
 		Output:      safePath,
 		Impersonate: ytdlpCanImpersonate(),
 		// Forward the stored referer/origin so the CDN accepts the request
-		Headers: ytdlpdl.Headers(downloadReferer(url)),
+		Headers:    ytdlpdl.Headers(downloadReferer(url)),
+		AudioTrack: downloadAudioTrack(url),
 	}
 	var sink ytdlpdl.Sink
 	if m != nil {
@@ -1261,6 +1262,8 @@ type batchEpisode struct {
 	referer   string
 	origin    string
 	subtitles []util.SubtitleInfo
+	// audioTrack is the language to take when the playlist has several.
+	audioTrack string
 }
 
 // Per-episode stream resolution and subtitle muxing; seams for tests.
@@ -1308,6 +1311,26 @@ func downloadReferer(url string) string {
 		return v.(downloadContext).referer
 	}
 	return util.GetGlobalReferer()
+}
+
+// downloadAudioTracks maps a download URL to the audio track its resolver
+// picked, for the same reason as downloadContexts.
+var downloadAudioTracks sync.Map // url -> string
+
+// rememberDownloadAudioTrack pins the audio track to url until the returned
+// func is called.
+func rememberDownloadAudioTrack(url, track string) (forget func()) {
+	downloadAudioTracks.Store(url, track)
+	return func() { downloadAudioTracks.Delete(url) }
+}
+
+// downloadAudioTrack is the audio track to take when url's playlist has
+// several.
+func downloadAudioTrack(url string) string {
+	if v, ok := downloadAudioTracks.Load(url); ok {
+		return v.(string)
+	}
+	return util.GetStreamAudioTrack()
 }
 
 // downloadOrigin is the explicit Origin to send when downloading url, "" when
@@ -1374,6 +1397,7 @@ func resolveBatchEpisode(episode models.Episode, anime *models.Anime) (batchEpis
 		return be, err
 	}
 	be.referer, be.origin = stream.Referer, stream.Origin
+	be.audioTrack = stream.AudioTrack
 	if !nineAnime {
 		be.subtitles = streamSubtitles(stream)
 	}
@@ -1429,6 +1453,7 @@ func keepChosenSubtitles(subs, chosen []util.SubtitleInfo) []util.SubtitleInfo {
 // next run fetches the episode again instead of skipping a partial file.
 func downloadBatchEpisode(be *batchEpisode, anime *models.Anime, progressModel *model, printFn func(string, ...any)) error {
 	defer rememberDownloadContext(be.url, be.referer, be.origin)()
+	defer rememberDownloadAudioTrack(be.url, be.audioTrack)()
 
 	var dlErr error
 	videoURL, episodePath, epNum := be.url, be.path, be.num

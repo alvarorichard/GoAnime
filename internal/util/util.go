@@ -191,6 +191,24 @@ func RequestedAnimeAudio() string {
 	return ""
 }
 
+// streamAudioTrack is the language code of the track to take from the current
+// stream when its playlist carries several, "" when the source did not say.
+var streamAudioTrack string
+
+// SetStreamAudioTrack records the current stream's audio track ("en", "ja").
+func SetStreamAudioTrack(code string) {
+	playbackStateMu.Lock()
+	defer playbackStateMu.Unlock()
+	streamAudioTrack = code
+}
+
+// GetStreamAudioTrack returns the current stream's audio track.
+func GetStreamAudioTrack() string {
+	playbackStateMu.RLock()
+	defer playbackStateMu.RUnlock()
+	return streamAudioTrack
+}
+
 // GetSubtitleArgs returns mpv arguments for subtitles.
 //
 // Always emits one --sub-file=URL per track. Never use --sub-files=URL1:URL2:

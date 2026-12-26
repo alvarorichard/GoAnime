@@ -407,6 +407,7 @@ func streamFromMetadata(url string, metadata map[string]string) source.Stream {
 		Referer: strings.TrimSpace(metadata["referer"]),
 		Origin:  strings.TrimSpace(metadata["origin"]),
 	}
+	s.AudioTrack = metadata["audio_track"]
 	raw := strings.TrimSpace(metadata["subtitles"])
 	if raw == "" {
 		return s

@@ -4,7 +4,7 @@ Release date: unreleased
 
 ## Fixes
 
-- **`--audio english` picks the dub on HiAnime and Miruro** (#254), and `--audio japanese` the subtitled track. Both sources ignored the option and played the subtitled track. It wins over `GOANIME_HIANIME_AUDIO` and `GOANIME_MIRURO_AUDIO`, and a warning says when an episode does not have the track.
+- **`--audio english` picks the dub on HiAnime and Miruro** (#254), and `--audio japanese` the subtitled track. Both sources ignored the option and played the subtitled track. It wins over `GOANIME_HIANIME_AUDIO` and `GOANIME_MIRURO_AUDIO`, and a warning says when an episode does not have the track. Miruro episodes that carry both languages in one stream now play and download the one asked for, and asking for a quality no longer leaves them without sound.
 
 # GoAnime Release Notes - Version 2.0.7
 
