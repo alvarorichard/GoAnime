@@ -459,7 +459,12 @@ func (c *Client) seriesURL(id int64) string {
 	return c.baseURL + "/serie/" + strconv.FormatInt(id, 10)
 }
 
+// pageID reads the ID from a page URL on the client's origin or on the legacy
+// one: IDs are the same on both, so an old link opens on the current origin.
 func (c *Client) pageID(raw, kind string) (int64, error) {
+	if path, ok := strings.CutPrefix(raw, legacyBase+"/"); ok {
+		raw = c.baseURL + "/" + path
+	}
 	u, err := url.Parse(raw)
 	if err != nil {
 		return 0, netx.NewParserError(SourceName, "url", "invalid page URL", err)
