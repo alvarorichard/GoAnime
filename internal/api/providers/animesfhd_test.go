@@ -21,7 +21,7 @@ func TestAnimesFHDDescriptor20261111(t *testing.T) {
 	t.Parallel()
 	p := &animesfhdProvider{}
 	d := p.Describe()
-	if d.Kind != source.AnimesFHD || d.Priority != 70 || d.ProbeURL != "https://animesfhd.net" || d.DefaultDisabled || !p.HasSeasons() {
+	if d.Kind != source.AnimesFHD || d.Priority != 70 || d.ProbeURL != "https://animesfhd.org" || d.DefaultDisabled || !p.HasSeasons() {
 		t.Fatalf("descriptor=%+v", d)
 	}
 	adapter, err := p.scraper()
@@ -60,7 +60,7 @@ func TestAnimesFHDProviderHTTP(t *testing.T) {
 		t.Fatalf("search=%v err=%v", results, err)
 	}
 	stream, err := p.FetchStream(context.Background(), &models.Episode{URL: srv.URL + "/episod/2"}, results[0], "")
-	if err != nil || stream.Referer != "https://animesfhd.net/" || stream.AudioLang != "por" || len(stream.Subtitles) != 1 || stream.Subtitles[0].URL != srv.URL+"/caption.vtt" {
+	if err != nil || stream.Referer != "https://animesfhd.org/" || stream.AudioLang != "por" || len(stream.Subtitles) != 1 || stream.Subtitles[0].URL != srv.URL+"/caption.vtt" {
 		t.Fatalf("stream=%+v err=%v", stream, err)
 	}
 }

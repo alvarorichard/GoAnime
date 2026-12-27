@@ -108,6 +108,7 @@ func TestSearchAnimeEnhancedCore_ResultScreenCascade(t *testing.T) {
 			{name: "anroll URL", url: "https://anroll.io/anime/frieren/", want: "AnimesROLL"},
 			{name: "explicit AnimesFHD", src: "animesfhd", url: "opaque", want: "AnimesFHD"},
 			{name: "AnimesFHD URL", url: "https://animesfhd.net/serie/1", want: "AnimesFHD"},
+			{name: "AnimesFHD .org URL", url: "https://animesfhd.org/serie/1", want: "AnimesFHD"},
 			{name: "explicit startflix source", src: "startflix", url: "https://www.startflix.biz/series/x/", want: "StartFlix"},
 			{name: "removed superflix selector sets nothing", src: "superflix", url: "8143", want: ""},
 			{name: "hianime URL", url: "https://HIANIME.at/frieren-1", want: "HiAnime"},
