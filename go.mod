@@ -17,7 +17,7 @@ require (
 	github.com/charmbracelet/x/term v0.2.2
 	github.com/disintegration/gift v1.2.1
 	github.com/ktr0731/go-fuzzyfinder v0.9.0
-	github.com/lrstanley/go-ytdlp v1.6.1
+	github.com/lrstanley/go-ytdlp v1.6.2
 	github.com/mattn/go-sqlite3 v1.14.55
 	github.com/muesli/cancelreader v0.2.2
 	github.com/pkg/errors v0.9.1
