@@ -446,6 +446,13 @@ func (e *Enricher) EnrichAnime(ctx context.Context, anime *models.Anime) ([]Seas
 	}
 
 	seasonMap := meta.SeasonMap
+	// AniList's map counts from the matched entry, which is not season 1 when
+	// that entry is a sequel: number it from the season the entry names.
+	if first := inferSeasonNumber(meta.TitleEnglish, meta.TitleRomaji); first > 1 {
+		for i := range seasonMap {
+			seasonMap[i].Season += first - 1
+		}
+	}
 
 	// If AniList returned no useful season map (no sequels), try external
 	// sources for a proper season breakdown. Many long-running anime
