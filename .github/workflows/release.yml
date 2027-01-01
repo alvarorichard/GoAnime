@@ -318,11 +318,12 @@ jobs:
   # Job 3: Build both macOS binaries and merge them into a universal one
   # =============================================================================
   # One job for everything macOS: GitHub often has no macOS runner free, and each
-  # job that needs one can stall the release. macos-15, not latest: a CGO build
-  # needs at least the macOS it was built on, unless told otherwise.
+  # job that needs one can stall the release. macos-26 is the current GA arm64
+  # image; the build sets MACOSX_DEPLOYMENT_TARGET=13.0 and verifies minos 13.0
+  # on both universal slices with otool.
   macos-universal:
     name: Build macOS Universal Binary
-    runs-on: macos-15
+    runs-on: macos-26
     needs: test
     steps:
       - name: Checkout code
