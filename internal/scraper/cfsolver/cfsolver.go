@@ -60,6 +60,7 @@ func Discover() (*Solver, bool) {
 	if bin == "" {
 		return nil, false
 	}
+	// #nosec G703 -- GOANIME_CFSOLVE_BIN is an explicit operator-configured path, not remote input.
 	if _, err := os.Stat(bin); err != nil {
 		util.Debug("cfsolve: binary not found", "bin", bin)
 		return nil, false

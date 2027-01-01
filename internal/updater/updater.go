@@ -329,6 +329,7 @@ func extractExecutableFromZipAsset(zipPath string) (executablePath string, clean
 	// Reject an oversized entry from its header before creating anything. The
 	// header can lie, so the copy below also enforces the cap and rejects any
 	// overflow instead of silently truncating the executable.
+	// #nosec G115 -- maxUpdateBytes is a positive cap (512 MiB; tests only lower it).
 	if selected.UncompressedSize64 > uint64(maxUpdateBytes) {
 		return "", nil, fmt.Errorf("executable %q in zip is too large: %d bytes exceeds the %d byte limit",
 			selected.Name, selected.UncompressedSize64, maxUpdateBytes)
@@ -841,7 +842,8 @@ func createSafeTempFile(filename string) (*os.File, string, error) {
 	if err != nil {
 		return nil, "", err
 	}
-	return f, f.Name(), nil
+	name := f.Name()
+	return f, name, nil
 }
 
 func downloadAsset(url, filename string) (string, error) {
@@ -1055,6 +1057,7 @@ func verifyAssetChecksum(path, assetName string, sums map[string]string) error {
 // architectures and releases that cannot start, keeping the backup untouched.
 func verifyUpdateBinary(path string) error {
 	if runtime.GOOS != "windows" {
+		// #nosec G302 -- the verified update binary must be executable by the user.
 		if err := os.Chmod(path, 0o700); err != nil {
 			return fmt.Errorf("failed to make update executable: %w", err)
 		}
@@ -1365,6 +1368,7 @@ func replaceExecutable(currentExe, newExe string) error {
 
 func replaceExecutableAtomic(currentExe, newExe string) error {
 	dir := filepath.Dir(currentExe)
+	// #nosec G304 -- newExe is a verified update or backup file next to the running executable.
 	src, err := os.Open(newExe)
 	if err != nil {
 		return fmt.Errorf("failed to open new executable: %w", err)
@@ -1417,6 +1421,7 @@ func replaceExecutableAtomic(currentExe, newExe string) error {
 		return fmt.Errorf("failed to move new executable into place: %w", err)
 	}
 	// Best effort: persist the rename in the directory entry as well.
+	// #nosec G304 -- dir is the directory containing the running executable.
 	if dirHandle, err := os.Open(dir); err == nil {
 		if syncErr := dirHandle.Sync(); syncErr != nil {
 			util.Debug("Failed to sync executable directory:", syncErr)

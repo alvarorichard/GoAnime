@@ -205,61 +205,13 @@ func main() {
 		}
 	}
 	if err != nil {
-		// Check if error is update request
-		if err == util.ErrUpdateRequested {
-			if updateErr := handlers.HandleUpdateRequest(); updateErr != nil {
-				fail(updateErr)
-			}
-			return
-
-		}
-		if err == util.ErrRollbackRequested {
-			if rollbackErr := updater.Rollback(); rollbackErr != nil {
-				fail(rollbackErr)
-			}
-			return
-		}
-		// Check if error is download request
-		if err == util.ErrDownloadRequested {
-			if downloadErr := handlers.HandleDownloadRequest(); downloadErr != nil {
-				fail(downloadErr)
-			}
-			return
-		}
-		// Check if error is movie download request (FlixHQ/SFlix)
-		if err == util.ErrMovieDownloadRequested {
-			// Movie/TV download is currently a permanent stub that always
-			// returns an explanatory error (scrapers removed) — log it
-			// unconditionally.
-			fail(handlers.HandleMovieDownloadRequest())
-			return
-		}
-		// Check if error is a request to forget history
 		if err == util.ErrClearRequested {
 			if clearErr := handlers.HandleClearRequest(); clearErr != nil {
 				fail(clearErr)
 			}
 			return
 		}
-		// Check if error is a theme command (--list-themes, --set-theme, --new-theme)
-		if err == util.ErrThemeRequested {
-			if themeErr := handlers.HandleThemeRequest(); themeErr != nil {
-				fail(themeErr)
-			}
-			return
-		}
-		// Check if error is upscale request
-		if err == util.ErrUpscaleRequested {
-			if upscaleErr := handlers.HandleUpscaleRequest(); upscaleErr != nil {
-				fail(upscaleErr)
-			}
-			return
-		}
-		// For help and version requests, just exit silently
-		if err == util.ErrHelpRequested {
-			return
-		}
-		fail(err)
+		handleCommandRequest(err, fail)
 		return
 	}
 
@@ -296,6 +248,36 @@ func main() {
 	}
 	handlers.HandlePlaybackMode(animeName)
 	finishSuccessfulStart()
+}
+
+// handleCommandRequest executes the flag-driven commands that return before
+// the interactive flow starts, other than the clear-history request handled by
+// main. Help and version requests exit silently.
+func handleCommandRequest(err error, fail func(error)) {
+	var commandErr error
+	switch err {
+	case util.ErrUpdateRequested:
+		commandErr = handlers.HandleUpdateRequest()
+	case util.ErrRollbackRequested:
+		commandErr = updater.Rollback()
+	case util.ErrDownloadRequested:
+		commandErr = handlers.HandleDownloadRequest()
+	case util.ErrMovieDownloadRequested:
+		// Movie/TV download is currently a permanent stub that always returns
+		// an explanatory error (scrapers removed) — log it unconditionally.
+		commandErr = handlers.HandleMovieDownloadRequest()
+	case util.ErrThemeRequested:
+		commandErr = handlers.HandleThemeRequest()
+	case util.ErrUpscaleRequested:
+		commandErr = handlers.HandleUpscaleRequest()
+	case util.ErrHelpRequested:
+		return
+	default:
+		commandErr = err
+	}
+	if commandErr != nil {
+		fail(commandErr)
+	}
 }
 
 // finishSuccessfulStart removes the backup and staged files left by a
