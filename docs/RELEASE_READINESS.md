@@ -889,8 +889,8 @@ rotação/retenção de logs e crash report opt-in continuam pendentes.
 ### P1.6 — Licenças de terceiros
 
 **Status (2027-01-01):** resolvido no repositório: `THIRD_PARTY_NOTICES` inclui
-textos MIT/GPL-2.0/LGPL-2.1/OFL, avisos do Windows Terminal/fontes/Noto/cfsolve
-e oferta de source do mpv; o arquivo é publicado nos assets (com checksum) e
+textos MIT/GPL-2.0/LGPL-2.1/OFL, avisos do Windows Terminal/fontes/Noto e
+oferta de source do mpv; o arquivo é publicado nos assets (com checksum) e
 instalado ao lado do `goanime.exe` no instalador Windows.
 
 O projeto redistribui:
@@ -1074,7 +1074,6 @@ Se uma release ruim for publicada:
 
 - [Atualização automática](AUTO_UPDATE.md)
 - [Fontes](SOURCES.md)
-- [cfsolve](CFSOLVE.md)
 - [Guia de desenvolvimento](Development.md)
 - [Opções de build](BUILD_OPTIONS.md)
 - [Política de segurança](../SECURITY.md)

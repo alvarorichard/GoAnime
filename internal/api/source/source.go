@@ -28,7 +28,7 @@ type Descriptor struct {
 	DefaultDisabled bool
 
 	// Note is a short caveat the SOURCES screen shows beside the source
-	// ("needs cfsolve"), whatever its state. Empty when there is none.
+	// ("blocked by Cloudflare"), whatever its state. Empty when there is none.
 	Note string
 
 	// ProbeURL is the source's public homepage, used only to disambiguate a

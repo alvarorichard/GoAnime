@@ -96,15 +96,12 @@ site moves.
   for the current state.
 - **TopCine**: catalog only; playback goes through StartFlix.
 
-## Cloudflare (cfsolve)
+## Cloudflare
 
-Goyabu and Pobreflix's own player are behind Cloudflare. GoAnime used to pass it
-with [cfsolve](https://github.com/chris124567/cfsolve), which stopped working on
-both and was abandoned by its author on 2026-12-22. GoAnime no longer ships or
-downloads it.
+Goyabu and Pobreflix's streambetter player are behind Cloudflare checks.
+GoAnime does not attempt to bypass them.
 
 - Goyabu stays out of the search. On a network Cloudflare does not challenge,
   `GOANIME_ENABLED_SOURCES=goyabu` still turns it on.
-- Only `GOANIME_CFSOLVE_BIN` enables cfsolve with a binary of your own; copies
-  left in the config folder, the executable folder or `PATH` are ignored.
-- Developers: see [CFSOLVE.md](CFSOLVE.md).
+- Pobreflix's open RedeFlixApi player and direct files still play; the
+  streambetter player falls back to the StartFlix panel.

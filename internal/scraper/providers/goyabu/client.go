@@ -10,7 +10,6 @@ import (
 	htmlent "html"
 	"io"
 	"net/http"
-	"net/http/cookiejar"
 	"net/url"
 	"os"
 	"path/filepath"
@@ -25,7 +24,6 @@ import (
 	"github.com/alvarorichard/Goanime/v2/internal/scraper/netx"
 	"github.com/alvarorichard/Goanime/v2/internal/util"
 	"github.com/alvarorichard/Goanime/v2/internal/util/jsonx"
-	"golang.org/x/net/publicsuffix"
 )
 
 const (
@@ -76,24 +74,12 @@ type GoyabuClient struct {
 
 // NewGoyabuClient creates a new Goyabu client.
 //
-// The HTTP client is wrapped with gateTransport: Goyabu sits behind a
-// Cloudflare managed challenge, so a 403 interstitial is handed to the browser
-// solver once and the request replayed with the resulting clearance. See
-// challenge.go for the measurements behind that design.
+// Goyabu sits behind a Cloudflare managed challenge. A challenged response is
+// reported as blocked by netx.CheckChallengeDocument; the client no longer
+// attempts to clear the gate.
 func NewGoyabuClient() *GoyabuClient {
-	surf := util.NewFastClient()
-	jar, _ := cookiejar.New(&cookiejar.Options{PublicSuffixList: publicsuffix.List})
-	gate := newGateTransport(surf.Transport, netx.SafeScraperTransport(30*time.Second), jar)
-
 	return &GoyabuClient{
-		client: &http.Client{
-			// No global timeout: gateTransport bounds each HTTP attempt itself
-			// (httpAttemptTimeout) and gives a browser solve its own, much
-			// larger budget. One cap covering both would have to be either too
-			// short for the solve or too long for a hung request.
-			Transport: gate,
-			Jar:       jar,
-		},
+		client:     util.NewFastClient(),
 		baseURL:    goyabuBase,
 		userAgent:  netx.UserAgent,
 		maxRetries: 2,

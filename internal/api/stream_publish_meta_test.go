@@ -325,7 +325,7 @@ var streamPublishMutants = []mutant{
 	{
 		name:  "GetPobreflixStreamURL stops publishing",
 		edits: []codeEdit{{pbAPIFilePath, "\tutil.ClearGlobalReferer()\n\tutil.ClearGlobalSubtitles()\n\tstream.Publish()\n\treturn stream.URL, nil", "\tutil.ClearGlobalReferer()\n\tutil.ClearGlobalSubtitles()\n\treturn stream.URL, nil"}},
-		kills: map[string][]string{apiPkg: {"TestGetPobreflixStreamURLDirectMovieClearsTheLastStreamsState", "TestPobreflixGatedDubPlaysThroughCfsolve", "TestResolvePobreflixStreamThenPublishEqualsGetPobreflixStreamURL"}},
+		kills: map[string][]string{apiPkg: {"TestGetPobreflixStreamURLDirectMovieClearsTheLastStreamsState", "TestPobreflixGatedDubPlaysThroughOpenPlayer", "TestResolvePobreflixStreamThenPublishEqualsGetPobreflixStreamURL"}},
 	},
 	{
 		name:  "GetPobreflixStreamURL leaves the last stream's referer",
@@ -363,14 +363,9 @@ var streamPublishMutants = []mutant{
 		kills: map[string][]string{apiPkg: {"TestPobreflixStreamBuildsTheContext", "TestGetPobreflixStreamURLDirectMovieClearsTheLastStreamsState"}},
 	},
 	{
-		name:  "the Pobreflix gate's referer is lost",
-		edits: []codeEdit{{pbAPIFilePath, "return pobreflixStream(stream.URL, have, stream.Referer), nil", "return pobreflixStream(stream.URL, have, \"\"), nil"}},
-		kills: map[string][]string{apiPkg: {"TestPobreflixGatedDubPlaysThroughCfsolve"}},
-	},
-	{
 		name:  "the Pobreflix referer is dropped from the Stream",
 		edits: []codeEdit{{pbAPIFilePath, "s := source.Stream{URL: url, Referer: referer}", "s := source.Stream{URL: url}"}},
-		kills: map[string][]string{apiPkg: {"TestPobreflixStreamBuildsTheContext", "TestPobreflixGatedDubPlaysThroughCfsolve"}},
+		kills: map[string][]string{apiPkg: {"TestPobreflixStreamBuildsTheContext"}},
 	},
 	{
 		name:  "a missing Pobreflix episode is let through",

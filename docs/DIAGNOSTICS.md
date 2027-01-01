@@ -52,7 +52,6 @@ report from the same run can be matched) comes an environment report:
 | Tools       | path and version of `mpv`, `yt-dlp`, `ffmpeg`, `ffprobe`, or "not found"     |
 | Paths       | log, config and cache folders and the free space where logs are written      |
 | Sources     | each provider: enabled, switched off, or off by default, and by which setting |
-| cfsolve     | whether `GOANIME_CFSOLVE_BIN` names a Cloudflare helper, and if it was found |
 
 Then, in the background and without slowing the start, GoAnime asks each
 enabled provider's homepage how it answers and logs one line each:
@@ -107,7 +106,7 @@ the session logs.
   redaction rules (`Redact`). It imports nothing from the app.
 - `internal/util/logger.go` owns the log file. Every write goes through
   `logSink`, which redacts; do not write to the file any other way.
-- `internal/debugreport` wires it to the program (sources, cfsolve, paths).
+- `internal/debugreport` wires it to the program (sources, paths).
 - `internal/logview` is `goanime logs`; it colours at display and never writes colour into the file.
 - Register work that should run when a debug session opens with
   `util.OnDebugSession`.

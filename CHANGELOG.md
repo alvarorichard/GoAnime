@@ -23,16 +23,16 @@ and macOS binaries target macOS 13.0.
 - **Actions, containers and Windows mpv are pinned.** GitHub Actions use full commit SHAs, the AlmaLinux 9 and Arch Linux images use digests, and CI/release use the latest `zhongfly/mpv-winbuild` release (`2027-01-01-d24e7fb002`, `mpv-x86_64-20270101-git-d24e7fb002.7z`) verified by SHA-256 before extraction.
 - **SBOM and attestations.** Releases publish `goanime-<version>.spdx.json`, SLSA build provenance for every binary, archive, installer and SBOM, and SPDX SBOM attestations; the checksum manifest remains signed with minisign. Tag, version files and the CHANGELOG heading/date are validated before building, releases upload as drafts and publish afterward so immutable releases work, and a post-release job re-downloads the assets to check checksums, minisign and attestations.
 - **Linux glibc 2.34 and macOS 13.0.** Linux binaries are built inside pinned AlmaLinux 9, checked for `GLIBC_2.34` or older and started there; macOS universal binaries set `MACOSX_DEPLOYMENT_TARGET=13.0` and verify `LC_BUILD_VERSION minos 13.0` on both slices.
-- **Third-party notices.** Added `THIRD_PARTY_NOTICES` with license texts and source offers for bundled mpv, Windows Terminal, Noto Sans CJK/GoAnime Glyphs and the cfsolve profile; it ships in release assets and the Windows installer.
+- **Third-party notices.** Added `THIRD_PARTY_NOTICES` with license texts and source offers for bundled mpv, Windows Terminal and Noto Sans CJK/GoAnime Glyphs; it ships in release assets and the Windows installer.
 
-## cfsolve
+## Cloudflare solver removal
 
-- **The remaining cfsolve download/embed lookup code was removed.** `GOANIME_CFSOLVE_BIN` is the only way to enable cfsolve; copies left in the config folder, executable folder or `PATH` are ignored. The browser profile needed by a user-supplied build at the commit in `cfsolve.lock` remains embedded (MIT notice included), and `scripts/get-cfsolve.sh --build` is still available.
+- **The former external Cloudflare solver integration was removed completely.** Its package, embedded browser profile, build script, documentation, environment variable and solver hooks in Goyabu and Pobreflix are gone. Goyabu remains off by default and blocked by Cloudflare; Pobreflix keeps direct files and the open RedeFlixApi player, falling back to the StartFlix panel for gated titles. The `GOANIME_POBREFLIX_PLAYER_URL` override was removed with the gated player path.
 
 ## Documentation and security
 
 - **`SECURITY.md`** documents supported versions and private vulnerability reporting.
-- **README, source and update docs were refreshed** with platform minimums, minisign verification, rollback, SBOM/attestations, env-only cfsolve, and Pomfy's current status (HTTP 403/challenge in the 2027-01-01 live check) and TMDB key precedence/public key-pool fallback (`TMDB_API_KEY` first, then the public pool; `GOANIME_POMFY_URL` for mirrors).
+- **README, source and update docs were refreshed** with platform minimums, minisign verification, rollback, SBOM/attestations, the removal of the old Cloudflare solver, and Pomfy's current status (HTTP 403/challenge in the 2027-01-01 live check) and TMDB key precedence/public key-pool fallback (`TMDB_API_KEY` first, then the public pool; `GOANIME_POMFY_URL` for mirrors).
 - **The bug report template** lists all 13 sources, update/rollback context and source override variables, with the current version placeholder.
 
 ## Known Limitations

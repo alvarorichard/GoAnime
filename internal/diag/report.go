@@ -40,7 +40,7 @@ type Tool struct {
 type Options struct {
 	Version string
 	Tools   []Tool
-	Extra   []Section // appended as given (sources, cfsolve, paths)
+	Extra   []Section // appended as given (sources, paths)
 	// Timeout bounds each external command. Default 3s.
 	Timeout time.Duration
 	// Getenv, Environ and Now exist for tests; they default to the os ones.

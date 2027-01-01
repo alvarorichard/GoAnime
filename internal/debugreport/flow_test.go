@@ -143,12 +143,11 @@ func TestRunReportMeta(t *testing.T) {
 // ---- Report ------------------------------------------------------------------
 
 func TestReportCarriesEverySection(t *testing.T) {
-	t.Setenv("GOANIME_CFSOLVE_BIN", "/nonexistent/challenge")
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 	text := Report(ctx)
 
-	for _, want := range []string{"Paths", "Logs", "Sources", "cfsolve", version.Version} {
+	for _, want := range []string{"Paths", "Logs", "Sources", version.Version} {
 		assert.Contains(t, text, want)
 	}
 	if home, err := os.UserHomeDir(); err == nil && len(home) > 3 {

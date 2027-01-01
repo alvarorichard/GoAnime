@@ -86,8 +86,8 @@ body:
     id: overrides
     attributes:
       label: Source overrides and environment
-      description: Any `GOANIME_*` variables you set (for example `GOANIME_ENABLED_SOURCES`, `GOANIME_POMFY_URL`, `GOANIME_POBREFLIX_PLAYER_URL`, `GOANIME_CFSOLVE_BIN`), and whether `TMDB_API_KEY` is set. Do not paste secrets or API keys.
-      placeholder: GOANIME_POMFY_URL=https://...; GOANIME_CFSOLVE_BIN unset; TMDB_API_KEY unset
+      description: Any `GOANIME_*` variables you set (for example `GOANIME_ENABLED_SOURCES`, `GOANIME_POMFY_URL`, `GOANIME_POBREFLIX_URL`), and whether `TMDB_API_KEY` is set. Do not paste secrets or API keys.
+      placeholder: GOANIME_POMFY_URL=https://...; GOANIME_ENABLED_SOURCES unset; TMDB_API_KEY unset
 
   - type: input
     id: command

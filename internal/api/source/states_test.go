@@ -60,7 +60,7 @@ func TestIsSearchEnabledSavedChoice(t *testing.T) {
 
 func TestStateOf(t *testing.T) {
 	plain := Descriptor{Kind: HiAnime}
-	caveat := Descriptor{Kind: Goyabu, DefaultDisabled: true, Note: "needs cfsolve"}
+	caveat := Descriptor{Kind: Goyabu, DefaultDisabled: true, Note: "blocked by Cloudflare"}
 
 	t.Run("on by default has no note", func(t *testing.T) {
 		savedChoice(t)
@@ -73,7 +73,7 @@ func TestStateOf(t *testing.T) {
 		util.SetSourcePref("Goyabu", true)
 		st := stateOf(caveat)
 		assert.True(t, st.On)
-		assert.Equal(t, "needs cfsolve", st.Note)
+		assert.Equal(t, "blocked by Cloudflare", st.Note)
 	})
 
 	t.Run("off by default says so, with the caveat", func(t *testing.T) {
@@ -81,7 +81,7 @@ func TestStateOf(t *testing.T) {
 		st := stateOf(caveat)
 		assert.False(t, st.On)
 		assert.False(t, st.Locked)
-		assert.Equal(t, "off by default; needs cfsolve", st.Note)
+		assert.Equal(t, "off by default; blocked by Cloudflare", st.Note)
 	})
 
 	t.Run("off by the user says so", func(t *testing.T) {
@@ -113,7 +113,7 @@ func TestStateOf(t *testing.T) {
 
 func TestJoinNote(t *testing.T) {
 	assert.Equal(t, "off by default", joinNote("off by default", ""))
-	assert.Equal(t, "off by default; needs cfsolve", joinNote("off by default", "needs cfsolve"))
+	assert.Equal(t, "off by default; blocked by Cloudflare", joinNote("off by default", "blocked by Cloudflare"))
 }
 
 func TestSourceStatesFollowsRegistryAndPriority(t *testing.T) {

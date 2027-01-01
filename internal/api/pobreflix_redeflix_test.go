@@ -11,19 +11,17 @@ import (
 	"testing"
 
 	"github.com/alvarorichard/Goanime/v2/internal/models"
-	"github.com/alvarorichard/Goanime/v2/internal/scraper/netx"
 	"github.com/alvarorichard/Goanime/v2/internal/scraper/providers/pobreflix"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
 
-// TestPobreflixGatedDubPlaysWithoutAnySolver is the title that stopped playing
-// when the site moved to the RedeFlixApi player: the page lists a player with
-// no Turnstile. No solver is registered, yet the dub plays, the panel is never
-// touched, and the ticket is traded the way the player's own script trades it.
-func TestPobreflixGatedDubPlaysWithoutAnySolver(t *testing.T) {
+// TestPobreflixGatedDubPlaysThroughOpenPlayer is the title that stopped playing
+// when the site moved to the RedeFlixApi player: the page lists an open player
+// with no Turnstile. The dub plays, the panel is never touched, and the ticket
+// is traded the way the player's own script trades it.
+func TestPobreflixGatedDubPlaysThroughOpenPlayer(t *testing.T) {
 	const media = "https://cdn.example/videos/todo-poderoso.mp4?X-Amz-Signature=sig"
-	netx.RegisterChallengeSolver(nil)
 
 	var panelHits, posts atomic.Int32
 	var srv *httptest.Server
@@ -154,17 +152,15 @@ func playPobreflixMovie(t *testing.T, catalog *httptest.Server) (string, error) 
 	return GetPobreflixStreamURL(anime, &eps[0], "best")
 }
 
-// With no solver installed, a Turnstile player listed first (and scoring
-// higher) must not hide the RedeFlix player listed after it: the feature is
-// for exactly this page.
-func TestPobreflixNoSolverSkipsTheTurnstilePlayerForTheOpenOne(t *testing.T) {
-	netx.RegisterChallengeSolver(nil)
+// A gated player listed first (and scoring higher) must not hide the open
+// RedeFlix player listed after it.
+func TestPobreflixSkipsTheGatedPlayerForTheOpenOne(t *testing.T) {
 	open := newRedeflixFake(t, "https://cdn.example/open.mp4", false)
 	// "localhost" and 127.0.0.1 are different hosts: only the latter is open.
-	turnstile := "http://localhost:1/filme/310"
+	localhost := "http://localhost:1/filme/310"
 	t.Setenv("GOANIME_POBREFLIX_OPEN_PLAYER_HOSTS", "127.0.0.1")
 
-	got, err := playPobreflixMovie(t, pobreflixCatalog(t, turnstile, open.srv.URL+"/filme/310"))
+	got, err := playPobreflixMovie(t, pobreflixCatalog(t, localhost, open.srv.URL+"/filme/310"))
 
 	require.NoError(t, err)
 	assert.Equal(t, "https://cdn.example/open.mp4", got)
@@ -173,7 +169,6 @@ func TestPobreflixNoSolverSkipsTheTurnstilePlayerForTheOpenOne(t *testing.T) {
 // A player that fails (403, an expired ticket, a timeout) is not the end of the
 // title when another one is listed.
 func TestPobreflixTriesTheNextPlayerWhenOneFails(t *testing.T) {
-	netx.RegisterChallengeSolver(nil)
 	broken := newRedeflixFake(t, "https://cdn.example/never.mp4", true)
 	working := newRedeflixFake(t, "https://cdn.example/second.mp4", false)
 	t.Setenv("GOANIME_POBREFLIX_OPEN_PLAYER_HOSTS", "127.0.0.1")
@@ -188,7 +183,6 @@ func TestPobreflixTriesTheNextPlayerWhenOneFails(t *testing.T) {
 // The site lists the same player URL for both audios; trying it twice would
 // double the requests for nothing.
 func TestPobreflixDoesNotTryTheSamePlayerTwice(t *testing.T) {
-	netx.RegisterChallengeSolver(nil)
 	broken := newRedeflixFake(t, "https://cdn.example/never.mp4", true)
 	t.Setenv("GOANIME_POBREFLIX_OPEN_PLAYER_HOSTS", "127.0.0.1")
 	url := broken.srv.URL + "/filme/310"

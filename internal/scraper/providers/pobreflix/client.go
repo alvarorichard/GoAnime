@@ -41,22 +41,21 @@ const (
 // Client talks to Pobreflix: the sitemap-backed search corpus and the title
 // pages. It owns the corpus so the index is built once and shared.
 type Client struct {
-	http       *http.Client
-	baseMu     sync.RWMutex
-	baseURL    string // the catalog host; followed to a mirror by followMirror
-	playerBase string
+	http    *http.Client
+	baseMu  sync.RWMutex
+	baseURL string // the catalog host; followed to a mirror by followMirror
 	// movedHosts are the hosts the RedeFlixApi player may have moved to; empty
 	// in tests, which must not reach the network.
 	movedHosts []string
 	userAgent  string
 	maxRetries int
 	retryDelay time.Duration
-	// playerTransport carries the player-gate requests. The player host runs
-	// on Cloudflare and its worker answers the shared Chrome-impersonating
-	// TLS fingerprint with a bare HTTP 500 (measured 2026-11-01), so
-	// production sends the player over netx's SSRF-safe plain transport and
-	// describes itself as userAgent; the site's catalog keeps the shared
-	// fingerprint. Tests leave it nil and use net/http's own transport.
+	// playerTransport carries the player-page requests. The player host
+	// answers the shared Chrome-impersonating TLS fingerprint with a bare
+	// HTTP 500 (measured 2026-11-01), so production sends the player over
+	// netx's SSRF-safe plain transport and describes itself as userAgent; the
+	// site's catalog keeps the shared fingerprint. Tests leave it nil and use
+	// net/http's own transport.
 	playerTransport http.RoundTripper
 
 	// search is the sitemap-backed index, built lazily when the site's own
@@ -79,7 +78,6 @@ func NewClient() *Client {
 	c := &Client{
 		http:            util.NewFastClient(),
 		baseURL:         base,
-		playerBase:      playerBaseFromEnv(),
 		movedHosts:      redeflixMovedHosts,
 		playerTransport: netx.SafeScraperTransport(playerHTTPTimeout),
 		userAgent:       userAgent,
@@ -97,11 +95,10 @@ func NewClient() *Client {
 // the user's cache.
 func NewClientForTest(hc *http.Client, baseURL, cachePath string) *Client {
 	return &Client{
-		http:       hc,
-		baseURL:    strings.TrimRight(baseURL, "/"),
-		playerBase: playerBaseFromEnv(),
-		userAgent:  userAgent,
-		search:     corpus{cachePath: cachePath},
+		http:      hc,
+		baseURL:   strings.TrimRight(baseURL, "/"),
+		userAgent: userAgent,
+		search:    corpus{cachePath: cachePath},
 	}
 }
 

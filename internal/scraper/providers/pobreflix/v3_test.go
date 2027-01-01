@@ -33,7 +33,7 @@ func TestParseV3Title_Movie(t *testing.T) {
 	assert.True(t, title.Servers[0].Gated(), "a player page, not a file")
 	assert.False(t, title.HasDirect())
 	assert.True(t, NewClientForTest(http.DefaultClient, "https://pobreflixtvfree.cv", filepath.Join(t.TempDir(), "c.json")).
-		HasSolverFreePlayer(title.Servers), "RedeFlixApi needs no solver")
+		HasOpenPlayer(title.Servers), "RedeFlixApi is an open player")
 }
 
 func TestParseV3Title_Series(t *testing.T) {

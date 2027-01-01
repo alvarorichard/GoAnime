@@ -14,7 +14,6 @@ import (
 	"github.com/alvarorichard/Goanime/v2/internal/handlers"
 	"github.com/alvarorichard/Goanime/v2/internal/logview"
 	"github.com/alvarorichard/Goanime/v2/internal/player"
-	"github.com/alvarorichard/Goanime/v2/internal/scraper/cfsolver"
 	"github.com/alvarorichard/Goanime/v2/internal/tui"
 	"github.com/alvarorichard/Goanime/v2/internal/updater"
 	"github.com/alvarorichard/Goanime/v2/internal/util"
@@ -25,7 +24,6 @@ import (
 // must return before any of the online services start.
 var (
 	exitProcess     = os.Exit
-	registerSolver  = cfsolver.RegisterConfigured
 	startTracker    = player.InitTrackerAsync
 	warmPlayer      = player.PreWarmMPVPath
 	warmClients     = util.PreWarmClients
@@ -179,11 +177,6 @@ func main() {
 		}
 	}
 
-	// cfsolve, which cleared Cloudflare's gates, is unmaintained and no longer
-	// does. It is used only when GOANIME_CFSOLVE_BIN asks for it; without it
-	// Goyabu stays out of the search.
-	registerSolver()
-
 	// Initialize tracker early in background to avoid delays when playing movies
 	startTracker()
 
@@ -254,29 +247,29 @@ func main() {
 // the interactive flow starts, other than the clear-history request handled by
 // main. Help and version requests exit silently.
 func handleCommandRequest(err error, fail func(error)) {
-	var commandErr error
+	var requestErr error
 	switch err {
 	case util.ErrUpdateRequested:
-		commandErr = handlers.HandleUpdateRequest()
+		requestErr = handlers.HandleUpdateRequest()
 	case util.ErrRollbackRequested:
-		commandErr = updater.Rollback()
+		requestErr = updater.Rollback()
 	case util.ErrDownloadRequested:
-		commandErr = handlers.HandleDownloadRequest()
+		requestErr = handlers.HandleDownloadRequest()
 	case util.ErrMovieDownloadRequested:
 		// Movie/TV download is currently a permanent stub that always returns
 		// an explanatory error (scrapers removed) — log it unconditionally.
-		commandErr = handlers.HandleMovieDownloadRequest()
+		requestErr = handlers.HandleMovieDownloadRequest()
 	case util.ErrThemeRequested:
-		commandErr = handlers.HandleThemeRequest()
+		requestErr = handlers.HandleThemeRequest()
 	case util.ErrUpscaleRequested:
-		commandErr = handlers.HandleUpscaleRequest()
+		requestErr = handlers.HandleUpscaleRequest()
 	case util.ErrHelpRequested:
 		return
 	default:
-		commandErr = err
+		requestErr = err
 	}
-	if commandErr != nil {
-		fail(commandErr)
+	if requestErr != nil {
+		fail(requestErr)
 	}
 }
 

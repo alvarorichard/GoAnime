@@ -83,36 +83,7 @@ renamed as required by the SIL Open Font License 1.1. The font file and its
 license text are also kept in internal/tui/fonts/OFL.txt. The full OFL 1.1 text
 is included below.
 
-4. cfsolve browser profile
---------------------------
-
-The browser profile embedded in internal/scraper/cfsolver/profile (used only
-when GOANIME_CFSOLVE_BIN points at a user-built cfsolve binary from
-internal/scraper/cfsolver/cfsolve.lock) comes from cfsolve,
-https://github.com/chris124567/cfsolve, commit
-044267b64ebf52c35fd0e8d1779e701b4d8a45cc, and is licensed under the MIT License:
-
-Copyright (c) 2026 Christopher Tarry
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-
-5. mpv (bundled in the Windows installer) and FFmpeg
+4. mpv (bundled in the Windows installer) and FFmpeg
 -----------------------------------------------------
 
 The Windows installer bundles mpv built by zhongfly/mpv-winbuild, release
@@ -135,7 +106,7 @@ FFmpeg is an optional runtime dependency when installed by the user; GoAnime
 does not redistribute it outside the mpv bundle. FFmpeg is licensed under
 LGPL/GPL terms depending on its build (https://ffmpeg.org/legal.html).
 
-6. yt-dlp and Anime4K (downloaded at runtime)
+5. yt-dlp and Anime4K (downloaded at runtime)
 ---------------------------------------------
 
 GoAnime downloads yt-dlp on demand for some downloads and optionally downloads
@@ -145,7 +116,7 @@ licenses and source are available upstream:
 - https://github.com/yt-dlp/yt-dlp
 - https://github.com/bloc97/Anime4K
 
-7. Full license texts
+6. Full license texts
 ---------------------
 
 ### GNU General Public License, version 2
@@ -1094,29 +1065,3 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
-
-
-### cfsolve MIT License
-
-MIT License
-
-Copyright (c) 2026 Christopher Tarry
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-

@@ -47,8 +47,8 @@ In scope:
 - GoAnime source code and release binaries/installer;
 - the updater, its minisign/checksum/probe verification and rollback;
 - the release and CI workflows, pinned dependencies and attestations;
-- bundled third-party assets (Windows Terminal, GoAnime Glyphs, cfsolve
-  profile) and build-time downloads.
+- bundled third-party assets (Windows Terminal, GoAnime Glyphs) and
+  build-time downloads.
 
 The updater verifies the minisign signature of `checksums-sha256.txt` against
 the public key embedded in the binary

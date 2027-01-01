@@ -63,13 +63,13 @@ jobs:
           -count=1 -v -timeout=5m
           ./internal/scraper/providers/pobreflix
 
-      - name: Run Pobreflix playback canaries (no solver)
+      - name: Run Pobreflix playback canaries (open player)
         if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         env:
           GOANIME_LIVE: '1'
         run: >
           go test -tags live
-          -run '^(TestLivePobreflixRedeflixPlaysWithoutASolver|TestLivePobreflixSeriesEpisodePlaysWithoutASolver)$'
+          -run '^(TestLivePobreflixRedeflixPlays|TestLivePobreflixSeriesEpisodePlays)$'
           -count=1 -v -timeout=5m
           ./internal/scraper/providers/pobreflix
 

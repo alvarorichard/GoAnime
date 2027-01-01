@@ -10,15 +10,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/alvarorichard/Goanime/v2/internal/scraper/netx"
 	"github.com/alvarorichard/Goanime/v2/internal/scraper/providers/pobreflix"
 )
 
-// TestLivePobreflixRedeflixPlaysWithoutASolver resolves Interestelar (TMDB
-// 157336) through the player the catalog itself lists, with no solver registered,
-// and downloads the first bytes of the file it points at.
-func TestLivePobreflixRedeflixPlaysWithoutASolver(t *testing.T) {
-	netx.RegisterChallengeSolver(nil)
+// TestLivePobreflixRedeflixPlays resolves Interestelar (TMDB 157336) through the
+// open player the catalog itself lists and downloads the first bytes of the
+// file it points at.
+func TestLivePobreflixRedeflixPlays(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 90*time.Second)
 	defer cancel()
 
@@ -32,16 +30,15 @@ func TestLivePobreflixRedeflixPlaysWithoutASolver(t *testing.T) {
 		t.Skip("the title lists no player page right now")
 	}
 	t.Logf("catalog host now: %s; player page on %s", c.BaseURL(), gated[0].URL)
-	if !c.HasSolverFreePlayer(title.Servers) {
+	if !c.HasOpenPlayer(title.Servers) {
 		t.Skipf("the listed player is not a RedeFlixApi host: %s", gated[0].URL)
 	}
 
 	s, err := c.ResolveRedeflix(ctx, gated[0].URL, pobreflix.AudioDubbed)
-	if errors.Is(err, pobreflix.ErrPlayerSolverMissing) {
-		// Since 2026-12 the player answers behind its Turnstile gate: reaching
-		// the gate proves the host is alive and the page is the one we parse.
-		// Playing through it is TestLivePobreflixRedeflixGateWithSolver.
-		t.Logf("the player is behind its Turnstile gate, as expected: %v", err)
+	if errors.Is(err, pobreflix.ErrNotRedeflixPlayer) {
+		// The player now answers behind its browser gate: reaching it proves
+		// the host is alive and the page is the one we parse.
+		t.Logf("the player is behind its browser gate, as expected: %v", err)
 		return
 	}
 	if errors.Is(err, pobreflix.ErrPlayerRefused) {
@@ -66,11 +63,10 @@ func TestLivePobreflixRedeflixPlaysWithoutASolver(t *testing.T) {
 	}
 }
 
-// TestLivePobreflixSeriesEpisodePlaysWithoutASolver walks a series the way the
-// app does (title page, its own episode list, the episode page, the RedeFlixApi
-// player) and downloads the first bytes of the episode.
-func TestLivePobreflixSeriesEpisodePlaysWithoutASolver(t *testing.T) {
-	netx.RegisterChallengeSolver(nil)
+// TestLivePobreflixSeriesEpisodePlays walks a series the way the app does
+// (title page, its own episode list, the episode page, the RedeFlixApi player)
+// and downloads the first bytes of the episode.
+func TestLivePobreflixSeriesEpisodePlays(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 90*time.Second)
 	defer cancel()
 
@@ -88,12 +84,12 @@ func TestLivePobreflixSeriesEpisodePlaysWithoutASolver(t *testing.T) {
 		t.Fatalf("episode page %s: %v", page, err)
 	}
 	gated := pobreflix.GatedServers(data.Servers)
-	if len(gated) == 0 || !c.HasSolverFreePlayer(data.Servers) {
+	if len(gated) == 0 || !c.HasOpenPlayer(data.Servers) {
 		t.Skipf("the episode lists no RedeFlixApi player: %+v", data.Servers)
 	}
 	s, err := c.ResolveRedeflix(ctx, gated[0].URL, pobreflix.AudioDubbed)
-	if errors.Is(err, pobreflix.ErrPlayerSolverMissing) {
-		t.Logf("the player is behind its Turnstile gate, as expected: %v", err)
+	if errors.Is(err, pobreflix.ErrNotRedeflixPlayer) {
+		t.Logf("the player is behind its browser gate, as expected: %v", err)
 		return
 	}
 	if errors.Is(err, pobreflix.ErrPlayerRefused) {

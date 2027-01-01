@@ -446,24 +446,17 @@ func (p *goyabuProvider) Describe() source.Descriptor {
 		ProbeURL:    "https://goyabu.io",
 		// Goyabu is the only source behind a bot gate: a Cloudflare managed
 		// challenge that many networks get and no plain HTTP client clears.
-		// It therefore searches by default only when a challenge solver is
-		// registered. None is since cfsolve was abandoned on 2026-12-22, unless
-		// GOANIME_CFSOLVE_BIN names one (see internal/scraper/cfsolver);
-		// otherwise it stays off rather than adding a blocked source to every
-		// search. GOANIME_ENABLED_SOURCES=goyabu forces it on for a network that
-		// is not challenged, GOANIME_DISABLED_SOURCES=goyabu forces it off.
-		DefaultDisabled: !netx.ChallengeSolverAvailable(),
-		Note:            goyabuNote(netx.ChallengeSolverAvailable()),
+		// It stays off rather than adding a blocked source to every search.
+		// GOANIME_ENABLED_SOURCES=goyabu forces it on for a network that is not
+		// challenged, GOANIME_DISABLED_SOURCES=goyabu forces it off.
+		DefaultDisabled: true,
+		Note:            goyabuNote(),
 	}
 }
 
-// goyabuNote is the caveat the SOURCES screen shows for Goyabu: without a
-// challenge solver, turning it on finds nothing, and the screen says why.
-func goyabuNote(solverAvailable bool) string {
-	if solverAvailable {
-		return ""
-	}
-	return "unavailable: blocked by Cloudflare (docs/CFSOLVE.md)"
+// goyabuNote is the caveat the SOURCES screen shows for Goyabu.
+func goyabuNote() string {
+	return "unavailable: blocked by Cloudflare"
 }
 
 func (p *goyabuProvider) HasSeasons() bool { return false }

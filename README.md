@@ -478,8 +478,7 @@ In the live check on 2027-01-01, 11 sources answered and played; Goyabu and
 Pomfy were blocked by an HTTP 403/challenge. Pomfy's text search uses TMDB,
 trying `TMDB_API_KEY` first and falling back to a public key pool, and
 `GOANIME_POMFY_URL` can point it at a mirror. On networks Cloudflare does not
-challenge, `GOANIME_ENABLED_SOURCES=goyabu` enables Goyabu; `GOANIME_CFSOLVE_BIN`
-is the only way to opt into cfsolve with your own build.
+challenge, `GOANIME_ENABLED_SOURCES=goyabu` enables Goyabu.
 
 ## Configuration
 
@@ -499,12 +498,10 @@ common needs:
 | `GOANIME_JAPANESE`            | `1` always shows the Japanese glosses, `0` always hides them; unset, GoAnime shows them where the terminal has a font for them |
 | `GOANIME_HIANIME_AUDIO`       | HiAnime audio: `sub` (default) or `dub`. `--audio` wins over it          |
 | `GOANIME_MIRURO_AUDIO`        | Miruro audio: `sub` (default) or `dub`. `--audio` wins over it           |
-| `GOANIME_CFSOLVE_BIN`         | Path to your own cfsolve `challenge` binary; cfsolve is off unless set, and leftover copies in the config folder or `PATH` are ignored |
 | `GOANIME_STRICT_SOURCE`       | Set to `1` to report an error instead of guessing an unknown source      |
 | `GOANIME_ANIMEFIRE_API`       | Address of the AnimeFire API                                             |
 | `GOANIME_ANIMEDRIVE_URL`      | Address of AnimeDrive                                                    |
 | `GOANIME_POBREFLIX_URL`       | Address of Pobreflix                                                     |
-| `GOANIME_POBREFLIX_PLAYER_URL`| Address of its Turnstile-gated player (`https://streambetter.lat`)       |
 | `GOANIME_STARTFLIX_URL`       | Address of StartFlix                                                     |
 | `GOANIME_STARTFLIX_PANEL_URL` | Address of the StartFlix video panel                                     |
 | `GOANIME_TOPCINE_URL`         | Address of TopCine                                                       |
@@ -800,8 +797,6 @@ GoAnime is built on the work of these projects:
   License).
 - [Windows Terminal](https://github.com/microsoft/terminal) is bundled for
   standalone Windows launches (MIT; its `NOTICE.html` is included).
-- [cfsolve](https://github.com/chris124567/cfsolve) is the source of the
-  MIT-licensed browser profile used with `GOANIME_CFSOLVE_BIN`.
 - [ani-cli](https://github.com/pystardust/ani-cli) inspired the project.
 
 ## Disclaimer
@@ -814,7 +809,7 @@ country.
 ## License
 
 GoAnime is released under the [MIT License](LICENSE). Third-party components,
-license texts and source offers (including mpv, Windows Terminal, Noto Sans
-CJK and cfsolve) are listed in
+license texts and source offers (including mpv, Windows Terminal and Noto
+Sans CJK) are listed in
 [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES). Security reports: see
 [SECURITY.md](SECURITY.md).

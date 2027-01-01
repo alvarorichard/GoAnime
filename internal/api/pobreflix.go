@@ -11,7 +11,6 @@ import (
 
 	"github.com/alvarorichard/Goanime/v2/internal/api/source"
 	"github.com/alvarorichard/Goanime/v2/internal/models"
-	"github.com/alvarorichard/Goanime/v2/internal/scraper/netx"
 	"github.com/alvarorichard/Goanime/v2/internal/scraper/providers/pobreflix"
 	"github.com/alvarorichard/Goanime/v2/internal/scraper/providers/startflix"
 	"github.com/alvarorichard/Goanime/v2/internal/tui"
@@ -97,15 +96,14 @@ func pobreflixFiles(titleURL string, servers []pobreflix.Server) ([]pobreflix.Se
 }
 
 // pobreflixGateResolvable reports whether the page lists a player page that
-// can be opened: with a registered Turnstile solver any of them, without one
-// only a player on a host other than the Turnstile one (the RedeFlixApi
-// player needs no solver). When neither holds this is false, so the previous
-// panel fallback runs without a single extra request.
+// can be opened: only the RedeFlixApi open player qualifies; a page behind the
+// streambetter browser check does not. Otherwise the previous panel fallback
+// runs without a single extra request.
 func pobreflixGateResolvable(servers []pobreflix.Server) bool {
 	if len(pobreflix.GatedServers(servers)) == 0 {
 		return false
 	}
-	return netx.TurnstileSolverAvailable() || pbClientFn().HasSolverFreePlayer(servers)
+	return pbClientFn().HasOpenPlayer(servers)
 }
 
 // pobreflixCanPlayDirectly reports whether the title can bypass the panel:
@@ -484,7 +482,7 @@ func pobreflixFallbackErr(direct, fallback error) error {
 }
 
 // pobreflixDirectMovieURL returns a movie's file, from the page's own servers
-// or, when only player pages are listed, from behind the Turnstile gate.
+// or, when only open player pages are listed, from the RedeFlixApi player.
 func pobreflixDirectMovieURL(ctx context.Context, media *models.Anime, title pobreflix.Title, quality string) (source.Stream, error) {
 	want := pobreflixAudio(wantedStreamAudio(media, nil))
 	files, filesErr := pobreflixFiles(media.URL, title.Servers)
@@ -494,8 +492,7 @@ func pobreflixDirectMovieURL(ctx context.Context, media *models.Anime, title pob
 
 	var gateErr error
 	if pobreflixGateResolvable(title.Servers) {
-		target := pobreflix.PlayerTarget{TMDBID: title.TMDBID, Kind: pobreflix.KindMovie}
-		if stream, err := pobreflixResolveGate(ctx, media, title.Servers, target, want, quality); err == nil && stream.URL != "" {
+		if stream, err := pobreflixResolveGate(ctx, media, title.Servers, want, quality); err == nil && stream.URL != "" {
 			return stream, nil
 		} else if err != nil {
 			gateErr = err
@@ -529,13 +526,12 @@ func pobreflixPlayMovieFile(ctx context.Context, media *models.Anime, files []po
 	return pobreflixStream(rawURL, have, ""), nil
 }
 
-// pobreflixResolveGate answers the Turnstile on the title's player page and
-// returns the media URL behind it. It asks the usual audio question if the
-// player serves a different track than the one wanted.
-func pobreflixResolveGate(ctx context.Context, media *models.Anime, servers []pobreflix.Server, target pobreflix.PlayerTarget, want pobreflix.Audio, quality string) (source.Stream, error) {
-	// Every listed player is a candidate, best first. One that cannot work here
-	// (it needs a solver and none is installed) is skipped and one that fails
-	// is not the end of the title: the next is tried.
+// pobreflixResolveGate opens the title's open player pages and returns the
+// media URL behind one. It asks the usual audio question if the player serves
+// a different track than the one wanted.
+func pobreflixResolveGate(ctx context.Context, media *models.Anime, servers []pobreflix.Server, want pobreflix.Audio, quality string) (source.Stream, error) {
+	// Every listed open player is a candidate, best first. One that fails is
+	// not the end of the title: the next is tried.
 	var stream pobreflix.Stream
 	var failure error
 	resolved := false
@@ -548,9 +544,9 @@ func pobreflixResolveGate(ctx context.Context, media *models.Anime, servers []po
 		if host != "" && refused[host] {
 			continue
 		}
-		s, err := resolvePobreflixPlayer(ctx, server, target, want)
+		s, err := resolvePobreflixPlayer(ctx, server, want)
 		if errors.Is(err, errPobreflixGated) {
-			continue // needs a solver that is not installed
+			continue
 		}
 		if err != nil {
 			failure = err
@@ -562,18 +558,6 @@ func pobreflixResolveGate(ctx context.Context, media *models.Anime, servers []po
 		}
 		stream, resolved = s, true
 		break
-	}
-	if !resolved && ctx.Err() == nil {
-		s, tried, err := resolvePobreflixPlayerHost(ctx, servers, target, want)
-		switch {
-		case tried && err == nil:
-			stream, resolved = s, true
-		case tried:
-			util.Debug("Pobreflix player host did not resolve the title either", "err", err)
-			if failure == nil {
-				failure = err
-			}
-		}
 	}
 	if !resolved {
 		if failure != nil {
@@ -608,51 +592,21 @@ func pobreflixResolveGate(ctx context.Context, media *models.Anime, servers []po
 			}
 		}
 	}
-	util.Debug("Pobreflix stream obtained through its player", "tmdb", target.TMDBID, "audio", have)
+	util.Debug("Pobreflix stream obtained through its player", "tmdb", media.TMDBID, "audio", have)
 	return pobreflixStream(stream.URL, have, stream.Referer), nil
 }
 
-// resolvePobreflixPlayer opens one player page: the RedeFlix player needs no
-// solver; a page in the Turnstile format needs the registered one, and without
-// it the answer is errPobreflixGated so the caller moves on.
-func resolvePobreflixPlayer(ctx context.Context, server pobreflix.Server, target pobreflix.PlayerTarget, want pobreflix.Audio) (pobreflix.Stream, error) {
+// resolvePobreflixPlayer opens one open player page; a page in another format
+// yields errPobreflixGated so the caller moves on.
+func resolvePobreflixPlayer(ctx context.Context, server pobreflix.Server, want pobreflix.Audio) (pobreflix.Stream, error) {
 	pb := pbClientFn()
-	if pb.IsSolverFreePlayer(server.URL) {
+	if pb.IsOpenPlayer(server.URL) {
 		stream, err := pb.ResolveRedeflix(ctx, server.URL, want)
-		if errors.Is(err, pobreflix.ErrPlayerSolverMissing) {
-			// the RedeFlix page sits behind a Turnstile and nothing can answer it
-			return pobreflix.Stream{}, errPobreflixGated
-		}
 		if err == nil || !errors.Is(err, pobreflix.ErrNotRedeflixPlayer) {
 			return stream, err
 		}
 	}
-	if !netx.TurnstileSolverAvailable() {
-		return pobreflix.Stream{}, errPobreflixGated
-	}
-	return pb.ResolvePlayer(ctx, server.URL, target, want)
-}
-
-// resolvePobreflixPlayerHost is the last candidate: the player host's own page
-// for the title's TMDB id, for when every listed player failed (the catalog can
-// keep listing a domain that no longer exists). It is not tried without a
-// solver, nor when a listed player was already on that host.
-func resolvePobreflixPlayerHost(ctx context.Context, servers []pobreflix.Server, target pobreflix.PlayerTarget, want pobreflix.Audio) (stream pobreflix.Stream, tried bool, err error) {
-	if !netx.TurnstileSolverAvailable() {
-		return pobreflix.Stream{}, false, nil
-	}
-	pb := pbClientFn()
-	host := pobreflixPlayerHost(pb.PlayerHostPage(target))
-	if host == "" {
-		return pobreflix.Stream{}, false, nil
-	}
-	for _, s := range pobreflix.GatedServers(servers) {
-		if pobreflixPlayerHost(s.URL) == host {
-			return pobreflix.Stream{}, false, nil
-		}
-	}
-	stream, err = pb.ResolvePlayer(ctx, "", target, want)
-	return stream, true, err
+	return pobreflix.Stream{}, errPobreflixGated
 }
 
 // rankPobreflixGatedServers lists the player pages most likely to carry want
@@ -729,17 +683,7 @@ func pobreflixDirectEpisodeURL(ctx context.Context, media *models.Anime, title p
 
 	var gateErr error
 	if pobreflixGateResolvable(data.Servers) {
-		tmdb := data.Series.TMDBID
-		if tmdb <= 0 {
-			tmdb = title.TMDBID
-		}
-		target := pobreflix.PlayerTarget{
-			TMDBID:  tmdb,
-			Kind:    pobreflix.KindSeries,
-			Season:  season,
-			Episode: number,
-		}
-		if stream, err := pobreflixResolveGate(ctx, media, data.Servers, target, want, quality); err == nil && stream.URL != "" {
+		if stream, err := pobreflixResolveGate(ctx, media, data.Servers, want, quality); err == nil && stream.URL != "" {
 			return stream, nil
 		} else if err != nil {
 			gateErr = err
