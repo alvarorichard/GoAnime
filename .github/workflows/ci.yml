@@ -21,6 +21,13 @@ env:
   GO_VERSION: '1.27.5'
   GOFLAGS: -mod=readonly
   GOTOOLCHAIN: local
+  # Static Linux compatibility floor, pinned by multi-arch index digest.
+  OLDEST_LINUX_IMAGE: almalinux@sha256:02df05719ef287ebd0df0a1eedb9172a00bd70703aed7b25660e426b8e0d6047
+  # Latest explicit mpv build for Windows, verified before extraction. The
+  # same asset and digest are used in release.yml.
+  MPV_WINDOWS_URL: https://github.com/zhongfly/mpv-winbuild/releases/download/2027-01-01-d24e7fb002/mpv-x86_64-20270101-git-d24e7fb002.7z
+  MPV_WINDOWS_SHA256: a61c2b9228e5c514903abefd5851bfe0bbf6038fe3f5a30354f832e705fd1a22
+  MACOSX_DEPLOYMENT_TARGET: '13.0'
 
 jobs:
   quality:
@@ -29,12 +36,12 @@ jobs:
     timeout-minutes: 25
     steps:
       - name: Check out code
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
 
       - name: Set up Go
-        uses: actions/setup-go@v7
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with:
           go-version: ${{ env.GO_VERSION }}
           cache: true
@@ -60,7 +67,7 @@ jobs:
         run: go vet ./...
 
       - name: Run golangci-lint
-        uses: golangci/golangci-lint-action@v9
+        uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9
         with:
           version: v2.15.0
           args: --timeout=20m
@@ -71,20 +78,20 @@ jobs:
     timeout-minutes: 25
     steps:
       - name: Check out code
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
           fetch-depth: 0
 
       - name: Set up Go
-        uses: actions/setup-go@v7
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with:
           go-version: ${{ env.GO_VERSION }}
           cache: true
 
       - name: Review dependency changes
         if: github.event_name == 'pull_request'
-        uses: actions/dependency-review-action@v5
+        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
         with:
           fail-on-severity: moderate
 
@@ -112,12 +119,12 @@ jobs:
         os: [ubuntu-24.04, windows-latest, macos-latest]
     steps:
       - name: Check out code
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
 
       - name: Set up Go
-        uses: actions/setup-go@v7
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with:
           go-version: ${{ env.GO_VERSION }}
           cache: true
@@ -148,26 +155,21 @@ jobs:
       - name: Install dependencies (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          $headers = @{ "User-Agent" = "GoAnime-CI" }
-          if ($env:GITHUB_TOKEN) { $headers["Authorization"] = "Bearer $env:GITHUB_TOKEN" }
-          # mpv-winbuild publishes separate releases per arch, so /releases/latest
-          # may be an aarch64-only release. Scan recent releases for the first
-          # one carrying an x86_64 build.
-          $releases = Invoke-RestMethod -Uri "https://api.github.com/repos/zhongfly/mpv-winbuild/releases?per_page=15" -Headers $headers
-          $asset = $null
-          foreach ($release in $releases) {
-            $asset = $release.assets | Where-Object { $_.name -like "mpv-x86_64-v3-*.7z" } | Select-Object -First 1
-            if (-not $asset) { $asset = $release.assets | Where-Object { $_.name -like "mpv-x86_64-*.7z" } | Select-Object -First 1 }
-            if ($asset) { Write-Host "Using release $($release.tag_name)"; break }
+          $ErrorActionPreference = 'Stop'
+          Write-Host "Downloading pinned mpv from: $env:MPV_WINDOWS_URL"
+          Invoke-WebRequest -Uri $env:MPV_WINDOWS_URL -OutFile mpv.7z -Headers @{ "Accept"="application/octet-stream"; "User-Agent"="GoAnime-CI" }
+          $actual = (Get-FileHash -Algorithm SHA256 mpv.7z).Hash.ToLowerInvariant()
+          $expected = $env:MPV_WINDOWS_SHA256.ToLowerInvariant()
+          if ($actual -ne $expected) {
+            Remove-Item mpv.7z -Force -ErrorAction SilentlyContinue
+            Write-Error "mpv archive SHA-256 mismatch: expected $expected, got $actual"
+            exit 1
           }
-          if (-not $asset) { Write-Error "No x86_64 mpv asset found in the 15 most recent mpv-winbuild releases"; exit 1 }
-          Write-Host "Downloading $($asset.name)..."
-          Invoke-WebRequest -Uri $asset.browser_download_url -OutFile mpv.7z -Headers @{ "Accept"="application/octet-stream"; "User-Agent"="GoAnime-CI" }
+          Write-Host "Verified mpv archive SHA-256: $actual"
           7z x mpv.7z -ompv_tmp -y
           $mpvExe = Get-ChildItem -Path mpv_tmp -Recurse -Filter "mpv.exe" | Select-Object -First 1
+          if (-not $mpvExe) { Write-Error "mpv.exe not found in pinned archive"; exit 1 }
           $mpvDir = $mpvExe.DirectoryName
           echo "$mpvDir" | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
           Write-Host "mpv added to PATH from $mpvDir"
@@ -229,7 +231,7 @@ jobs:
 
       - name: Upload coverage artifact
         if: runner.os == 'Linux'
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: coverage
           path: coverage.out
@@ -256,12 +258,12 @@ jobs:
             select: -run 'KillsMutants$|FullyCovered$' -skip '^(TestPlutoTVGuardKillsMutants|TestIssue229GuardKillsMutants|TestForgetHistoryGuardKillsMutants|TestForgetHistoryFunctionsAreFullyCovered|TestStartFlixRelayGuardKillsMutants|TestStartFlixRelayFunctionsAreFullyCovered|TestPlutoTVFunctionsAreFullyCovered)$'
     steps:
       - name: Check out code
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
 
       - name: Set up Go
-        uses: actions/setup-go@v7
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with:
           go-version: ${{ env.GO_VERSION }}
           cache: true
@@ -336,10 +338,12 @@ jobs:
             asset_name: goanime-windows-amd64
     steps:
       - name: Check out code
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
       - name: Set up Go
-        uses: actions/setup-go@v7
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with:
           go-version: ${{ env.GO_VERSION }}
 
@@ -350,7 +354,7 @@ jobs:
       - name: Install GCC (Windows)
         if: matrix.goos == 'windows'
         id: msys2
-        uses: msys2/setup-msys2@v2
+        uses: msys2/setup-msys2@44f5200f40cc9c28b5d3fdc83540783f92d61f5e # v2
         with:
           msystem: UCRT64
           update: true
@@ -363,7 +367,52 @@ jobs:
           UCRT_BIN: ${{ steps.msys2.outputs.msys2-location }}\ucrt64\bin
         run: $env:UCRT_BIN | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
 
-      - name: Build binary
+      # Build Linux inside pinned AlmaLinux 9 so the binary only needs glibc
+      # 2.34, exactly like release.yml. The host Go toolchain is static, so
+      # its GOROOT is mounted read-only; gcc and git are installed in the
+      # throwaway container.
+      - name: Build binary (Linux in AlmaLinux 9)
+        if: matrix.goos == 'linux'
+        shell: bash
+        env:
+          CGO_ENABLED: 1
+          CC: gcc
+          GOOS: linux
+          GOARCH: ${{ matrix.goarch }}
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          GOROOT="$(go env GOROOT)"
+          container="goanime-ci-${{ matrix.goarch }}-$$"
+          cleanup() { docker rm -f "$container" >/dev/null 2>&1 || true; }
+          trap cleanup EXIT
+          docker create --name "$container" \
+            -v "$GOROOT:/usr/local/go:ro" \
+            -v "$PWD:/workspace" \
+            -w /workspace \
+            "$OLDEST_LINUX_IMAGE" \
+            sleep infinity >/dev/null
+          docker start "$container" >/dev/null
+          docker exec --user 0 "$container" dnf -q -y install gcc git >/dev/null
+          docker exec --user "$(id -u):$(id -g)" \
+            -e HOME=/tmp \
+            -e GOCACHE=/tmp/go-build-cache \
+            -e GOPATH=/tmp/go \
+            -e GOROOT=/usr/local/go \
+            -e GOOS=linux \
+            -e GOARCH="${{ matrix.goarch }}" \
+            -e CGO_ENABLED=1 \
+            -e CC=gcc \
+            -e GOFLAGS=-mod=readonly \
+            -e GOTOOLCHAIN=local \
+            "$container" \
+            env PATH=/usr/local/go/bin:/usr/bin:/bin \
+            /usr/local/go/bin/go build -o "dist/${{ matrix.binary_name }}" -ldflags="-s -w" -trimpath ./cmd/goanime
+          go version -m dist/${{ matrix.binary_name }} | grep -q 'CGO_ENABLED=1' \
+            || { echo "::error::${{ matrix.binary_name }} was built without CGO: no progress tracking"; exit 1; }
+
+      - name: Build binary (Windows)
+        if: matrix.goos == 'windows'
         shell: bash
         env:
           CGO_ENABLED: 1
@@ -382,7 +431,13 @@ jobs:
         run: |
           "dist/${{ matrix.binary_name }}" --version
           if [ "${{ matrix.goos }}" = linux ]; then
-            docker run --rm -v "$PWD/dist:/dist:ro" almalinux:9 "/dist/${{ matrix.binary_name }}" --version
+            max_glibc="$(objdump -T "dist/${{ matrix.binary_name }}" | grep -o 'GLIBC_[0-9.]*' | sort -Vu | tail -1 || true)"
+            echo "Maximum required glibc: ${max_glibc:-none}"
+            if [ -n "$max_glibc" ] && ! dpkg --compare-versions "${max_glibc#GLIBC_}" le "2.34"; then
+              echo "::error::binary requires ${max_glibc}, newer than the supported glibc 2.34"
+              exit 1
+            fi
+            docker run --rm -v "$PWD/dist:/dist:ro" "$OLDEST_LINUX_IMAGE" "/dist/${{ matrix.binary_name }}" --version
           fi
 
       - name: Create archive (Unix)
@@ -407,7 +462,7 @@ jobs:
 
       - name: Upload binary artifact (Unix)
         if: matrix.goos != 'windows'
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: ${{ matrix.asset_name }}
           path: |
@@ -417,7 +472,7 @@ jobs:
 
       - name: Upload binary artifact (Windows)
         if: matrix.goos == 'windows'
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: ${{ matrix.asset_name }}
           path: |
@@ -434,10 +489,12 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Check out code
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
       - name: Set up Go
-        uses: actions/setup-go@v7
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with:
           go-version: ${{ env.GO_VERSION }}
 
@@ -449,6 +506,8 @@ jobs:
           CGO_ENABLED: 1
           CC: clang
           GOOS: darwin
+          CGO_CFLAGS: '-mmacosx-version-min=13.0'
+          CGO_LDFLAGS: '-mmacosx-version-min=13.0'
         run: |
           mkdir -p dist
           for arch in amd64 arm64; do
@@ -456,6 +515,15 @@ jobs:
             GOARCH=$arch go build -o "dist/$bin" -ldflags="-s -w" -trimpath ./cmd/goanime
             go version -m "dist/$bin" | grep -q 'CGO_ENABLED=1' \
               || { echo "::error::$bin was built without CGO: no progress tracking"; exit 1; }
+            minos="$(otool -l "dist/$bin" | awk '
+              /cmd LC_BUILD_VERSION/ { in_build = 1 }
+              in_build && $1 == "minos" { print $2; exit }
+            ')"
+            echo "$bin: LC_BUILD_VERSION minos=$minos"
+            if [ "$minos" != "13.0" ]; then
+              echo "::error::$bin targets macOS $minos, expected 13.0"
+              exit 1
+            fi
           done
 
       # The runner is Apple Silicon: the Intel binary runs under Rosetta.
@@ -476,14 +544,14 @@ jobs:
           done
 
       - name: Upload Intel binary
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: goanime-darwin-amd64
           path: dist/goanime-darwin-amd64.tar.gz*
           retention-days: 30
 
       - name: Upload Apple Silicon binary
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: goanime-darwin-arm64
           path: dist/goanime-darwin-arm64.tar.gz*
@@ -497,41 +565,31 @@ jobs:
     timeout-minutes: 45
     steps:
       - name: Set up Go
-        uses: actions/setup-go@v7
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with:
           go-version: ${{ env.GO_VERSION }}
 
       - name: Check out code
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
       - name: Get dependencies
         run: go mod download
 
       - name: Install GCC for CGO (SQLite support)
+        id: msys2
+        uses: msys2/setup-msys2@44f5200f40cc9c28b5d3fdc83540783f92d61f5e # v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-pkg-config
+
+      - name: Put GCC on the PATH (Windows)
         shell: pwsh
-        run: |
-          # Check if mingw/gcc is already available on the runner
-          $gccPaths = @("C:\ProgramData\mingw64\mingw64\bin", "C:\mingw64\bin", "C:\msys64\mingw64\bin")
-          $found = $false
-          foreach ($p in $gccPaths) {
-            if (Test-Path "$p\gcc.exe") {
-              echo $p | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
-              $env:PATH = "$p;$env:PATH"
-              $found = $true
-              Write-Host "Found existing GCC at $p"
-              break
-            }
-          }
-          if (-not $found) {
-            Write-Host "Installing MinGW via Chocolatey..."
-            for ($i = 1; $i -le 3; $i++) {
-              choco install mingw -y --no-progress && break
-              Write-Host "Retry $i/3..."; Start-Sleep -Seconds 10
-            }
-            $env:PATH = "C:\ProgramData\mingw64\mingw64\bin;$env:PATH"
-          }
-          gcc --version
-          Write-Host "GCC available for CGO builds"
+        env:
+          UCRT_BIN: ${{ steps.msys2.outputs.msys2-location }}\ucrt64\bin
+        run: $env:UCRT_BIN | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
 
       - name: Build GoAnime binary with SQLite
         shell: pwsh
@@ -541,86 +599,50 @@ jobs:
           GOARCH: amd64
           CC: gcc
         run: |
-          # Add MinGW to PATH
-          $env:PATH = "C:\ProgramData\mingw64\mingw64\bin;$env:PATH"
-          
+          gcc --version | Select-Object -First 1
+
           # Create staging directory structure
           New-Item -ItemType Directory -Force -Path "build/staging/bin"
-          
+
           # Build the Go application with CGO enabled for SQLite support
           go build -o build/staging/goanime.exe -ldflags="-s -w" -trimpath -tags="windows" ./cmd/goanime
-          
+          $buildInfo = go version -m build/staging/goanime.exe
+          if ($LASTEXITCODE -ne 0 -or -not ($buildInfo -match 'CGO_ENABLED=1')) {
+            Write-Error "GoAnime binary was built without CGO: no progress tracking"
+            exit 1
+          }
+
           Write-Host "GoAnime binary built successfully with SQLite support"
           Get-ChildItem build/staging/
 
       - name: Download mpv for Windows
         shell: pwsh
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          # Download latest mpv from zhongfly/mpv-winbuild GitHub releases
-          # Using GitHub API to get the latest release and download x86_64-v3 build
-          
-          Write-Host "Fetching recent mpv releases from zhongfly/mpv-winbuild..."
-
-          # Get release info from GitHub API (authenticated to avoid rate limits).
-          # mpv-winbuild publishes separate releases per arch, so /releases/latest
-          # may be an aarch64-only release — scan recent releases for the first
-          # one carrying an x86_64 build.
-          $headers = @{ "User-Agent" = "GoAnime-CI" }
-          if ($env:GITHUB_TOKEN) {
-            $headers["Authorization"] = "Bearer $env:GITHUB_TOKEN"
-          }
-          $releases = Invoke-RestMethod -Uri "https://api.github.com/repos/zhongfly/mpv-winbuild/releases?per_page=15" -Headers $headers
-
-          $mpvAsset = $null
-          foreach ($releaseInfo in $releases) {
-            # Prefer the x86_64-v3 asset (optimized for modern CPUs)
-            $mpvAsset = $releaseInfo.assets | Where-Object { $_.name -like "mpv-x86_64-v3-*.7z" } | Select-Object -First 1
-            if (-not $mpvAsset) {
-              # Fallback to regular x86_64 if v3 not found
-              $mpvAsset = $releaseInfo.assets | Where-Object { $_.name -like "mpv-x86_64-*.7z" -and $_.name -notlike "*v3*" } | Select-Object -First 1
-            }
-            if ($mpvAsset) {
-              Write-Host "Using release: $($releaseInfo.tag_name)"
-              break
-            }
-          }
-
-          if (-not $mpvAsset) {
-            Write-Error "No x86_64 mpv asset found in the 15 most recent mpv-winbuild releases"
-            exit 1
-          }
-          
-          $mpvUrl = $mpvAsset.browser_download_url
+          $ErrorActionPreference = 'Stop'
           $mpvArchive = "mpv.7z"
-          
-          Write-Host "Downloading: $($mpvAsset.name)"
-          Write-Host "URL: $mpvUrl"
-          
-          # Download mpv archive from GitHub releases with proper headers
-          Invoke-WebRequest -Uri $mpvUrl -OutFile $mpvArchive -Headers @{ "Accept" = "application/octet-stream"; "User-Agent" = "GoAnime-CI" }
-          
-          # Verify download
-          if (-not (Test-Path $mpvArchive) -or (Get-Item $mpvArchive).Length -lt 1000000) {
-            Write-Error "Download failed or file too small"
+          Write-Host "Downloading pinned mpv from: $env:MPV_WINDOWS_URL"
+          Invoke-WebRequest -Uri $env:MPV_WINDOWS_URL -OutFile $mpvArchive -Headers @{ "Accept" = "application/octet-stream"; "User-Agent" = "GoAnime-CI" }
+          $actual = (Get-FileHash -Algorithm SHA256 $mpvArchive).Hash.ToLowerInvariant()
+          $expected = $env:MPV_WINDOWS_SHA256.ToLowerInvariant()
+          if ($actual -ne $expected) {
+            Remove-Item $mpvArchive -Force -ErrorAction SilentlyContinue
+            Write-Error "mpv archive SHA-256 mismatch: expected $expected, got $actual"
             exit 1
           }
-          
-          Write-Host "Downloaded mpv archive ($(((Get-Item $mpvArchive).Length / 1MB).ToString('F2')) MB), extracting..."
-          
+          Write-Host "Verified mpv archive SHA-256: $actual"
+
           # Extract using 7z (available on Windows runners)
           7z x $mpvArchive -ompv_extracted -y
-          
+
           # Find and copy mpv.exe and required DLLs to staging
           $mpvExe = Get-ChildItem -Path "mpv_extracted" -Recurse -Filter "mpv.exe" | Select-Object -First 1
           if ($mpvExe) {
             $mpvDir = $mpvExe.DirectoryName
-            
+
             # Copy mpv.exe
             Copy-Item $mpvExe.FullName -Destination "build/staging/bin/mpv.exe"
             Write-Host "mpv.exe copied to build/staging/bin/"
-            
+
             # Copy all required DLLs from the same directory
             $dlls = Get-ChildItem -Path $mpvDir -Filter "*.dll" -ErrorAction SilentlyContinue
             if ($dlls) {
@@ -629,41 +651,33 @@ jobs:
                 Write-Host "Copied DLL: $($dll.Name)"
               }
             }
-            
+
             # Verify mpv version
             & "build/staging/bin/mpv.exe" --version
           } else {
             Write-Error "mpv.exe not found in extracted archive"
             exit 1
           }
-          
+
           # Cleanup extracted files
           Remove-Item -Path "mpv_extracted" -Recurse -Force -ErrorAction SilentlyContinue
           Remove-Item -Path $mpvArchive -Force -ErrorAction SilentlyContinue
-          
+
           # Verify files exist
           Write-Host "Staging directory contents:"
           Get-ChildItem -Recurse build/staging/
 
-      - name: Install Inno Setup
+      - name: Locate Inno Setup
         shell: pwsh
         run: |
-          # Check if Inno Setup is already installed
+          # Inno Setup is pre-installed on windows-latest runners. Require it
+          # instead of installing an unpinned package at build time.
           $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
-          if (Test-Path $iscc) {
-            Write-Host "Inno Setup already installed at: $iscc"
-          } else {
-            Write-Host "Installing Inno Setup via Chocolatey..."
-            for ($i = 1; $i -le 3; $i++) {
-              choco install innosetup -y --no-progress && break
-              Write-Host "Retry $i/3..."; Start-Sleep -Seconds 10
-            }
-            if (-not (Test-Path $iscc)) {
-              Write-Error "Inno Setup installation failed - ISCC.exe not found"
-              exit 1
-            }
-            Write-Host "Inno Setup installed successfully"
+          if (-not (Test-Path $iscc)) {
+            Write-Error "Inno Setup compiler not found at $iscc"
+            exit 1
           }
+          Write-Host "Inno Setup available at: $iscc"
 
       - name: Create dist directory
         shell: pwsh
@@ -705,7 +719,7 @@ jobs:
           }
 
       - name: Upload Windows Installer artifact
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: goanime-windows-installer
           path: |
@@ -723,7 +737,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Download Windows installer
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: goanime-windows-installer
           path: dist

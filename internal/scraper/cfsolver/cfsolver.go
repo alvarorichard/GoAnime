@@ -8,11 +8,11 @@
 // gated sources keep reporting the challenge as blocked.
 //
 // cfsolve is no longer maintained (2026-12-22) and no longer clears the gates of
-// Goyabu and Pobreflix, so the program does not ship, download or look for it:
-// it runs only when GOANIME_CFSOLVE_BIN points at a "challenge" binary
-// (RegisterConfigured). The browser profile it impersonates is embedded in
-// GoAnime (see profile.go) and unpacked on first use. The bundling and download
-// code is unused and goes away with this package.
+// Goyabu and Pobreflix, so GoAnime does not ship, download or search for it: it
+// runs only when GOANIME_CFSOLVE_BIN points at a "challenge" binary
+// (RegisterConfigured). Binaries in the executable folder, the config folder
+// and PATH are ignored. The browser profile it impersonates is embedded in
+// GoAnime (see profile.go) and unpacked on first use.
 package cfsolver
 
 import (
@@ -52,48 +52,11 @@ var (
 	_ netx.TurnstileSolver = (*Solver)(nil)
 )
 
-// binaryNames are the file names cfsolve's binary may carry.
-var binaryNames = []string{"challenge", "cfsolve"}
-
-// binaryDirs lists where a bundled cfsolve is looked for, most specific first.
-func binaryDirs() []string {
-	var dirs []string
-	if exe, err := os.Executable(); err == nil {
-		d := filepath.Dir(exe)
-		dirs = append(dirs, d, filepath.Join(d, "cfsolve"))
-	}
-	if cfg, err := os.UserConfigDir(); err == nil {
-		dirs = append(dirs, filepath.Join(cfg, "goanime", "cfsolve"))
-	}
-	return dirs
-}
-
-func findBinary() string {
-	if bin := os.Getenv(envBin); bin != "" {
-		return bin
-	}
-	for _, d := range binaryDirs() {
-		for _, n := range binaryNames {
-			for _, ext := range []string{"", ".exe"} {
-				p := filepath.Join(d, n+ext)
-				if st, err := os.Stat(p); err == nil && !st.IsDir() {
-					return p
-				}
-			}
-		}
-	}
-	for _, n := range binaryNames {
-		if p, err := exec.LookPath(n); err == nil {
-			return p
-		}
-	}
-	return ""
-}
-
-// Discover builds a Solver from the environment, the usual install folders and
-// PATH, or reports false when the binary cannot be found or has no profile.
+// Discover builds a Solver from GOANIME_CFSOLVE_BIN, or reports false when the
+// variable is unset, the named binary cannot be found, or its profile cannot be
+// prepared.
 func Discover() (*Solver, bool) {
-	bin := findBinary()
+	bin := os.Getenv(envBin)
 	if bin == "" {
 		return nil, false
 	}
@@ -111,13 +74,8 @@ func Discover() (*Solver, bool) {
 }
 
 // Register installs a discovered Solver as the process-wide challenge solver.
-// It does nothing, and reports false, when cfsolve is not installed.
+// It does nothing, and reports false, when cfsolve is not configured.
 func Register() bool {
-	// A release build carries cfsolve itself; unpack it first so it is the one
-	// found (GOANIME_CFSOLVE_BIN still wins).
-	if os.Getenv(envBin) == "" {
-		EnsureEmbedded()
-	}
 	s, ok := Discover()
 	if !ok {
 		return false
@@ -130,8 +88,8 @@ func Register() bool {
 func Configured() bool { return os.Getenv(envBin) != "" }
 
 // RegisterConfigured is Register for the program itself: it uses cfsolve only
-// when GOANIME_CFSOLVE_BIN names it. A copy an earlier GoAnime unpacked or
-// downloaded is left alone, because it no longer clears any gate.
+// when GOANIME_CFSOLVE_BIN names it. Copies an earlier GoAnime unpacked or
+// downloaded are left alone, because they no longer clear any gate.
 func RegisterConfigured() bool {
 	return Configured() && Register()
 }

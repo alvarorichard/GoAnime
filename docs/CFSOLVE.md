@@ -6,28 +6,35 @@ cleared both with [cfsolve](https://github.com/chris124567/cfsolve), a Rust tool
 that solves the challenges with no browser. It stopped clearing either gate, and
 on 2026-12-22 its author marked it as no longer maintained.
 
-GoAnime no longer bundles, downloads or looks for it:
+GoAnime no longer bundles, downloads, embeds or searches for the cfsolve
+binary:
 
 - Goyabu stays out of the search and the sources screen says it is blocked. On a
   network Cloudflare does not challenge, `GOANIME_ENABLED_SOURCES=goyabu` turns
   it on.
 - Pobreflix plays its direct files and falls back to the StartFlix panel.
-- A copy that an earlier GoAnime left in the config folder is not used and can be
-  deleted: `~/.config/goanime/cfsolve/` on Linux,
+- Copies left in the config folder, the executable folder or `PATH` are ignored
+  and can be deleted. Earlier GoAnime copied one to
+  `~/.config/goanime/cfsolve/` on Linux,
   `~/Library/Application Support/goanime/cfsolve/` on macOS,
   `%AppData%\goanime\cfsolve\` on Windows.
 
 ## Using your own build
 
-`GOANIME_CFSOLVE_BIN` points at a `challenge` binary. It must be built from the
-commit in `internal/scraper/cfsolver/cfsolve.lock`, because cfsolve refuses a
-browser profile from another commit and GoAnime embeds that one's:
+Only `GOANIME_CFSOLVE_BIN` enables cfsolve. It must point at a `challenge`
+binary built from the commit in `internal/scraper/cfsolver/cfsolve.lock`,
+because cfsolve refuses a browser profile from another commit. GoAnime still
+ships that matching profile in `internal/scraper/cfsolver/profile` (MIT
+licensed, with its notice) and unpacks it on first use:
 
     scripts/get-cfsolve.sh --build    # Rust, cmake, libclang
 
-With it set, Goyabu joins the search and Pobreflix's gated player is tried. In
-our last live tests the solver cleared neither (Pobreflix on 2026-12-16, Goyabu
-on 2026-12-22).
+The script builds the locked commit and installs it into the config folder,
+then prints the `GOANIME_CFSOLVE_BIN` line to use. With the variable set,
+Goyabu joins the search and Pobreflix's gated player is tried. In our last live
+tests the solver cleared neither (Pobreflix on 2026-12-16, Goyabu on
+2026-12-22); the solver download/embed lookup code was removed in 2.0.8, so
+config-folder and `PATH` copies are never picked up automatically.
 
 ## Pobreflix's player gate
 
@@ -56,12 +63,13 @@ the player host's page for the TMDB id is tried before that fallback. A catalog
 ## For developers
 
 The solver tests use a fake binary and need nothing installed. The live tests
-skip when there is no cfsolve:
+skip when `GOANIME_CFSOLVE_BIN` is unset:
 
     go test -tags live -run TestGoyabuThroughCfsolveLive -v ./internal/scraper/providers/goyabu
     go test -tags live -run TestLivePobreflixPlayerThroughCfsolve -v ./internal/scraper/providers/pobreflix
 
-A replacement implements `netx.ChallengeSolver` (and `netx.TurnstileSolver` for
+The package keeps only the env-driven discovery, the embedded profile
+unpacking and the solver wrapper; the download/embed lookup code is gone. A
+replacement implements `netx.ChallengeSolver` (and `netx.TurnstileSolver` for
 Pobreflix) and is registered at start-up; Goyabu then returns to the search by
-itself. Without one, `internal/scraper/cfsolver` is to be removed, along with its
-bundling and download code, which nothing calls any more.
+itself.

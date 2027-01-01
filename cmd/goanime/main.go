@@ -67,11 +67,6 @@ func main() {
 		fmt.Fprintf(os.Stderr, "Warning: %s\n", warning)
 	}
 
-	// Finish housekeeping from a previous --update: remove the backup and
-	// staged files only after this binary has started and its digest matches
-	// the one recorded by the updater. No marker means nothing to clean up.
-	updater.CleanupAfterUpdate()
-
 	// The sources the user switched on or off in the SOURCES screen. A file
 	// that cannot be read is reported and ignored: sources keep their defaults.
 	if err := util.LoadSavedSourcePrefs(); err != nil {
@@ -218,6 +213,12 @@ func main() {
 			return
 
 		}
+		if err == util.ErrRollbackRequested {
+			if rollbackErr := updater.Rollback(); rollbackErr != nil {
+				fail(rollbackErr)
+			}
+			return
+		}
 		// Check if error is download request
 		if err == util.ErrDownloadRequested {
 			if downloadErr := handlers.HandleDownloadRequest(); downloadErr != nil {
@@ -280,10 +281,12 @@ func main() {
 			return
 		}
 		if decision.Cancelled {
+			finishSuccessfulStart()
 			return
 		}
 		if decision.Entry != nil {
 			handlers.HandleContinue(decision)
+			finishSuccessfulStart()
 			return
 		}
 		if decision.Scope != "" {
@@ -292,4 +295,13 @@ func main() {
 		animeName = util.TreatingAnimeName(decision.Query)
 	}
 	handlers.HandlePlaybackMode(animeName)
+	finishSuccessfulStart()
+}
+
+// finishSuccessfulStart removes the backup and staged files left by a
+// previous --update only after this new binary completed a normal session.
+// A crash, a signal or a failure before this point keeps the backup available
+// for `goanime --rollback`.
+func finishSuccessfulStart() {
+	updater.CleanupAfterUpdate()
 }

@@ -1,14 +1,15 @@
-# Release Readiness — GoAnime v2.0.0
+# Release Readiness — GoAnime v2.0.8
 
 > Documento interno de auditoria, bloqueadores e checklist de release.
 >
-> - **Última auditoria:** 2026-10-25
-> - **Commit auditado:** `b56a7b8` (`dev`)
-> - **Alvo:** `v2.0.0`
-> - **Status:** **NÃO PRONTO** — 8 bloqueadores P0, nenhum dependente de
->   certificado pago
+> - **Última auditoria:** 2027-01-01
+> - **Commit auditado:** `3dd84c43` (`dev`) + correções desta auditoria
+> - **Alvo:** `v2.0.8`
+> - **Status:** **CÓDIGO PRONTO** — achados P0/P1 de código, workflow,
+>   documentação e licenciamento resolvidos; restam itens de configuração e
+>   processo no GitHub e E2E real (seção 11)
 > - **Orçamento de assinatura:** **R$ 0,00** (caminho gratuito)
-> - **Última release publicada:** `v1.8.7`
+> - **Última release publicada:** `v2.0.7` (2026-12-23)
 
 ## Conteúdo
 
@@ -23,20 +24,23 @@
 - [8. Comandos de auditoria](#8-comandos-de-auditoria)
 - [9. Runbook de incidente](#9-runbook-de-incidente)
 - [10. Referências](#10-referências)
+- [11. Pendências de configuração e processo](#11-pendências-de-configuração-e-processo)
 
 ## 1. Veredito
 
 A base de engenharia está acima da média: CI multi-OS, `-race`, cobertura
 mínima, `gosec`, `govulncheck`, CodeQL, checksums, changelog, AUR e testes
-locais verdes. O que falta para uma release profissional não é feature; é
+locais verdes. O que faltava para uma release profissional não era feature; era
 **confiança na distribuição, compatibilidade e um updater que não se
 autossabote**.
 
-Os oito itens da seção [P0](#3-p0--bloqueadores) precisam ser resolvidos antes
-de taguear `v2.0.0`. Os itens da seção [P1](#4-p1--estabilidade-e-profissionalismo)
-podem entrar em uma `v2.0.0-rc.1` ou logo depois, mas alguns deles — semver,
-supply chain e testes E2E — são pré-requisitos para testar a própria release
-com segurança.
+As correções de código, workflows, documentação e licenciamento dos itens
+[P0](#3-p0--bloqueadores) e [P1](#4-p1--estabilidade-e-profissionalismo) foram
+aplicadas e testadas localmente para a `v2.0.8`. O que resta não é código: são
+configurações no GitHub (branch protection, environment/secrets, release
+imutável, permissões de Actions), decisões de programas de assinatura e testes
+E2E reais de update/rollback/instalador, listados na
+[seção 11](#11-pendências-de-configuração-e-processo).
 
 **Nenhum P0 exige cartão de crédito.** A assinatura que o Windows SmartScreen
 e o macOS Gatekeeper reconhecem nativamente é paga, mas ela não é a única
@@ -50,14 +54,14 @@ que é possível, o que não é, e como comunicar isso ao usuário sem enganá-l
 
 | ID | Bloqueador | Status |
 | --- | --- | --- |
-| P0.1 | Processo de release e governança do repositório | Feito em 2026-10-28, exceto release imutável e pin de Actions por SHA; falta o PR `dev → main` |
-| P0.2 | Confiança na distribuição, sem exigir assinatura paga | Aberto |
-| P0.3 | Assinatura do manifesto de atualização | Pronto no código e no workflow (job `release` assina após aprovação do environment); falta configurar environment e secrets no GitHub |
+| P0.1 | Processo de release e governança do repositório | Workflows com Actions por SHA e secrets da AUR no environment `release`; configuração do GitHub (PR `dev → main`, proteções, release imutável, secrets no environment, Actions restritas) é pendência de processo — ver seção 11 |
+| P0.2 | Confiança na distribuição, sem exigir assinatura paga | Resolvido no repositório: minisign, instruções de verificação, SBOM/atestados, notas de licença e canais de pacote documentados; sem Authenticode/notarização (orçamento zero) |
+| P0.3 | Assinatura do manifesto de atualização | Resolvido no código e no workflow (`release` assina após aprovação do environment e o updater falha fechado); falta confirmar secrets e release imutável no GitHub |
 | P0.4 | Updater do Windows quebrado no fallback | Resolvido no código; falta E2E em Windows real |
-| P0.5 | Segurança local e robustez do updater | Aberto |
-| P0.6 | Compatibilidade Linux (glibc) | Aberto |
-| P0.7 | Instalador pode corromper o PATH | Resolvido no código; validado no Wine |
-| P0.8 | Rollback e atualização atômica | Aberto |
+| P0.5 | Segurança local e robustez do updater | Resolvido no código e coberto por testes (`hardening_test.go`): temp privado 0600, timeout/limites/redirects, zip limitado e lock exclusivo |
+| P0.6 | Compatibilidade Linux (glibc) | Resolvido no workflow: build e teste em AlmaLinux 9 fixo por digest, checagem de GLIBC ≤ 2.34 e matriz documentada |
+| P0.7 | Instalador pode corromper o PATH | Resolvido no código; validado no Wine; job `windows-installer-smoke` no CI aguarda execução real |
+| P0.8 | Rollback e atualização atômica | Resolvido no código (`--rollback`, probe, troca atômica Unix, backup até sessão bem-sucedida); falta E2E real |
 
 ## 2. Estado atual
 
@@ -65,62 +69,59 @@ que é possível, o que não é, e como comunicar isso ao usuário sem enganá-l
 
 | Item | Estado | Evidência |
 | --- | --- | --- |
-| `main` vs `dev` | `main` está **148 commits atrás** de `dev` | `git rev-list --left-right --count origin/main...origin/dev` → `0 148` |
-| Tag `v2.0.0` | **não existe** | `git ls-remote --tags origin` vai até `v1.8.7` |
-| PR aberto para a v2 | **nenhum** | `gh pr list --state open` → vazio |
-| Testes locais | **passam** | `go test -short -count=1 ./...` |
+| `main` vs `dev` | `main` ainda está atrás de `dev`; sincronizar via PR antes de taguear | `git rev-list --left-right --count origin/main...origin/dev` |
+| Tag `v2.0.8` | **não existe**; última publicada é `v2.0.7` | `gh release list`, `git tag` |
+| PR aberto para a v2.0.8 | verificar antes do merge | `gh pr list --state open` |
+| Testes locais | **passam** | `env -u NO_COLOR TERM=xterm-256color go test -short -count=1 ./...` |
 | `gofmt` / `go vet` | **limpos** | `gofmt -l .` vazio; `go vet ./...` sem saída |
-| Vulnerabilidades alcançáveis | **0** | `govulncheck ./...` |
-| CI | **verde** no `dev` | últimos runs de CI/CodeQL concluídos com sucesso |
+| Vulnerabilidades alcançáveis | **0** na última auditoria | `govulncheck ./...` |
+| CI | workflows endurecidos localmente; aguardando push/run | `.github/workflows/ci.yml` |
 | Cobertura mínima | 66% no CI | `.github/workflows/ci.yml` |
 
 ### 2.2 Releases e assinatura
 
 | Item | Estado | Evidência |
 | --- | --- | --- |
-| Release mais recente | `v1.8.7`, publicada em 2026-09-15 | `gh release list` |
-| Binário Windows | **sem Authenticode** | Security Directory do PE = 0 em `goanime-windows-amd64.exe` |
-| Instalador Windows | **sem Authenticode** | Security Directory do PE = 0 em `GoAnime-Installer-1.8.7.exe` |
-| macOS | **sem Developer ID/notarização** | não há `codesign`/`notarytool` nos workflows |
-| Checksums | SHA-256 e SHA-512 publicados | `checksums-sha256.txt`, `checksums-sha512.txt` |
-| Assinatura dos checksums | **nenhuma** | não há `.minisig`, `.sig` ou bundle cosign |
-| SBOM | **nenhum** | nenhum workflow gera SPDX/CycloneDX |
-| Attestations | **nenhuma** | API de attestations retorna 404 |
-| Release imutável | **não** | `immutable: false` na API |
-| `mpv` Windows no build | **`latest` sem hash** | `.github/workflows/release.yml` busca `shinchiro/mpv-winbuild-cmake/releases/latest` e executa o binário no CI |
+| Release mais recente | `v2.0.7`, publicada em 2026-12-23 | `gh release list` |
+| Binário Windows | **sem Authenticode** (documentado) | Security Directory do PE = 0 |
+| Instalador Windows | **sem Authenticode** (documentado) | Security Directory do PE = 0 |
+| macOS | **sem Developer ID/notarização** (documentado) | não há `codesign`/`notarytool` nos workflows |
+| Checksums | SHA-256, SHA-512 e `.minisig` no workflow | `release.yml` assina `checksums-sha256.txt` com minisign |
+| Assinatura dos checksums | **minisign** com chave pública embutida no updater | `internal/updater/minisign.go`, job `release` |
+| SBOM | **SPDX JSON** (`goanime-<version>.spdx.json`) gerado por Syft fixo | job `release` (`anchore/sbom-action@v0.24.4`, Syft v1.58.0) |
+| Attestations | **proveniência SLSA + SBOM SPDX** para os assets e verificação pós-release | `actions/attest-build-provenance`, `actions/attest`, job `verify-release` |
+| Release imutável | workflow publica draft e depois publica (compatível com imutável); ativação no repositório é configuração pendente | `release.yml` + seção 11 |
+| `mpv` Windows no build | **fixo**: `zhongfly/mpv-winbuild` `2027-01-01-d24e7fb002`, `mpv-x86_64-20270101-git-d24e7fb002.7z`, SHA-256 `a61c2b9228e5c514903abefd5851bfe0bbf6038fe3f5a30354f832e705fd1a22`, conferido antes de extrair | `ci.yml` e `release.yml` (`MPV_WINDOWS_*`) |
+| Containers de release | AlmaLinux 9 e Arch Linux fixos por digest | `ci.yml`, `release.yml` |
 
 ### 2.3 Configurações do repositório
 
 | Item | Estado | Evidência |
 | --- | --- | --- |
-| Branch protection | **ativa** (ruleset `protect main`: PR + 5 checks, sem force-push nem deleção) | `gh api repos/alvarorichard/GoAnime/rulesets` |
-| Ruleset `procted` | **removido**, substituído por `protect main`, `protect dev` e `protect release tags` | idem |
-| Tags protegidas | **sim** (`v*`: só admin cria; mover, atualizar e apagar bloqueados) | ruleset `protect release tags` |
-| Secret scanning | **ligado** | `security_and_analysis.secret_scanning.status = enabled` |
-| Push protection | **ligado** | `secret_scanning_push_protection.status = enabled` |
-| Dependabot security updates | **ligado** | `dependabot_security_updates.status = enabled` |
-| Environments | **`release`**: reviewer obrigatório, só tags `v*`; guarda a chave minisign e os secrets da AUR | `gh api repos/alvarorichard/GoAnime/environments` |
-| Actions permitidas | **todas**, sem exigência de SHA | `allowed_actions: all`, `sha_pinning_required: false` |
+| Branch protection | verificar/confirmar no GitHub antes do tag (ruleset `protect main`, `protect dev`) | `gh api repos/alvarorichard/GoAnime/rulesets` |
+| Tags protegidas | verificar/confirmar (`v*`: só admin cria; mover, atualizar e apagar bloqueados) | ruleset `protect release tags` |
+| Secret scanning / push protection / Dependabot | confirmar ativos | `gh api repos/alvarorichard/GoAnime` |
+| Environments | workflow exige `environment: release` nos jobs `release`, `verify-release` e `aur-publish`; confirmar reviewer, regra de tag `v*`, secrets `MINISIGN_*` e `AUR_*` apenas nesse environment | `gh api repos/alvarorichard/GoAnime/environments` |
+| Actions permitidas | workflows usam Actions por SHA; `sha_pinning_required` no GitHub é configuração pendente | `ci.yml`, `release.yml`, `source-health.yml`, `codeql.yml` |
 | Permissões padrão do workflow | `read` | bom |
-| Chave SSH da AUR | secret de repositório | acessível a qualquer workflow; não está em environment protegido |
+| Chave SSH da AUR | usada apenas no job `aur-publish` com `environment: release`; confirmar que o secret está no environment e rotacionar se necessário | `release.yml` |
 
 ### 2.4 Compatibilidade observada
 
 | Item | Estado | Evidência |
 | --- | --- | --- |
-| Linux x86_64 | exige **glibc 2.34** | maior símbolo `GLIBC_*` em `objdump -T goanime-linux-amd64` |
-| Linux arm64 | exige **glibc 2.34** | mesmo comando no binário arm64 |
-| Windows | PE x86-64, UCRT, Windows 10+ | `objdump -p` |
-| macOS | universal x86_64 + arm64 | `file goanime-darwin-universal` |
+| Linux x86_64 | exige **glibc 2.34** | build em AlmaLinux 9 fixo; checagem `objdump -T` no CI/release |
+| Linux arm64 | exige **glibc 2.34** | mesmo build/checagem |
+| Windows | PE x86-64, UCRT, Windows 10+ | workflow `build` e README |
+| macOS | universal x86_64 + arm64, alvo **13.0** | `MACOSX_DEPLOYMENT_TARGET=13.0` e `otool -l` (`LC_BUILD_VERSION minos 13.0`) nos dois slices |
 
-O build Linux do release usa `ubuntu-latest` com `CGO_ENABLED=1`
-(`.github/workflows/release.yml`), então a v2 tende a exigir glibc igual ou
-mais nova que a v1.8.7. Debian 11, Ubuntu 20.04 e RHEL 8 não rodam o binário
-atual.
+Os builds Linux de CI e release rodam em `almalinux@sha256:02df05719ef287ebd0df0a1eedb9172a00bd70703aed7b25660e426b8e0d6047`
+(AlmaLinux 9) e recusam qualquer símbolo acima de `GLIBC_2.34`. O README
+documenta a matriz mínima (Linux glibc 2.34, macOS 13.0, Windows 10).
 
 ## Caminho de custo zero
 
-> **Resumo:** dá para lançar a v2.0.0 sem pagar assinatura. O Windows pode
+> **Resumo:** dá para lançar a v2.0.8 sem pagar assinatura. O Windows pode
 > mostrar aviso do SmartScreen e o macOS pode bloquear download pelo
 > navegador; a release será verificável por minisign/attestations e
 > distribuída por Scoop, winget e Homebrew. Nenhum item obrigatório deste
@@ -346,13 +347,18 @@ Regras:
 | Apple Developer Program | fora do escopo; US$ 99/ano |
 | Authenticode pago | fora do escopo; só se os programas gratuitos negarem |
 
-**Total para a v2.0.0: R$ 0,00.** O que não é gratuito é a assinatura
+**Total para a v2.0.8: R$ 0,00.** O que não é gratuito é a assinatura
 reconhecida nativamente pelo Windows e pelo macOS; o plano entrega
 autenticidade do update, proveniência e canais de distribuição sem ela.
 
 ## 3. P0 — bloqueadores
 
 ### P0.1 — Processo de release e governança do repositório
+
+**Status (2027-01-01):** workflows agora fixam Actions por SHA, usam containers
+por digest e mantêm os jobs de release/verificação/AUR em `environment: release`.
+Branch protection, environment/secrets, release imutável e restrição de Actions
+no GitHub continuam sendo configuração de repositório (seção 11).
 
 #### P0.1 — Problema
 
@@ -386,9 +392,15 @@ pacote AUR) sem revisão. É o risco mais grave do processo inteiro.
 - `main` só recebe merge via PR com checks obrigatórios.
 - Tag `v*` só pode ser criada por maintainer.
 - O job de release e o de AUR exigem aprovação do environment.
-- Tag `v2.0.0` aponta para um commit da `main`.
+- Tag `v2.0.8` aponta para um commit da `main`.
 
 ### P0.2 — Confiança na distribuição (sem assinatura paga)
+
+**Status (2027-01-01):** resolvido no repositório: README/README_pt-br com
+instruções de SHA-256, minisign e `gh attestation verify`; release notes geradas
+com as mesmas instruções; SBOM e atestados no workflow; `THIRD_PARTY_NOTICES`
+nos assets e no instalador. Authenticode/notarização seguem fora do orçamento;
+SignPath/OSSign não foram aplicados (decisão pendente, não bloqueia a release).
 
 #### P0.2 — Problema
 
@@ -463,6 +475,13 @@ que o usuário consiga verificar a origem e o conteúdo do download.
 
 ### P0.3 — Assinatura do manifesto de atualização
 
+**Status (2027-01-01):** implementado e coberto por testes: o job `release`
+assina `checksums-sha256.txt` com minisign após aprovação do environment, o
+updater valida a assinatura contra a chave pública embutida antes de ler os
+checksums e falha fechado. `docs/AUTO_UPDATE.md` foi atualizado. Confirmar
+secrets `MINISIGN_SECRET_KEY`/`MINISIGN_PASSWORD` e release imutável no GitHub
+(seção 11).
+
 #### P0.3 — Problema
 
 O updater baixa `checksums-sha256.txt` do **mesmo release** e compara o hash
@@ -502,6 +521,10 @@ Atualize também o `docs/AUTO_UPDATE.md`, que hoje descreve apenas o checksum.
 - `gh attestation verify` ou `minisign -Vm` funciona nos artefatos publicados.
 
 ### P0.4 — Updater do Windows quebrado no fallback
+
+**Status (2027-01-01):** resolvido no código e coberto pelos testes do updater
+(inclusive helper Windows com `certutil` simulado). Os itens de E2E em Windows
+real continuam abertos na seção 11.
 
 #### P0.4 — Problema
 
@@ -563,6 +586,13 @@ Implementado em `internal/updater/updater.go`:
 
 ### P0.5 — Segurança local e robustez do updater
 
+**Status (2027-01-01):** resolvido em `internal/updater`: `os.CreateTemp`
+privado (`0600`), URLs/redirects HTTPS de hosts GitHub revalidados, timeout de
+10 min, limite de 512 MiB (download e zip) com rejeição em vez de truncamento,
+troca atômica Unix (`fsync` + `rename`), probe `--version` antes da troca e lock
+exclusivo por executável (`ErrUpdateInProgress`). Coberto por
+`internal/updater/hardening_test.go` e testes de fluxo.
+
 #### P0.5 — Problema
 
 - `safeTempFile` (`internal/updater/updater.go:561`) usa nome fixo em
@@ -601,6 +631,12 @@ Implementado em `internal/updater/updater.go`:
 
 ### P0.6 — Compatibilidade Linux
 
+**Status (2027-01-01):** resolvido no CI/release: binários Linux são
+compilados em AlmaLinux 9 fixo por digest (`gcc` e `git` no container, GOROOT
+do host montado read-only), checados para `GLIBC_2.34` ou anterior e iniciados
+na mesma imagem. O README e as release notes documentam glibc 2.34.
+`.deb`/`.rpm` e build musl continuam opcionais/pendentes (seção 11).
+
 #### P0.6 — Problema
 
 O binário v1.8.7 exige `GLIBC_2.34`. O release é construído em
@@ -630,6 +666,10 @@ recebe `GLIBC_2.34 not found` e não consegue nem abrir o app.
 - A página de release diz claramente “Linux mínimo: glibc X”.
 
 ### P0.7 — Instalador pode corromper o PATH
+
+**Status (2027-01-01):** resolvido no código; o job
+`windows-installer-smoke` existe no CI e aguarda o primeiro run verde em
+`windows-latest` (seção 11).
 
 #### P0.7 — Problema
 
@@ -694,6 +734,12 @@ Implementado em `build/install.iss`:
 
 ### P0.8 — Rollback e atualização atômica
 
+**Status (2027-01-01):** resolvido no código: `goanime --rollback` restaura o
+backup com lock exclusivo e probe prévio (Unix); troca atômica com `fsync` e
+`rename`; backup mantido até `CleanupAfterUpdate` rodar após uma sessão normal
+bem-sucedida; marcador e artefatos limpos só depois disso. Coberto por testes;
+falta E2E real de update/rollback (seção 11).
+
 #### P0.8 — Problema
 
 - O backup é apagado logo após o sucesso.
@@ -725,6 +771,10 @@ Implementado em `build/install.iss`:
 
 ### P1.1 — Semver
 
+**Status (2027-01-01):** resolvido em `internal/updater/updater.go` e coberto
+por testes: comparação SemVer 2.0 com pré-release/build metadata e tolerância
+para versões históricas (`v`, partes variáveis, zeros à esquerda).
+
 `isVersionNewer` (`internal/updater/updater.go:394`) compara partes com
 `strconv.Atoi`. Isso falha para pré-release e build metadata:
 
@@ -741,6 +791,14 @@ consegue atualizar para o stable. Corrija antes de qualquer RC.
 
 ### P1.2 — Supply chain do build
 
+**Status (2027-01-01):** resolvido no repositório: Actions por SHA em todos os
+workflows; containers AlmaLinux 9 e Arch por digest; mpv Windows fixo em
+`zhongfly/mpv-winbuild` `2027-01-01-d24e7fb002` com SHA-256 conferido antes da
+extração; SBOM SPDX; attestations de proveniência e SBOM; release em draft e
+publicação para suportar releases imutáveis; job `verify-release` baixa os
+assets publicados e verifica checksums, minisign e attestations. Ativar release
+imutável e `sha_pinning_required` no GitHub é configuração (seção 11).
+
 - O mpv do Windows é baixado de `releases/latest` e executado no CI sem hash
   (`.github/workflows/release.yml:331` em diante). Pin de versão + SHA-256, ou
   verificação de attestation do upstream.
@@ -755,6 +813,12 @@ para SPDX/CycloneDX; releases imutáveis; job de verificação que baixa os
 assets publicados e confere assinatura/checksum.
 
 ### P1.3 — Testes E2E da release
+
+**Status (2027-01-01):** parcial. O workflow de release inicia cada binário
+(Windows/Linux/macOS; Linux também em AlmaLinux 9), verifica alvo macOS,
+checksums/minisign/attestations pós-release, e o CI tem o smoke do instalador
+Windows; ainda faltam o primeiro run verde e o E2E real de update/rollback em
+Windows/macOS/Linux e instalação/pacotes (seção 11).
 
 O job de release roda apenas `go test -short` no Linux e um `--version` do
 binário universal macOS. Ele não testa os outros artefatos, a instalação, o
@@ -777,11 +841,16 @@ Adicionar uma matriz de smoke/E2E:
 - [ ] Verificação de checksum e status Authenticode do instalador no CI
   (job acima; aguarda o primeiro run verde).
 - [ ] `goanime --version` e `--help` em cada binário publicado.
-- [ ] Update real de `v1.8.7` para `v2.0.0` em Windows, macOS e Linux.
+- [ ] Update real de `v2.0.7` para `v2.0.8` em Windows, macOS e Linux.
 - [ ] Rollback forçado.
 - [ ] Verificação de assinatura e checksum dos assets baixados do release.
 
 ### P1.4 — Gerenciadores de pacote
+
+**Status (2027-01-01):** parcial. AUR permanece suportada (workflow com imagem
+Arch fixa por digest e `environment: release`), e o README documenta como
+atualizar por canal. Homebrew tap, Scoop, winget, `.deb`/`.rpm` e recusa de
+`--update` em instalação gerenciada continuam pendentes (seção 11).
 
 Hoje, de pacote binário gerenciado, só a AUR é suportada. O restante é
 `curl + sudo` (ou `go install`), e o updater não detecta instalações
@@ -804,6 +873,10 @@ Priorize **Scoop + winget** no Windows e **Homebrew** no macOS.
 
 ### P1.5 — Diagnóstico e suporte
 
+**Status (2027-01-01):** parcial. `SECURITY.md` criado e template de issue
+atualizado (13 fontes, update/rollback, overrides, `v2.0.8`). `--doctor`,
+rotação/retenção de logs e crash report opt-in continuam pendentes.
+
 - `goanime --doctor`: versão, OS/arch, glibc/macOS/Windows, caminho e versão
   do mpv, ffmpeg, yt-dlp, paths de config/log, conectividade e últimas linhas
   de log.
@@ -814,6 +887,11 @@ Priorize **Scoop + winget** no Windows e **Homebrew** no macOS.
 - Template de issue pedindo o output do `--doctor`.
 
 ### P1.6 — Licenças de terceiros
+
+**Status (2027-01-01):** resolvido no repositório: `THIRD_PARTY_NOTICES` inclui
+textos MIT/GPL-2.0/LGPL-2.1/OFL, avisos do Windows Terminal/fontes/Noto/cfsolve
+e oferta de source do mpv; o arquivo é publicado nos assets (com checksum) e
+instalado ao lado do `goanime.exe` no instalador Windows.
 
 O projeto redistribui:
 
@@ -827,6 +905,12 @@ arquivos de release. Isso é exigência legal e também requisito de entrada em
 Homebrew, winget e ambientes corporativos.
 
 ### P1.7 — Estabilidade percebida das fontes
+
+**Status (2027-01-01):** parcial. A verificação ao vivo de 2027-01-01 mostrou 11
+fontes saudáveis/executando; Goyabu e Pomfy retornaram HTTP 403/challenge.
+`docs/SOURCES.md`, README e changelog registram o estado atual, o fallback de
+chave pública do TMDB e `GOANIME_POMFY_URL`. Kill-switch remoto/assinado
+continua pendente (seção 11).
 
 As issues #206 e #176 mostram fontes quebrando e usuários sem playback. Um
 binário impecável não parece “estável” se a fonte não abre.
@@ -845,15 +929,24 @@ binário impecável não parece “estável” se a fonte não abre.
 | 2. Updater | P0.4, P0.5, P0.8 e P1.1 | Update confiável e com rollback |
 | 3. Confiança | P0.2, P0.3 e P1.2 | Update autenticado, proveniência e, se aprovado, Authenticode |
 | 4. Compatibilidade | P0.6, P0.7 e P1.4 | Linux antigo, PATH e pacotes |
-| 5. RC | P1.3, matriz E2E, `v2.0.0-rc.1` | Update real validado |
-| 6. Stable | `v2.0.0`, monitoramento e post-mortem | Release pública |
+| 5. Validação | P1.3, matriz E2E, smoke verde | Update real validado |
+| 6. Release | `v2.0.8`, monitoramento e post-mortem | Release pública |
 
 Estimativa grosseira: **1 a 2 semanas** de trabalho técnico. A aprovação do
 SignPath/OSSign pode levar mais e **não bloqueia a release**; publique com o
 caminho de custo zero e assine o release seguinte se a aprovação chegar. O
 caminho crítico é código, compatibilidade e testes — não certificado.
 
+**Status (2027-01-01):** fases 2 (updater), 3 (confiança), 4 (compatibilidade e
+instalador) e a parte de código/documentação da fase 6 estão concluídas para a
+`v2.0.8`. Fase 1 (governança no GitHub), fase 5 (E2E real e smoke verde) e a
+publicação da `v2.0.8` continuam pendentes — ver seção 11.
+
 ## 6. Definition of Done
+
+> Itens `[x]` estão implementados/validados no repositório em 2027-01-01; itens
+> `[ ]` são configuração do GitHub, verificação real/E2E ou features futuras
+> listadas na seção 11.
 
 ### Governança
 
@@ -869,46 +962,48 @@ caminho crítico é código, compatibilidade e testes — não certificado.
 - [ ] SignPath Foundation e OSSign aplicados; decisão registrada.
 - [ ] Se aprovado: `.exe` e instalador Windows com Authenticode e timestamp;
       `Get-AuthenticodeSignature` retorna `Valid`.
-- [ ] Se não aprovado: ZIP portátil, Scoop e winget são o caminho principal;
-      README e release notes explicam que o binário não é assinado e como
-      verificar hash/minisign.
-- [ ] macOS sem alegação de notarização; Homebrew e `go install` testados;
-      instruções de quarentena explícitas.
-- [ ] `checksums-sha256.txt` assinado com minisign/cosign.
-- [ ] Chave pública embutida no updater; falha fechada.
-- [ ] Release imutável.
-- [ ] SBOM e attestations publicados.
-- [ ] Nenhum artefato autoassinado ou instrução para desativar
+- [x] README e release notes explicam que o binário é não assinado e como
+      verificar hash, minisign e attestations.
+- [ ] ZIP portátil, Scoop e winget são o caminho principal (ver P1.4).
+- [x] macOS sem alegação de notarização; instruções de quarentena explícitas.
+- [ ] Homebrew e `go install` instalados/testados em matriz real (ver P1.3).
+- [x] `checksums-sha256.txt` assinado com minisign.
+- [x] Chave pública embutida no updater; falha fechada.
+- [x] Workflow preparado para release imutável (draft → upload → publish).
+- [ ] Release imutável ativada no repositório.
+- [x] SBOM SPDX e attestations no workflow + verificação pós-release.
+- [x] Nenhum artefato autoassinado ou instrução para desativar
       SmartScreen/Gatekeeper.
 
 ### Updater
 
-- [ ] Semver correto para RC, stable e build metadata.
-- [ ] Temp file privado e sem symlink.
-- [ ] Timeout, limite de tamanho e redirects validados.
-- [ ] Backup mantido até o primeiro start OK.
-- [ ] `--rollback` funcional.
+- [x] Semver correto para RC, stable e build metadata.
+- [x] Temp file privado e sem symlink.
+- [x] Timeout, limite de tamanho e redirects validados.
+- [x] Backup mantido até o primeiro start/sessão OK.
+- [x] `--rollback` funcional e coberto por testes.
 - [ ] Windows: portátil, Scoop e winget atualizam sem admin; o instalador
       per-user também atualiza sem intervenção manual.
-- [ ] Teste E2E de update em Windows 10/11, macOS Intel/ARM e Linux.
+- [ ] Teste E2E de update e rollback em Windows 10/11, macOS Intel/ARM e Linux.
 
 ### Compatibilidade e pacotes
 
-- [ ] Linux roda na glibc mínima documentada.
-- [ ] `.deb`/`.rpm` publicados ou matriz mínima explicitamente documentada.
-- [ ] Instalação silenciosa no Windows não altera o PATH além do esperado.
-- [ ] Desinstalação remove apenas o que instalou.
-- [ ] AUR, Homebrew, winget, Scoop e `go install` documentados.
+- [x] Linux roda na glibc mínima documentada (2.34, AlmaLinux 9).
+- [x] Matriz mínima de plataformas explicitamente documentada.
+- [x] Instalação silenciosa no Windows altera o PATH apenas com as entradas
+      esperadas (validado no Wine; smoke no CI aguarda run verde).
+- [x] Desinstalação remove apenas o que instalou (validado no Wine).
+- [ ] AUR, Homebrew, winget, Scoop e `go install` documentados/implementados.
 - [ ] `--update` recusa instalações gerenciadas.
 
 ### Documentação e suporte
 
-- [ ] `SECURITY.md`.
-- [ ] Matriz de plataformas suportadas.
-- [ ] `THIRD_PARTY_NOTICES` e licenças no release.
+- [x] `SECURITY.md`.
+- [x] Matriz de plataformas suportadas.
+- [x] `THIRD_PARTY_NOTICES` e licenças no release/instalador.
 - [ ] `--doctor`.
-- [ ] Release notes com “known issues” e instruções de rollback.
-- [ ] Template de issue atualizado.
+- [x] Release notes com “known issues” e instruções de rollback.
+- [x] Template de issue atualizado.
 
 ## 7. Matriz de teste mínima
 
@@ -938,7 +1033,7 @@ gosec -exclude-generated ./...
 
 # Release atual
 gh release list
-gh release view v1.8.7 --json assets
+gh release view v2.0.7 --json assets
 gh api repos/alvarorichard/GoAnime/releases/latest --jq '{tag_name,immutable,prerelease}'
 
 # Proteções e segurança do repo
@@ -953,10 +1048,11 @@ objdump -T goanime-linux-amd64 | grep -o 'GLIBC_[0-9.]*' | sort -Vu | tail
 # Confiança da release (custo zero)
 minisign -Vm checksums-sha256.txt -p goanime.pub
 gh attestation verify goanime-linux-amd64.tar.gz --repo alvarorichard/GoAnime
+gh attestation verify goanime-linux-amd64.tar.gz --repo alvarorichard/GoAnime --predicate-type https://spdx.dev/Document/v2.3
 
 # Assinatura Windows, se SignPath/OSSign aprovar (PE)
-objdump -x GoAnime-Installer-2.0.0.exe | grep -i "Security Directory"
-powershell -c "Get-AuthenticodeSignature .\GoAnime-Installer-2.0.0.exe | Format-List"
+objdump -x GoAnime-Installer-2.0.8.exe | grep -i "Security Directory"
+powershell -c "Get-AuthenticodeSignature .\GoAnime-Installer-2.0.8.exe | Format-List"
 ```
 
 ## 9. Runbook de incidente
@@ -977,8 +1073,12 @@ Se uma release ruim for publicada:
 ## 10. Referências
 
 - [Atualização automática](AUTO_UPDATE.md)
+- [Fontes](SOURCES.md)
+- [cfsolve](CFSOLVE.md)
 - [Guia de desenvolvimento](Development.md)
 - [Opções de build](BUILD_OPTIONS.md)
+- [Política de segurança](../SECURITY.md)
+- [Avisos de terceiros](../THIRD_PARTY_NOTICES)
 - [Updater](../internal/updater/updater.go)
 - [Workflow de release](../.github/workflows/release.yml)
 - [Workflow de CI](../.github/workflows/ci.yml)
@@ -990,4 +1090,39 @@ Se uma release ruim for publicada:
 - [minisign](https://jedisct1.github.io/minisign/)
 - [Scoop](https://scoop.sh/) e [winget](https://learn.microsoft.com/en-us/windows/package-manager/)
 - [Homebrew](https://brew.sh/)
-- `SECURITY.md` *(criar na raiz do repositório)*
+
+## 11. Pendências de configuração e processo
+
+Estas pendências não são código deste repositório; precisam ser aplicadas ou
+verificadas no GitHub antes de taguear a `v2.0.8` (operações remotas somente
+com confirmação explícita):
+
+1. **Governança/PR:** abrir PR `dev → main` com CI verde, fazer merge e criar a
+   tag `v2.0.8` a partir da `main`. Confirmar rulesets `protect main`,
+   `protect dev` e `protect release tags`.
+2. **Environment `release`:** reviewer obrigatório, regra de tag `v*`, secrets
+   `MINISIGN_SECRET_KEY`, `MINISIGN_PASSWORD`, `AUR_SSH_PRIVATE_KEY`,
+   `AUR_USERNAME` e `AUR_EMAIL` apenas nesse environment; rotacionar a chave
+   AUR se necessário.
+3. **Release imutável:** ativar no repositório. O workflow já cria draft, envia
+   todos os assets e só depois publica; o job `verify-release` rebaixa os
+   assets publicados e falha se checksums, minisign ou attestations não
+   conferirem.
+4. **Actions:** ativar `sha_pinning_required` e revisar `allowed_actions`. Todos
+   os workflows do repositório já usam SHAs completos e containers por digest.
+5. **Assinatura de sistema:** aplicar/decidir SignPath Foundation e OSSign e
+   registrar a resposta. Sem aprovação, manter o caminho de custo zero
+   (binários sem Authenticode/notarização, já comunicado no README e nas notas).
+6. **E2E/smoke:** acompanhar o primeiro run verde do CI, incluindo
+   `windows-installer-smoke` e os builds Linux/macOS; testar update e rollback
+   reais em Windows 10/11, macOS 13+ (Intel/ARM) e Linux; conferir os assets
+   publicados com `minisign` e `gh attestation verify`.
+7. **Canais de pacote:** Homebrew tap, Scoop, winget, `.deb`/`.rpm` e detecção
+   de instalação gerenciada para recusar `--update` ficam para depois da
+   `v2.0.8`.
+8. **Diagnóstico/kill-switch:** `--doctor`, rotação de logs, crash report
+   opt-in e kill-switch remoto assinado ficam para a próxima iteração.
+9. **Verificação local antes de push/tag:** `gofmt -l .`, `go vet ./...`,
+   `env -u NO_COLOR TERM=xterm-256color go test -short -count=1 ./...`, revisão
+   do diff e commit local. Push, PR, merge, tag e publicação exigem confirmação
+   explícita.

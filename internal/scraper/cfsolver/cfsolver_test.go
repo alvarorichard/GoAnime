@@ -123,26 +123,16 @@ func isolate(t *testing.T) {
 	t.Setenv("LocalAppData", t.TempDir())
 }
 
-func TestDiscoverFindsBinaryInConfigFolderWithEmbeddedProfile(t *testing.T) {
+func TestDiscoverUsesConfiguredBinaryAndEmbeddedProfile(t *testing.T) {
 	isolate(t)
-	cfg, err := os.UserConfigDir()
-	if err != nil {
-		t.Skip(err)
-	}
-	dir := filepath.Join(cfg, "goanime", "cfsolve")
-	if err := os.MkdirAll(dir, 0o750); err != nil {
-		t.Fatal(err)
-	}
-	name := "challenge"
-	if err := os.WriteFile(filepath.Join(dir, name), []byte("#!/bin/sh\n"), 0o700); err != nil {
-		t.Fatal(err)
-	}
+	s := fakeTool(t, "true")
+	t.Setenv(envBin, s.Bin)
 	got, ok := Discover()
 	if !ok {
-		t.Fatal("a binary in the config folder was not found")
+		t.Fatal("the binary named by GOANIME_CFSOLVE_BIN was not found")
 	}
-	if filepath.Base(got.Bin) != name {
-		t.Errorf("Bin = %q", got.Bin)
+	if got.Bin != s.Bin {
+		t.Errorf("Bin = %q, want %q", got.Bin, s.Bin)
 	}
 	// The profile came from the embedded copy, not from anything the user set up.
 	ua, err := got.userAgent()
@@ -296,32 +286,42 @@ func TestSolveChallengeProfileMismatchIsActionable(t *testing.T) {
 	}
 }
 
-// A cfsolve an earlier GoAnime left in the config folder must not be used: only
-// GOANIME_CFSOLVE_BIN turns the tool on.
+// A cfsolve an earlier GoAnime left in the config folder, or one on PATH, must
+// not be used: only GOANIME_CFSOLVE_BIN turns the tool on.
 func TestRegisterConfiguredNeedsTheVariable(t *testing.T) {
-	cfg := t.TempDir()
-	for _, key := range []string{"HOME", "XDG_CONFIG_HOME", "XDG_CACHE_HOME", "AppData", "LocalAppData"} {
-		t.Setenv(key, cfg)
-	}
+	isolate(t)
 	t.Cleanup(func() { netx.RegisterChallengeSolver(nil) })
 	netx.RegisterChallengeSolver(nil)
-	dir, err := os.UserConfigDir()
+
+	cfg, err := os.UserConfigDir()
 	if err != nil {
 		t.Fatal(err)
 	}
-	bin := filepath.Join(dir, "goanime", "cfsolve", localBinaryName(runtime.GOOS))
-	if err := os.MkdirAll(filepath.Dir(bin), 0o750); err != nil {
+	leftover := filepath.Join(cfg, "goanime", "cfsolve", "challenge")
+	if runtime.GOOS == "windows" {
+		leftover += ".exe"
+	}
+	if err := os.MkdirAll(filepath.Dir(leftover), 0o750); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(bin, []byte("x"), 0o600); err != nil {
+	if err := os.WriteFile(leftover, []byte("#!/bin/sh\n"), 0o700); err != nil {
 		t.Fatal(err)
 	}
+	pathDir := t.TempDir()
+	onPath := filepath.Join(pathDir, "challenge")
+	if runtime.GOOS == "windows" {
+		onPath += ".exe"
+	}
+	if err := os.WriteFile(onPath, []byte("#!/bin/sh\n"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", pathDir)
 
 	t.Setenv(envBin, "")
-	if RegisterConfigured() || netx.ChallengeSolverAvailable() {
+	if RegisterConfigured() || Register() || netx.ChallengeSolverAvailable() {
 		t.Error("a leftover cfsolve was registered without GOANIME_CFSOLVE_BIN")
 	}
-	t.Setenv(envBin, bin)
+	t.Setenv(envBin, leftover)
 	if !RegisterConfigured() || !netx.ChallengeSolverAvailable() {
 		t.Error("GOANIME_CFSOLVE_BIN did not register the binary it names")
 	}
