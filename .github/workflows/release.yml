@@ -1016,7 +1016,7 @@ jobs:
       - name: Generate .SRCINFO
         if: steps.check-secrets.outputs.has_secrets == 'true'
         # Pinned Arch Linux image digest.
-        uses: docker://archlinux@sha256:2ae190ae22928877ca9c8c3b6f4843db3462597fea2c376958402e15715f731c
+        uses: docker://archlinux@sha256:2ae190ae22928877ca9c8c3b6f4843db3462597fea2c376958402e05715f731c
         with:
           entrypoint: bash
           args: -c "pacman -Sy --noconfirm pacman-contrib base-devel && useradd -m builder && chown -R builder:builder /github/workspace && su builder -c 'cd /github/workspace/aur/goanime && makepkg --printsrcinfo > .SRCINFO && cat .SRCINFO'"
