@@ -68,7 +68,7 @@ func newFakeSources() *fakeSources {
 	return &fakeSources{rows: []SourceRow{
 		{ID: "AnimeFire", Name: "AnimeFire", On: true},
 		{ID: "HiAnime", Name: "HiAnime", On: true},
-		{ID: "Goyabu", Name: "Goyabu", On: false, Note: "off by default; needs cfsolve"},
+		{ID: "Goyabu", Name: "Goyabu", On: false, Note: "off by default; blocked by Cloudflare"},
 		{ID: "TopCine", Name: "TopCine", On: false, Locked: true, Note: "locked by GOANIME_DISABLED_SOURCES"},
 	}}
 }
@@ -278,7 +278,7 @@ func TestSourcesPanelView(t *testing.T) {
 	assert.Contains(t, out, "saved as you make them", "tells the user there is no apply step")
 	assert.Contains(t, out, "[x] AnimeFire")
 	assert.Contains(t, out, "[ ] Goyabu")
-	assert.Contains(t, out, "off by default; needs cfsolve")
+	assert.Contains(t, out, "off by default; blocked by Cloudflare")
 	assert.Contains(t, out, "locked by GOANIME_DISABLED_SOURCES")
 	assert.Contains(t, out, "2 of 4 on")
 	assert.NotContains(t, out, "No source is on")

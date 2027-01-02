@@ -14,14 +14,15 @@ import (
 	"os"
 	"regexp"
 	"strings"
+	"time"
 
 	"github.com/alvarorichard/Goanime/v2/internal/scraper/netx"
 )
 
-// Since 2026-11-02 the site lists, next to the Turnstile player, a RedeFlixApi
-// player page (redeflixapi.bar/filme/<tmdb>). It has no Turnstile: the page
-// hands every visitor a signed ticket, and the player's own script trades it in
-// two POSTs, exactly as a browser does:
+// Since 2026-11-02 the site lists, next to the streambetter player, a
+// RedeFlixApi player page (redeflixapi.bar/filme/<tmdb>). It has no Turnstile:
+// the page hands every visitor a signed ticket, and the player's own script
+// trades it in two POSTs, exactly as a browser does:
 //
 //  1. <origin>/playback-resolve.php  {ticket, server}  ->  {launchTicket, nextTicket}
 //  2. <origin>/playerkys/source.php  {launchTicket}    ->  {url}
@@ -34,31 +35,44 @@ import (
 // The host is not hard-coded: the catalog's server list says where the player
 // is, and ResolveRedeflix recognizes the format from the page itself.
 
+const (
+	playerHTTPTimeout  = 20 * time.Second
+	redeflixSourcePath = "/playerkys/source.php"
+	redeflixShellPath  = "/playerkys/index.html"
+	maxPlayerJSONBytes = 1 << 20
+)
+
 // ErrNotRedeflixPlayer means the page is not in the RedeFlixApi format, so the
-// caller should try the Turnstile path.
+// caller should keep its usual fallback path.
 var ErrNotRedeflixPlayer = errors.New("pobreflix: the player page is not a RedeFlixApi player")
+
+// ErrPlayerRefused is the player answering 403: it will not serve this client,
+// so the caller should move on to another server.
+var ErrPlayerRefused = errors.New("pobreflix: the player refused the request")
+
+// Stream is one playable file found behind a player page. Referer is the page
+// the media endpoint expects, when it needs one.
+type Stream struct {
+	URL     string
+	Referer string
+	Audio   Audio
+}
 
 var (
 	redeflixTicketRe     = regexp.MustCompile(`var\s+playbackResolveTicket\s*=\s*"([A-Za-z0-9._~-]+)"`)
 	redeflixResolveURLRe = regexp.MustCompile(`var\s+playbackResolveUrl\s*=\s*"([^"\s]+)"`)
 )
 
-const (
-	redeflixSourcePath = "/playerkys/source.php"
-	redeflixShellPath  = "/playerkys/index.html"
-	maxPlayerJSONBytes = 1 << 20
-)
-
 // envOpenPlayerHosts lists extra hosts (comma separated) known to serve the
 // RedeFlixApi player, for when the site moves it without a release.
 const envOpenPlayerHosts = "GOANIME_POBREFLIX_OPEN_PLAYER_HOSTS"
 
-// IsSolverFreePlayer reports whether rawURL is on a host that serves the
-// RedeFlixApi player, which needs no Turnstile solver. It is judged by the host
-// name alone, with no request, so that a title whose player pages are all
-// behind the Turnstile costs nothing when no solver is installed. The page's
-// format is still checked by ResolveRedeflix itself.
-func (c *Client) IsSolverFreePlayer(rawURL string) bool {
+// IsOpenPlayer reports whether rawURL is on a host that serves the RedeFlixApi
+// player, which needs no browser check. It is judged by the host name alone,
+// with no request, so that a title whose player pages are all behind the
+// streambetter check costs nothing. The page's format is still checked by
+// ResolveRedeflix itself.
+func (c *Client) IsOpenPlayer(rawURL string) bool {
 	u, err := url.Parse(strings.TrimSpace(rawURL))
 	if err != nil || u.Hostname() == "" {
 		return false
@@ -112,10 +126,10 @@ func redeflixAlternatives(hosts []string, pageURL string) []string {
 	return out
 }
 
-// HasSolverFreePlayer reports whether any listed player page is on such a host.
-func (c *Client) HasSolverFreePlayer(servers []Server) bool {
+// HasOpenPlayer reports whether any listed player page is on such a host.
+func (c *Client) HasOpenPlayer(servers []Server) bool {
 	for _, s := range GatedServers(servers) {
-		if c.IsSolverFreePlayer(s.URL) {
+		if c.IsOpenPlayer(s.URL) {
 			return true
 		}
 	}
@@ -130,8 +144,8 @@ type playerResponse struct {
 }
 
 // ResolveRedeflix returns the media URL behind a RedeFlixApi player page,
-// choosing the track by want. It needs no solver. A page in another format
-// yields ErrNotRedeflixPlayer without any further request.
+// choosing the track by want. A page in another format yields
+// ErrNotRedeflixPlayer without any further request.
 func (c *Client) ResolveRedeflix(ctx context.Context, serverURL string, want Audio) (Stream, error) {
 	pageURL := strings.TrimSpace(serverURL)
 	if pageURL == "" {
@@ -161,18 +175,7 @@ func (c *Client) ResolveRedeflix(ctx context.Context, serverURL string, want Aud
 	}
 	m := redeflixTicketRe.FindSubmatch(body)
 	if m == nil {
-		// Since 2026-11-24 the page (on redeflixapi.click when this was written) sits behind a
-		// Turnstile form gate; answering it yields the ticket page.
-		if _, ok := parseRedeflixGate(body); !ok {
-			return Stream{}, ErrNotRedeflixPlayer
-		}
-		body, finalURL, err = c.passRedeflixGate(ctx, hc, body, finalURL)
-		if err != nil {
-			return Stream{}, err
-		}
-		if m = redeflixTicketRe.FindSubmatch(body); m == nil {
-			return Stream{}, fmt.Errorf("%w after the Turnstile was answered", ErrPlayerNoStream)
-		}
+		return Stream{}, ErrNotRedeflixPlayer
 	}
 	ticket := string(m[1])
 
@@ -263,68 +266,40 @@ func (c *Client) postPlayerJSON(ctx context.Context, hc *http.Client, endpoint, 
 	return nil
 }
 
-var redeflixGateTicketRe = regexp.MustCompile(`name="rf_gate_ticket"\s+value="([^"]+)"`)
-
-// parseRedeflixGate finds the gate form's ticket on a RedeFlixApi gate page.
-func parseRedeflixGate(body []byte) (ticket string, ok bool) {
-	if m := redeflixGateTicketRe.FindSubmatch(body); m != nil && bytes.Contains(body, []byte("rf-gate-form")) {
-		return string(m[1]), true
+// playerStatusError reports a player page's non-2xx answer.
+func playerStatusError(page string, status int) error {
+	if status == http.StatusForbidden {
+		return fmt.Errorf("%w: %s answered HTTP %d", ErrPlayerRefused, page, status)
 	}
-	return "", false
+	return fmt.Errorf("pobreflix: %s answered HTTP %d", page, status)
 }
 
-// passRedeflixGate answers the gate's Turnstile with the registered solver and
-// submits the form as the page's script does: rf_gate_ticket plus the widget's
-// cf-turnstile-response, posted back to the page's own URL. It returns the page
-// the server answers with. Without a solver the answer is ErrPlayerSolverMissing.
-func (c *Client) passRedeflixGate(ctx context.Context, hc *http.Client, body []byte, pageURL string) ([]byte, string, error) {
-	ticket, ok := parseRedeflixGate(body)
-	if !ok {
-		return nil, "", ErrNotRedeflixPlayer
-	}
-	siteKey, action, cdata, ok := parseTurnstile(body)
-	if !ok {
-		return nil, "", ErrPlayerNoTurnstile
-	}
-	token, solverOK, err := netx.SolveTurnstileFor(ctx, netx.TurnstileRequest{
-		PageURL: pageURL, SiteKey: siteKey, Action: action, CData: cdata,
-	}, playerSolveTimeout)
-	if !solverOK {
-		return nil, "", ErrPlayerSolverMissing
-	}
+// fetchPlayerPage reads one page with the resolver's own cookie jar, keeping
+// the final URL a redirect landed on.
+func (c *Client) fetchPlayerPage(ctx context.Context, hc *http.Client, rawURL, referer string) (body []byte, finalURL string, status int, err error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, rawURL, http.NoBody)
 	if err != nil {
-		return nil, "", fmt.Errorf("pobreflix: Turnstile solve failed: %w", err)
+		return nil, rawURL, 0, err
 	}
-	u, err := url.Parse(pageURL)
-	if err != nil || u.Host == "" {
-		return nil, "", fmt.Errorf("pobreflix: cannot answer the gate of %q", pageURL)
-	}
-	form := url.Values{"rf_gate_ticket": {ticket}, "cf-turnstile-response": {token}}
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, pageURL, strings.NewReader(form.Encode()))
-	if err != nil {
-		return nil, "", err
-	}
-	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
-	req.Header.Set("Accept", "text/html,application/xhtml+xml")
-	req.Header.Set("Origin", u.Scheme+"://"+u.Host)
-	req.Header.Set("Referer", pageURL)
 	req.Header.Set("User-Agent", c.userAgent)
 	req.Header.Set("Accept-Language", netx.ChromeAcceptLanguage)
+	req.Header.Set("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8")
+	if referer != "" {
+		req.Header.Set("Referer", referer)
+	}
 	resp, err := hc.Do(req)
 	if err != nil {
-		return nil, "", fmt.Errorf("pobreflix: answering the player gate: %w", err)
+		return nil, rawURL, 0, err
 	}
 	defer func() { _ = resp.Body.Close() }()
-	out, err := io.ReadAll(io.LimitReader(resp.Body, maxBodyBytes))
+
+	body, err = io.ReadAll(io.LimitReader(resp.Body, maxBodyBytes))
 	if err != nil {
-		return nil, "", fmt.Errorf("pobreflix: answering the player gate: %w", err)
+		return nil, rawURL, resp.StatusCode, err
 	}
-	if resp.StatusCode < http.StatusOK || resp.StatusCode >= http.StatusMultipleChoices {
-		return nil, "", fmt.Errorf("pobreflix: the player gate answered HTTP %d", resp.StatusCode)
-	}
-	final := pageURL
+	finalURL = rawURL
 	if resp.Request != nil && resp.Request.URL != nil {
-		final = resp.Request.URL.String()
+		finalURL = resp.Request.URL.String()
 	}
-	return out, final, nil
+	return body, finalURL, resp.StatusCode, nil
 }

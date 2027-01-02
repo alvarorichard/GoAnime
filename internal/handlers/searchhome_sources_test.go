@@ -43,7 +43,7 @@ func sourcesWorld(t *testing.T) (prefsFile string) {
 	restore := source.SwapRegistryForTesting(
 		stub(source.AnimeFire, 10),
 		stub(source.HiAnime, 20),
-		stub(source.Goyabu, 30, func(d *source.Descriptor) { d.DefaultDisabled = true; d.Note = "needs cfsolve" }),
+		stub(source.Goyabu, 30, func(d *source.Descriptor) { d.DefaultDisabled = true; d.Note = "blocked by Cloudflare" }),
 	)
 	prefsFile = filepath.Join(t.TempDir(), "goanime", "sources.json")
 	oldPath := sourcePrefsPath
@@ -79,7 +79,7 @@ func TestHomeSourcesReadsTheRegistry(t *testing.T) {
 	assert.Equal(t, "Goyabu", rows[2].ID)
 	assert.False(t, rows[2].On)
 	assert.Contains(t, rows[2].Note, "off by default")
-	assert.Contains(t, rows[2].Note, "needs cfsolve")
+	assert.Contains(t, rows[2].Note, "blocked by Cloudflare")
 }
 
 func TestSourcesLineCountsWhatSearches(t *testing.T) {

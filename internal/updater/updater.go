@@ -2,6 +2,7 @@ package updater
 
 import (
 	"archive/zip"
+	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
@@ -39,6 +40,22 @@ const checksumsAssetName = "checksums-sha256.txt"
 // is under 1 KiB; anything near this size is not a checksums file.
 const maxChecksumsBytes = 1 << 20 // 1 MiB
 
+// maxUpdateBytes caps both the downloaded asset and the extracted executable.
+// A release binary is far smaller; this only stops a broken or hostile server
+// from filling the disk. Anything over the cap is rejected, never truncated.
+// It is a variable only so tests can lower it without allocating 512 MiB.
+var maxUpdateBytes int64 = 512 << 20 // 512 MiB
+
+const (
+	// maxRedirects is the redirect limit for release downloads, matching the
+	// standard library's default while allowing every hop to be revalidated.
+	maxRedirects = 10
+
+	// updateProbeTimeout bounds the pre-install check that runs the downloaded
+	// executable with --version.
+	updateProbeTimeout = 30 * time.Second
+)
+
 // Suffixes of the files the updater keeps next to the running executable.
 // They are all replaced or removed before the update finishes, except for the
 // backup, which survives until the new binary has started successfully.
@@ -61,16 +78,23 @@ const (
 // new binary as soon as the process ends.
 var errUpdateDeferred = errors.New("update deferred until restart")
 
+// ErrUpdateInProgress is returned when another GoAnime process is already
+// updating or rolling back this executable. Two concurrent replacements could
+// overwrite each other's backup and leave no working binary behind.
+var ErrUpdateInProgress = errors.New("another update or rollback is already in progress")
+
 // Injectable hooks (overridden by tests).
 var (
-	releaseAPIURL       = GitHubAPI + "/releases/latest"
-	findAssetFn         = findAssetForPlatform
-	downloadFn          = downloadAsset
-	fetchChecksumsFn    = fetchChecksums
-	verifyDownloadFn    = verifyDownload
-	osExecutableFn      = os.Executable
-	replaceExecutableFn = replaceExecutable
-	runForm             = tui.RunClean
+	releaseAPIURL          = GitHubAPI + "/releases/latest"
+	findAssetFn            = findAssetForPlatform
+	downloadFn             = downloadAsset
+	fetchChecksumsFn       = fetchChecksums
+	verifyDownloadFn       = verifyDownload
+	verifyUpdateBinaryFn   = verifyUpdateBinary
+	osExecutableFn         = os.Executable
+	replaceExecutableFn    = replaceExecutable
+	runForm                = tui.RunClean
+	downloadRequestTimeout = 10 * time.Minute
 )
 
 // GitHubRelease represents a GitHub release
@@ -134,6 +158,19 @@ func PerformUpdate(release *GitHubRelease) error {
 		return err
 	}
 
+	// Get current executable path and hold the per-executable update lock for
+	// the whole download and replacement, so two updates cannot race on the
+	// backup, staged file and marker.
+	currentExe, err := osExecutableFn()
+	if err != nil {
+		return fmt.Errorf("failed to get current executable path: %w", err)
+	}
+	lock, err := acquireUpdateLock(currentExe)
+	if err != nil {
+		return err
+	}
+	defer lock.release()
+
 	util.Infof("Downloading update: %s", assetName)
 
 	// Download the asset
@@ -171,10 +208,12 @@ func PerformUpdate(release *GitHubRelease) error {
 	}
 	defer cleanupUpdateFile()
 
-	// Get current executable path
-	currentExe, err := osExecutableFn()
-	if err != nil {
-		return fmt.Errorf("failed to get current executable path: %w", err)
+	// Prove the verified binary actually starts before touching the installed
+	// copy. A corrupt, wrong-architecture or broken release is rejected here,
+	// while the current executable and its backup are still untouched.
+	util.Info("Checking the downloaded executable...")
+	if err := verifyUpdateBinaryFn(updateFile); err != nil {
+		return fmt.Errorf("downloaded update failed verification, nothing was installed: %w", err)
 	}
 
 	// Hash the update now. On Windows the helper uses the same digest to
@@ -228,6 +267,9 @@ func PerformUpdate(release *GitHubRelease) error {
 	util.Info("Update completed successfully! Please restart the application.")
 	return nil
 }
+
+// extractedExecutableName is what the executable of a zip asset is saved as.
+const extractedExecutableName = "goanime.exe"
 
 func extractExecutableFromZipAsset(zipPath string) (executablePath string, cleanup func(), err error) {
 	reader, err := zip.OpenReader(zipPath)
@@ -287,6 +329,15 @@ func extractExecutableFromZipAsset(zipPath string) (executablePath string, clean
 		return "", nil, fmt.Errorf("no portable executable found in zip asset")
 	}
 
+	// Reject an oversized entry from its header before creating anything. The
+	// header can lie, so the copy below also enforces the cap and rejects any
+	// overflow instead of silently truncating the executable.
+	// #nosec G115 -- maxUpdateBytes is a positive cap (512 MiB; tests only lower it).
+	if selected.UncompressedSize64 > uint64(maxUpdateBytes) {
+		return "", nil, fmt.Errorf("executable %q in zip is too large: %d bytes exceeds the %d byte limit",
+			selected.Name, selected.UncompressedSize64, maxUpdateBytes)
+	}
+
 	tempDir, err := os.MkdirTemp("", "goanime-update-extract-")
 	if err != nil {
 		return "", nil, fmt.Errorf("failed to create extraction directory: %w", err)
@@ -309,13 +360,8 @@ func extractExecutableFromZipAsset(zipPath string) (executablePath string, clean
 		}
 	}()
 
-	exeName := filepath.Base(selected.Name)
-	if exeName == "" || exeName == "." || exeName == ".." || strings.ContainsAny(exeName, `/\`) {
-		cleanup()
-		return "", nil, fmt.Errorf("invalid executable name in zip: %q", exeName)
-	}
-
-	// Use os.Root to scope file creation under tempDir, preventing any path traversal.
+	// The entry's own name never reaches the filesystem: it comes from the
+	// archive, and the updater only needs the bytes.
 	root, err := os.OpenRoot(tempDir)
 	if err != nil {
 		cleanup()
@@ -327,23 +373,31 @@ func extractExecutableFromZipAsset(zipPath string) (executablePath string, clean
 		}
 	}()
 
-	outFile, err := root.Create(exeName)
+	outFile, err := root.Create(extractedExecutableName)
 	if err != nil {
 		cleanup()
 		return "", nil, fmt.Errorf("failed to create extracted executable: %w", err)
 	}
 
-	// Limit copy to 512 MiB to prevent zip-bomb DoS.
-	const maxUpdateSize = 512 << 20
-	if _, err := io.Copy(outFile, io.LimitReader(entryReader, maxUpdateSize)); err != nil {
+	// Read at most one byte over the limit: anything beyond it is an
+	// oversized archive entry and must be rejected, never truncated.
+	written, copyErr := io.CopyN(outFile, entryReader, maxUpdateBytes+1)
+	if copyErr != nil && !errors.Is(copyErr, io.EOF) {
 		if closeErr := outFile.Close(); closeErr != nil {
 			util.Debug("Failed to close extracted executable after copy error:", closeErr)
 		}
 		cleanup()
-		return "", nil, fmt.Errorf("failed to extract executable: %w", err)
+		return "", nil, fmt.Errorf("failed to extract executable: %w", copyErr)
+	}
+	if written > maxUpdateBytes {
+		if closeErr := outFile.Close(); closeErr != nil {
+			util.Debug("Failed to close oversized extracted executable:", closeErr)
+		}
+		cleanup()
+		return "", nil, fmt.Errorf("executable %q in zip exceeds the %d byte limit", selected.Name, maxUpdateBytes)
 	}
 
-	extractedPath := filepath.Join(tempDir, exeName)
+	extractedPath := filepath.Join(tempDir, extractedExecutableName)
 
 	if closeErr := outFile.Close(); closeErr != nil {
 		cleanup()
@@ -424,44 +478,189 @@ func CheckForUpdatesQuietly() {
 
 // Helper functions
 
+type parsedVersion struct {
+	core       []uint64
+	prerelease []string
+}
+
 func isVersionNewer(latest, current string) (bool, error) {
-	// Normalize: strip any "v" prefix that might have been left
-	latest = strings.TrimPrefix(latest, "v")
-	current = strings.TrimPrefix(current, "v")
-
-	latestParts := strings.Split(latest, ".")
-	currentParts := strings.Split(current, ".")
-
-	// Pad shorter version with zeros
-	maxLen := max(len(currentParts), len(latestParts))
-
-	for len(latestParts) < maxLen {
-		latestParts = append(latestParts, "0")
+	latestVersion, err := parseVersion(latest)
+	if err != nil {
+		return false, fmt.Errorf("invalid version format in latest: %s: %w", latest, err)
 	}
-	for len(currentParts) < maxLen {
-		currentParts = append(currentParts, "0")
+	currentVersion, err := parseVersion(current)
+	if err != nil {
+		return false, fmt.Errorf("invalid version format in current: %s: %w", current, err)
+	}
+	return compareParsedVersions(latestVersion, currentVersion) > 0, nil
+}
+
+// parseVersion accepts SemVer 2.0 versions plus the lenient forms GoAnime has
+// historically used: an optional leading "v", fewer than three numeric core
+// parts (1.8 means 1.8.0), or extra numeric core parts (1.2.3.4). Build
+// metadata is validated and discarded. Pre-release identifiers use SemVer's
+// precedence rules.
+func parseVersion(raw string) (parsedVersion, error) {
+	raw = strings.TrimSpace(raw)
+	raw = strings.TrimPrefix(raw, "v")
+	if raw == "" {
+		return parsedVersion{}, fmt.Errorf("version is empty")
 	}
 
-	// Compare each part
-	for i := range maxLen {
-		latestNum, err := strconv.Atoi(latestParts[i])
+	if core, build, hasBuild := strings.Cut(raw, "+"); hasBuild {
+		if core == "" || build == "" {
+			return parsedVersion{}, fmt.Errorf("invalid build metadata")
+		}
+		for _, id := range strings.Split(build, ".") {
+			if !isVersionIdentifier(id) {
+				return parsedVersion{}, fmt.Errorf("invalid build metadata %q", build)
+			}
+		}
+		raw = core
+	}
+
+	var prerelease []string
+	if core, pre, hasPre := strings.Cut(raw, "-"); hasPre {
+		if core == "" || pre == "" {
+			return parsedVersion{}, fmt.Errorf("invalid pre-release")
+		}
+		prerelease = strings.Split(pre, ".")
+		for _, id := range prerelease {
+			if !isVersionIdentifier(id) {
+				return parsedVersion{}, fmt.Errorf("invalid pre-release %q", pre)
+			}
+		}
+		raw = core
+	}
+
+	if raw == "" {
+		return parsedVersion{}, fmt.Errorf("version is empty")
+	}
+	parts := strings.Split(raw, ".")
+	core := make([]uint64, len(parts))
+	for i, part := range parts {
+		if part == "" || !isNumericIdentifier(part) {
+			return parsedVersion{}, fmt.Errorf("invalid numeric component %q", part)
+		}
+		n, err := strconv.ParseUint(part, 10, 64)
 		if err != nil {
-			return false, fmt.Errorf("invalid version format in latest: %s", latest)
+			return parsedVersion{}, fmt.Errorf("invalid numeric component %q: %w", part, err)
 		}
+		core[i] = n
+	}
+	return parsedVersion{core: core, prerelease: prerelease}, nil
+}
 
-		currentNum, err := strconv.Atoi(currentParts[i])
-		if err != nil {
-			return false, fmt.Errorf("invalid version format in current: %s", current)
+func isVersionIdentifier(s string) bool {
+	if s == "" {
+		return false
+	}
+	for _, r := range s {
+		if (r < '0' || r > '9') && (r < 'A' || r > 'Z') && (r < 'a' || r > 'z') && r != '-' {
+			return false
 		}
+	}
+	return true
+}
 
-		if latestNum > currentNum {
-			return true, nil
-		} else if latestNum < currentNum {
-			return false, nil
+func isNumericIdentifier(s string) bool {
+	if s == "" {
+		return false
+	}
+	for _, r := range s {
+		if r < '0' || r > '9' {
+			return false
+		}
+	}
+	return true
+}
+
+func compareParsedVersions(a, b parsedVersion) int {
+	coreLen := max(len(a.core), len(b.core))
+	for i := range coreLen {
+		var av, bv uint64
+		if i < len(a.core) {
+			av = a.core[i]
+		}
+		if i < len(b.core) {
+			bv = b.core[i]
+		}
+		if av > bv {
+			return 1
+		}
+		if av < bv {
+			return -1
 		}
 	}
 
-	return false, nil // Versions are equal
+	// A pre-release is older than the normal release with the same core.
+	if len(a.prerelease) == 0 && len(b.prerelease) == 0 {
+		return 0
+	}
+	if len(a.prerelease) == 0 {
+		return 1
+	}
+	if len(b.prerelease) == 0 {
+		return -1
+	}
+
+	shared := min(len(a.prerelease), len(b.prerelease))
+	for i := range shared {
+		if c := comparePrereleaseIdentifier(a.prerelease[i], b.prerelease[i]); c != 0 {
+			return c
+		}
+	}
+	switch {
+	case len(a.prerelease) > len(b.prerelease):
+		return 1
+	case len(a.prerelease) < len(b.prerelease):
+		return -1
+	default:
+		return 0
+	}
+}
+
+func comparePrereleaseIdentifier(a, b string) int {
+	aNumeric, bNumeric := isNumericIdentifier(a), isNumericIdentifier(b)
+	switch {
+	case aNumeric && bNumeric:
+		return compareNumericStrings(a, b)
+	case aNumeric:
+		return -1 // Numeric identifiers have lower precedence.
+	case bNumeric:
+		return 1
+	case a < b:
+		return -1
+	case a > b:
+		return 1
+	default:
+		return 0
+	}
+}
+
+func compareNumericStrings(a, b string) int {
+	a = strings.TrimLeft(a, "0")
+	b = strings.TrimLeft(b, "0")
+	if a == "" {
+		a = "0"
+	}
+	if b == "" {
+		b = "0"
+	}
+	if len(a) != len(b) {
+		if len(a) < len(b) {
+			return -1
+		}
+		return 1
+	}
+	switch {
+	case a < b:
+		return -1
+	case a > b:
+		return 1
+	default:
+		return 0
+	}
 }
 
 // PlatformInfo holds platform-specific information
@@ -539,34 +738,68 @@ func validateGitHubURLWithTestFlag(urlStr string, allowTestMode bool) error {
 	if err != nil {
 		return fmt.Errorf("invalid URL: %w", err)
 	}
+	if parsedURL.Host == "" {
+		return fmt.Errorf("URL has no host")
+	}
+	if parsedURL.User != nil {
+		return fmt.Errorf("URL must not contain credentials")
+	}
+	if parsedURL.Scheme != "https" && parsedURL.Scheme != "http" {
+		return fmt.Errorf("unsupported URL scheme %q", parsedURL.Scheme)
+	}
 
-	// Allow localhost and 127.0.0.1 in test mode
-	if allowTestMode && (parsedURL.Host == "localhost" ||
-		strings.HasPrefix(parsedURL.Host, "127.0.0.1") ||
-		strings.HasPrefix(parsedURL.Host, "localhost:")) {
+	// Allow only loopback HTTP servers when a test explicitly enables them.
+	if allowTestMode && isLoopbackHost(parsedURL.Hostname()) {
 		return nil
 	}
 
-	// Only allow GitHub domains
+	// Only allow GitHub domains.
 	allowedHosts := []string{
 		"github.com",
 		"api.github.com",
 		"objects.githubusercontent.com",
+		"release-assets.githubusercontent.com",
 		"github-releases.githubusercontent.com",
 	}
 
-	hostAllowed := slices.Contains(allowedHosts, parsedURL.Host)
-
-	if !hostAllowed {
+	host := strings.ToLower(parsedURL.Hostname())
+	if !slices.Contains(allowedHosts, host) || parsedURL.Port() != "" {
 		return fmt.Errorf("URL host %s not allowed", parsedURL.Host)
 	}
 
-	// Ensure HTTPS (except in test mode)
-	if !allowTestMode && parsedURL.Scheme != "https" {
+	// Ensure HTTPS outside test mode.
+	if parsedURL.Scheme != "https" {
 		return fmt.Errorf("only HTTPS URLs are allowed")
 	}
 
 	return nil
+}
+
+func isLoopbackHost(host string) bool {
+	switch strings.ToLower(host) {
+	case "localhost", "127.0.0.1", "::1":
+		return true
+	default:
+		return false
+	}
+}
+
+// newUpdateHTTPClient builds an HTTP client with a hard timeout and redirect
+// validation for every hop. Following a redirect without revalidating it would
+// let a compromised or misconfigured URL send the updater to any host.
+func newUpdateHTTPClient(timeout time.Duration, allowTestMode bool) *http.Client {
+	return &http.Client{
+		Timeout: timeout,
+		CheckRedirect: func(req *http.Request, via []*http.Request) error {
+			if len(via) >= maxRedirects {
+				return fmt.Errorf("too many redirects (maximum %d)", maxRedirects)
+			}
+			if err := validateGitHubURLWithTestFlag(req.URL.String(), allowTestMode); err != nil {
+				return fmt.Errorf("redirect blocked: %w", err)
+			}
+			return nil
+		},
+	}
 }
 
 // validateFilePath validates that a file path is safe and doesn't contain directory traversal
@@ -590,23 +823,25 @@ func validateFilePath(path string) error {
 	return nil
 }
 
-// safeTempFile creates a validated temporary file path
-func safeTempFile(filename string) (string, error) {
-	// Sanitize filename
-	filename = filepath.Base(filename) // Remove any path components
-	if filename == "" || filename == "." || filename == ".." {
-		return "", fmt.Errorf("invalid filename: %s", filename)
+// createSafeTempFile creates a new unique temp file with 0600 permissions.
+// os.CreateTemp uses O_EXCL, so a pre-created file or symlink at a predictable
+// path can never be followed or overwritten.
+func createSafeTempFile(filename string) (*os.File, string, error) {
+	filename = filepath.Base(filename)
+	if filename == "" || filename == "." || filename == ".." || filename == string(filepath.Separator) {
+		return nil, "", fmt.Errorf("invalid filename: %q", filename)
 	}
 
-	tempDir := os.TempDir()
-	tempFile := filepath.Join(tempDir, "goanime-update-"+filename)
-
-	// Validate the resulting path
-	if err := validateFilePath(tempFile); err != nil {
-		return "", fmt.Errorf("temp file path validation failed: %w", err)
+	pattern := "goanime-update-" + filename + "-*"
+	if len(pattern) > 200 {
+		pattern = "goanime-update-*"
 	}
-
-	return tempFile, nil
+	f, err := os.CreateTemp("", pattern)
+	if err != nil {
+		return nil, "", err
+	}
+	name := f.Name()
+	return f, name, nil
 }
 
 func downloadAsset(url, filename string) (string, error) {
@@ -614,14 +849,15 @@ func downloadAsset(url, filename string) (string, error) {
 }
 
 // downloadAssetWithTestFlag downloads an asset with optional test mode support
-func downloadAssetWithTestFlag(url, filename string, allowTestMode bool) (string, error) {
+func downloadAssetWithTestFlag(rawURL, filename string, allowTestMode bool) (string, error) {
 	// Validate URL before making request
-	if err := validateGitHubURLWithTestFlag(url, allowTestMode); err != nil {
+	if err := validateGitHubURLWithTestFlag(rawURL, allowTestMode); err != nil {
 		return "", fmt.Errorf("URL validation failed: %w", err)
 	}
 
+	client := newUpdateHTTPClient(downloadRequestTimeout, allowTestMode)
 	// #nosec G107 - URL is validated above to ensure it's from trusted GitHub domains
-	resp, err := http.Get(url)
+	resp, err := client.Get(rawURL)
 	if err != nil {
 		return "", err
 	}
@@ -634,34 +870,45 @@ func downloadAssetWithTestFlag(url, filename string, allowTestMode bool) (string
 	if resp.StatusCode != http.StatusOK {
 		return "", fmt.Errorf("download failed with status %d", resp.StatusCode)
 	}
+	if resp.ContentLength > maxUpdateBytes {
+		return "", fmt.Errorf("download is too large: %d bytes exceeds the %d byte limit",
+			resp.ContentLength, maxUpdateBytes)
+	}
 
-	// Create temporary file with validation
-	tempFile, err := safeTempFile(filename)
+	out, tempFile, err := createSafeTempFile(filename)
 	if err != nil {
 		return "", fmt.Errorf("failed to create safe temp file: %w", err)
 	}
-
-	// #nosec G304 - tempFile is validated by safeTempFile function above
-	out, err := os.Create(tempFile)
-	if err != nil {
-		return "", err
-	}
+	success := false
 	defer func() {
+		if success {
+			return
+		}
 		if closeErr := out.Close(); closeErr != nil {
-			util.Debug("Failed to close temp file:", closeErr)
+			util.Debug("Failed to close temp file after error:", closeErr)
+		}
+		if removeErr := os.Remove(tempFile); removeErr != nil && !errors.Is(removeErr, os.ErrNotExist) {
+			util.Debug("Failed to remove temp file after error:", removeErr)
 		}
 	}()
 
-	// Copy with progress indication
+	// Copy with progress indication, stopping one byte past the cap so an
+	// oversized or endless response is rejected rather than truncated.
 	util.Info("Downloading...")
-	_, err = io.Copy(out, resp.Body)
+	written, err := io.Copy(out, io.LimitReader(resp.Body, maxUpdateBytes+1))
 	if err != nil {
-		if removeErr := os.Remove(tempFile); removeErr != nil {
-			util.Debug("Failed to remove temp file after error:", removeErr)
-		}
 		return "", err
 	}
-
+	if written > maxUpdateBytes {
+		return "", fmt.Errorf("download exceeds the %d byte limit", maxUpdateBytes)
+	}
+	if err := out.Sync(); err != nil {
+		return "", fmt.Errorf("failed to flush downloaded file: %w", err)
+	}
+	if err := out.Close(); err != nil {
+		return "", fmt.Errorf("failed to close downloaded file: %w", err)
+	}
+	success = true
 	return tempFile, nil
 }
 
@@ -724,7 +971,7 @@ func fetchChecksumsWithTestFlag(url string, allowTestMode bool) ([]byte, error) 
 		return nil, fmt.Errorf("URL validation failed: %w", err)
 	}
 
-	httpClient := &http.Client{Timeout: 60 * time.Second}
+	httpClient := newUpdateHTTPClient(60*time.Second, allowTestMode)
 	resp, err := httpClient.Get(url) // #nosec G107 -- URL is validated above to ensure it's from trusted GitHub domains
 	if err != nil {
 		return nil, err
@@ -737,6 +984,9 @@ func fetchChecksumsWithTestFlag(url string, allowTestMode bool) ([]byte, error) 
 
 	if resp.StatusCode != http.StatusOK {
 		return nil, fmt.Errorf("download failed with status %d", resp.StatusCode)
+	}
+	if resp.ContentLength > maxChecksumsBytes {
+		return nil, fmt.Errorf("%s is larger than %d bytes", checksumsAssetName, maxChecksumsBytes)
 	}
 
 	data, err := io.ReadAll(io.LimitReader(resp.Body, maxChecksumsBytes+1))
@@ -800,6 +1050,38 @@ func verifyAssetChecksum(path, assetName string, sums map[string]string) error {
 	return nil
 }
 
+// verifyUpdateBinary runs the verified update candidate with --version before
+// it can replace the current executable. It catches truncated binaries, wrong
+// architectures and releases that cannot start, keeping the backup untouched.
+func verifyUpdateBinary(path string) error {
+	if runtime.GOOS != "windows" {
+		// #nosec G302 -- the verified update binary must be executable by the user.
+		// Owner-only; the candidate has to be executable to be probed.
+		if err := os.Chmod(path, 0o700); err != nil { // nosemgrep
+			return fmt.Errorf("failed to make update executable: %w", err)
+		}
+	}
+
+	ctx, cancel := context.WithTimeout(context.Background(), updateProbeTimeout)
+	defer cancel()
+
+	// #nosec G204 -- path is a checksum-verified release asset and args are fixed.
+	cmd := exec.CommandContext(ctx, path, "--version") // nosemgrep
+	cmd.WaitDelay = 5 * time.Second
+	output, err := cmd.CombinedOutput()
+	if errors.Is(ctx.Err(), context.DeadlineExceeded) {
+		return fmt.Errorf("updated executable did not finish --version within %s", updateProbeTimeout)
+	}
+	if err != nil {
+		return fmt.Errorf("updated executable failed to run --version: %w", err)
+	}
+	versionOutput := strings.TrimSpace(string(output))
+	if !strings.HasPrefix(versionOutput, "GoAnime v") {
+		return fmt.Errorf("updated executable reported an unexpected version: %q", truncateText(versionOutput, 100))
+	}
+	return nil
+}
+
 // fileSHA256 returns the lowercase hex SHA-256 digest of the file at path.
 func fileSHA256(path string) (string, error) {
 	if err := validateFilePath(path); err != nil {
@@ -840,6 +1122,10 @@ func updateScriptPath(currentExe string) string {
 	return currentExe + updateScriptSuffix
 }
 
+func updateLockPath(currentExe string) string {
+	return currentExe + ".update.lock"
+}
+
 // writeUpdateMarker records the digest of the newly installed executable.
 // CleanupAfterUpdate only deletes the backup when the running executable
 // still matches this digest, which means the update actually booted.
@@ -876,6 +1162,66 @@ func CleanupAfterUpdate() {
 	if err := cleanupUpdateArtifacts(currentExe); err != nil {
 		util.Warn("Could not finish update cleanup:", err)
 	}
+}
+
+// Rollback restores the executable saved by the last update from the backup
+// left next to it. It verifies the backup can start before replacing the
+// current file, and is available as `goanime --rollback`.
+func Rollback() error {
+	currentExe, err := osExecutableFn()
+	if err != nil {
+		return fmt.Errorf("failed to get current executable path: %w", err)
+	}
+	lock, err := acquireUpdateLock(currentExe)
+	if err != nil {
+		return err
+	}
+	defer lock.release()
+	return rollbackExecutable(currentExe)
+}
+
+func rollbackExecutable(currentExe string) error {
+	backupFile := updateBackupPath(currentExe)
+	if _, err := os.Stat(backupFile); err != nil {
+		if errors.Is(err, os.ErrNotExist) {
+			return fmt.Errorf("no update backup found at %s", backupFile)
+		}
+		return fmt.Errorf("failed to read update backup: %w", err)
+	}
+
+	// On Unix the backup is executable under a plain filename and can be
+	// probed directly. On Windows the .backup extension prevents execution,
+	// so the local copy made by the updater is trusted and replaced by the
+	// verified helper.
+	if runtime.GOOS != "windows" {
+		if err := verifyUpdateBinaryFn(backupFile); err != nil {
+			return fmt.Errorf("update backup failed verification, current executable left untouched: %w", err)
+		}
+	}
+
+	if err := replaceExecutableFn(currentExe, backupFile); err != nil {
+		if errors.Is(err, errUpdateDeferred) {
+			util.Info("Rollback will complete when you restart the application")
+			return nil
+		}
+		return fmt.Errorf("failed to restore update backup: %w", err)
+	}
+
+	// The restored executable is in place. The helper on Windows finishes
+	// after this process exits and still needs the backup, marker and staged
+	// file; on Unix the rollback is complete now.
+	for _, path := range []string{
+		backupFile,
+		updateStagedPath(currentExe),
+		updateScriptPath(currentExe),
+		updateMarkerPath(currentExe),
+	} {
+		if err := os.Remove(path); err != nil && !errors.Is(err, os.ErrNotExist) {
+			util.Debug("Failed to remove rollback artifact:", err)
+		}
+	}
+	util.Info("Rollback completed. Restart the application to use the previous version.")
+	return nil
 }
 
 func cleanupUpdateArtifacts(currentExe string) error {
@@ -981,43 +1327,12 @@ func copyFile(src, dst string) error {
 }
 
 func replaceExecutable(currentExe, newExe string) error {
-	// On Unix systems (Linux, macOS), we can move the running executable
-	// and place the new one in its location. The running process continues
-	// to use the moved executable until it exits.
+	// On Unix systems (Linux, macOS), a rename atomically replaces the path
+	// while the running process keeps using the old inode. The new binary is
+	// fully written, synced and chmodded in the same directory first, so an
+	// interrupted copy leaves the current executable untouched.
 	if runtime.GOOS != "windows" {
-		// Generate a unique temporary name for the old executable
-		tempName := currentExe + ".old." + fmt.Sprintf("%d", os.Getpid())
-
-		// Move current executable to temporary location
-		// This works even while the executable is running on Unix systems
-		if err := os.Rename(currentExe, tempName); err != nil {
-			return fmt.Errorf("failed to move current executable: %w", err)
-		}
-
-		// Schedule cleanup of the old executable
-		defer func() {
-			if removeErr := os.Remove(tempName); removeErr != nil {
-				util.Debug("Failed to remove old executable:", removeErr)
-			}
-		}()
-
-		// Copy new executable to the original location
-		if err := copyFile(newExe, currentExe); err != nil {
-			// Try to restore the original executable if copy fails
-			if restoreErr := os.Rename(tempName, currentExe); restoreErr != nil {
-				util.Debug("Failed to restore original executable:", restoreErr)
-			}
-			return fmt.Errorf("failed to copy new executable: %w", err)
-		}
-
-		// Make sure the new executable has proper permissions
-		// #nosec G302 - 0o755 is appropriate for executable files
-		if err := os.Chmod(currentExe, 0o755); err != nil {
-			util.Debug("Failed to set executable permissions:", err)
-			// Don't fail the update for permission issues
-		}
-
-		return nil
+		return replaceExecutableAtomic(currentExe, newExe)
 	}
 
 	// Windows handling - more complex due to file locking
@@ -1047,6 +1362,73 @@ func replaceExecutable(currentExe, newExe string) error {
 		return fmt.Errorf("failed to copy new executable: %w", err)
 	}
 
+	return nil
+}
+
+func replaceExecutableAtomic(currentExe, newExe string) error {
+	dir := filepath.Dir(currentExe)
+	// #nosec G304 -- newExe is a verified update or backup file next to the running executable.
+	src, err := os.Open(newExe)
+	if err != nil {
+		return fmt.Errorf("failed to open new executable: %w", err)
+	}
+	defer func() {
+		if closeErr := src.Close(); closeErr != nil {
+			util.Debug("Failed to close new executable:", closeErr)
+		}
+	}()
+
+	tmp, err := os.CreateTemp(dir, "."+filepath.Base(currentExe)+".new-*")
+	if err != nil {
+		return fmt.Errorf("failed to create replacement file: %w", err)
+	}
+	tmpPath := tmp.Name()
+	cleanupTmp := func() {
+		if removeErr := os.Remove(tmpPath); removeErr != nil && !errors.Is(removeErr, os.ErrNotExist) {
+			util.Debug("Failed to remove replacement file:", removeErr)
+		}
+	}
+
+	if _, err := io.Copy(tmp, src); err != nil {
+		if closeErr := tmp.Close(); closeErr != nil {
+			util.Debug("Failed to close replacement file after copy error:", closeErr)
+		}
+		cleanupTmp()
+		return fmt.Errorf("failed to copy new executable: %w", err)
+	}
+	// #nosec G302 - 0o755 is appropriate for executable files.
+	if err := tmp.Chmod(0o755); err != nil {
+		if closeErr := tmp.Close(); closeErr != nil {
+			util.Debug("Failed to close replacement file after chmod error:", closeErr)
+		}
+		cleanupTmp()
+		return fmt.Errorf("failed to set executable permissions: %w", err)
+	}
+	if err := tmp.Sync(); err != nil {
+		if closeErr := tmp.Close(); closeErr != nil {
+			util.Debug("Failed to close replacement file after sync error:", closeErr)
+		}
+		cleanupTmp()
+		return fmt.Errorf("failed to flush new executable: %w", err)
+	}
+	if err := tmp.Close(); err != nil {
+		cleanupTmp()
+		return fmt.Errorf("failed to close new executable: %w", err)
+	}
+	if err := os.Rename(tmpPath, currentExe); err != nil {
+		cleanupTmp()
+		return fmt.Errorf("failed to move new executable into place: %w", err)
+	}
+	// Best effort: persist the rename in the directory entry as well.
+	// #nosec G304 -- dir is the directory containing the running executable.
+	if dirHandle, err := os.Open(dir); err == nil {
+		if syncErr := dirHandle.Sync(); syncErr != nil {
+			util.Debug("Failed to sync executable directory:", syncErr)
+		}
+		if closeErr := dirHandle.Close(); closeErr != nil {
+			util.Debug("Failed to close executable directory:", closeErr)
+		}
+	}
 	return nil
 }
 

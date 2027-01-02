@@ -439,6 +439,7 @@ func GetVideoURLForEpisode(episodeURL string) (string, error) {
 func clearPlaybackHeaders() {
 	util.ClearGlobalReferer()
 	util.ClearGlobalOrigin()
+	util.SetStreamAudioTrack("")
 }
 
 // GetVideoURLForEpisodeEnhanced gets the video URL through the source registry.

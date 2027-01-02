@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"regexp"
 	"strconv"
 	"strings"
 
@@ -116,6 +117,9 @@ func (c *Client) GetEpisodeStreamURL(ctx context.Context, episodeURL, quality st
 		}
 		util.Debug("Miruro stream selected", "episode", ref.Number, "track", cand.track,
 			"provider", cand.provider, "server", cand.server)
+		if requested := util.RequestedAnimeAudio(); requested != "" && requested != audioOf(cand.track) {
+			util.Warn("Miruro does not carry the --audio track for this episode", "requested", requested, "playing", audioOf(cand.track))
+		}
 
 		streamURL = cand.url
 		if v, ok := selectVariant(body, cand.url, quality); ok {
@@ -124,6 +128,9 @@ func (c *Client) GetEpisodeStreamURL(ctx context.Context, episodeURL, quality st
 		metadata = map[string]string{
 			"source":     "miruro",
 			"audio_lang": audioOf(cand.track),
+			// The sub and the dub can be two tracks of one playlist, with
+			// Japanese as its default, so the picked one has to be named.
+			"audio_track": trackLanguage(cand.track),
 		}
 		if cand.referer != "" {
 			metadata["referer"] = cand.referer
@@ -294,12 +301,24 @@ func (c *Client) probe(ctx context.Context, cand candidate) ([]byte, bool) {
 	return body, true
 }
 
+// trackLanguage is the language code of a track's audio.
+func trackLanguage(track string) string {
+	if audioOf(track) == trackDub {
+		return "en"
+	}
+	return "ja"
+}
+
+// separateAudioRe matches a master playlist whose audio is a track of its own:
+// its variants carry no sound.
+var separateAudioRe = regexp.MustCompile(`(?m)^#EXT-X-MEDIA:.*TYPE=AUDIO.*URI=`)
+
 // selectVariant returns the variant of a master playlist whose height matches
 // the requested quality. Reports false for "best"/"", for a media playlist and
 // whenever the height is absent, so the caller keeps the URL it has.
 func selectVariant(playlist []byte, playlistURL, quality string) (string, bool) {
 	want := normalizeQuality(quality)
-	if want == 0 {
+	if want == 0 || separateAudioRe.Match(playlist) {
 		return "", false
 	}
 	lines := strings.Split(string(playlist), "\n")

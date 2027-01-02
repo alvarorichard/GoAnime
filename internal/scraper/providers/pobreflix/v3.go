@@ -24,7 +24,7 @@ import (
 //	/episodios/online/<slug>-<S>x<E>-<audio>-<tmdb>   <div class="player" data-src=".../serie/<tmdb>/<S>/<E>">
 //
 // The id that ends every slug is the TMDB id. The player is the RedeFlixApi
-// page, which ResolveRedeflix opens without a solver. Search is
+// page, which ResolveRedeflix opens directly. Search is
 // /api/busca?q=<text>.
 
 // v3EpisodeRe reads the slot an episode page's slug names: "dexter-1x2-dublado-1405".

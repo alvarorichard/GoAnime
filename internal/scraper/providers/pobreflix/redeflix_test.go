@@ -127,8 +127,8 @@ func TestResolveRedeflixAcceptsAMediaURLInTheFirstAnswer(t *testing.T) {
 	}
 }
 
-// A page in the Turnstile format is not this player: no POST goes out and the
-// caller is told to try the solver.
+// A page in another format is not this player: no POST goes out and the caller
+// can take its fallback path.
 func TestResolveRedeflixLeavesOtherPagesAlone(t *testing.T) {
 	var posts int
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -181,7 +181,7 @@ func TestResolveRedeflixRejectsAMediaURLThatIsNotHTTPS(t *testing.T) {
 	}
 }
 
-func TestSolverFreePlayerIsJudgedByHostAlone(t *testing.T) {
+func TestOpenPlayerIsJudgedByHostAlone(t *testing.T) {
 	c := NewClientForTest(http.DefaultClient, "https://catalog.example", t.TempDir()+"/c.json")
 	for rawURL, want := range map[string]bool{
 		"https://redeflixapi.bar/filme/310":   true,
@@ -192,19 +192,19 @@ func TestSolverFreePlayerIsJudgedByHostAlone(t *testing.T) {
 		"/api/player?id=310":                  false,
 		"":                                    false,
 	} {
-		if got := c.IsSolverFreePlayer(rawURL); got != want {
-			t.Errorf("IsSolverFreePlayer(%q) = %v; want %v", rawURL, got, want)
+		if got := c.IsOpenPlayer(rawURL); got != want {
+			t.Errorf("IsOpenPlayer(%q) = %v; want %v", rawURL, got, want)
 		}
 	}
 	t.Setenv(envOpenPlayerHosts, " player.moved.example , other.example")
-	if !c.IsSolverFreePlayer("https://player.moved.example/filme/1") || c.IsSolverFreePlayer("https://moved.example/filme/1") {
+	if !c.IsOpenPlayer("https://player.moved.example/filme/1") || c.IsOpenPlayer("https://moved.example/filme/1") {
 		t.Error("the env list must match whole hosts only")
 	}
 
-	turnstileOnly := []Server{{URL: "https://streambetter.lat/filme/310"}}
+	gatedOnly := []Server{{URL: "https://streambetter.lat/filme/310"}}
 	both := []Server{{URL: "https://streambetter.lat/filme/310"}, {URL: "https://redeflixapi.bar/filme/310"}}
 	files := []Server{{URL: "https://cdn.example/redeflix.mp4"}}
-	if c.HasSolverFreePlayer(turnstileOnly) || !c.HasSolverFreePlayer(both) || c.HasSolverFreePlayer(files) {
-		t.Error("HasSolverFreePlayer must be true only for a player page on such a host")
+	if c.HasOpenPlayer(gatedOnly) || !c.HasOpenPlayer(both) || c.HasOpenPlayer(files) {
+		t.Error("HasOpenPlayer must be true only for a player page on such a host")
 	}
 }

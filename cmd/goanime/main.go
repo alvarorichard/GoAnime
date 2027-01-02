@@ -14,7 +14,6 @@ import (
 	"github.com/alvarorichard/Goanime/v2/internal/handlers"
 	"github.com/alvarorichard/Goanime/v2/internal/logview"
 	"github.com/alvarorichard/Goanime/v2/internal/player"
-	"github.com/alvarorichard/Goanime/v2/internal/scraper/cfsolver"
 	"github.com/alvarorichard/Goanime/v2/internal/tui"
 	"github.com/alvarorichard/Goanime/v2/internal/updater"
 	"github.com/alvarorichard/Goanime/v2/internal/util"
@@ -25,7 +24,6 @@ import (
 // must return before any of the online services start.
 var (
 	exitProcess     = os.Exit
-	registerSolver  = cfsolver.RegisterConfigured
 	startTracker    = player.InitTrackerAsync
 	warmPlayer      = player.PreWarmMPVPath
 	warmClients     = util.PreWarmClients
@@ -66,11 +64,6 @@ func main() {
 	for _, warning := range tui.LoadTheme() {
 		fmt.Fprintf(os.Stderr, "Warning: %s\n", warning)
 	}
-
-	// Finish housekeeping from a previous --update: remove the backup and
-	// staged files only after this binary has started and its digest matches
-	// the one recorded by the updater. No marker means nothing to clean up.
-	updater.CleanupAfterUpdate()
 
 	// The sources the user switched on or off in the SOURCES screen. A file
 	// that cannot be read is reported and ignored: sources keep their defaults.
@@ -184,11 +177,6 @@ func main() {
 		}
 	}
 
-	// cfsolve, which cleared Cloudflare's gates, is unmaintained and no longer
-	// does. It is used only when GOANIME_CFSOLVE_BIN asks for it; without it
-	// Goyabu stays out of the search.
-	registerSolver()
-
 	// Initialize tracker early in background to avoid delays when playing movies
 	startTracker()
 
@@ -210,55 +198,13 @@ func main() {
 		}
 	}
 	if err != nil {
-		// Check if error is update request
-		if err == util.ErrUpdateRequested {
-			if updateErr := handlers.HandleUpdateRequest(); updateErr != nil {
-				fail(updateErr)
-			}
-			return
-
-		}
-		// Check if error is download request
-		if err == util.ErrDownloadRequested {
-			if downloadErr := handlers.HandleDownloadRequest(); downloadErr != nil {
-				fail(downloadErr)
-			}
-			return
-		}
-		// Check if error is movie download request (FlixHQ/SFlix)
-		if err == util.ErrMovieDownloadRequested {
-			// Movie/TV download is currently a permanent stub that always
-			// returns an explanatory error (scrapers removed) — log it
-			// unconditionally.
-			fail(handlers.HandleMovieDownloadRequest())
-			return
-		}
-		// Check if error is a request to forget history
 		if err == util.ErrClearRequested {
 			if clearErr := handlers.HandleClearRequest(); clearErr != nil {
 				fail(clearErr)
 			}
 			return
 		}
-		// Check if error is a theme command (--list-themes, --set-theme, --new-theme)
-		if err == util.ErrThemeRequested {
-			if themeErr := handlers.HandleThemeRequest(); themeErr != nil {
-				fail(themeErr)
-			}
-			return
-		}
-		// Check if error is upscale request
-		if err == util.ErrUpscaleRequested {
-			if upscaleErr := handlers.HandleUpscaleRequest(); upscaleErr != nil {
-				fail(upscaleErr)
-			}
-			return
-		}
-		// For help and version requests, just exit silently
-		if err == util.ErrHelpRequested {
-			return
-		}
-		fail(err)
+		handleCommandRequest(err, fail)
 		return
 	}
 
@@ -280,10 +226,12 @@ func main() {
 			return
 		}
 		if decision.Cancelled {
+			finishSuccessfulStart()
 			return
 		}
 		if decision.Entry != nil {
 			handlers.HandleContinue(decision)
+			finishSuccessfulStart()
 			return
 		}
 		if decision.Scope != "" {
@@ -292,4 +240,43 @@ func main() {
 		animeName = util.TreatingAnimeName(decision.Query)
 	}
 	handlers.HandlePlaybackMode(animeName)
+	finishSuccessfulStart()
+}
+
+// handleCommandRequest executes the flag-driven commands that return before
+// the interactive flow starts, other than the clear-history request handled by
+// main. Help and version requests exit silently.
+func handleCommandRequest(err error, fail func(error)) {
+	var requestErr error
+	switch err {
+	case util.ErrUpdateRequested:
+		requestErr = handlers.HandleUpdateRequest()
+	case util.ErrRollbackRequested:
+		requestErr = updater.Rollback()
+	case util.ErrDownloadRequested:
+		requestErr = handlers.HandleDownloadRequest()
+	case util.ErrMovieDownloadRequested:
+		// Movie/TV download is currently a permanent stub that always returns
+		// an explanatory error (scrapers removed) — log it unconditionally.
+		requestErr = handlers.HandleMovieDownloadRequest()
+	case util.ErrThemeRequested:
+		requestErr = handlers.HandleThemeRequest()
+	case util.ErrUpscaleRequested:
+		requestErr = handlers.HandleUpscaleRequest()
+	case util.ErrHelpRequested:
+		return
+	default:
+		requestErr = err
+	}
+	if requestErr != nil {
+		fail(requestErr)
+	}
+}
+
+// finishSuccessfulStart removes the backup and staged files left by a
+// previous --update only after this new binary completed a normal session.
+// A crash, a signal or a failure before this point keeps the backup available
+// for `goanime --rollback`.
+func finishSuccessfulStart() {
+	updater.CleanupAfterUpdate()
 }

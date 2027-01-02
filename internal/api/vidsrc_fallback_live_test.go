@@ -2,8 +2,6 @@ package api
 
 import (
 	"context"
-	"github.com/alvarorichard/Goanime/v2/internal/scraper/cfsolver"
-	"github.com/alvarorichard/Goanime/v2/internal/scraper/netx"
 	"io"
 	"net/http"
 	"os"
@@ -92,12 +90,6 @@ func TestLiveTopCineTodoPoderosoPlaysViaFallback(t *testing.T) {
 // hosts. The panel/vidsrc fallback keeps unit coverage for old-theme pages.
 func TestLivePobreflixTodoPoderosoPlays(t *testing.T) {
 	ctx := liveFallbackSetup(t)
-	// The dub sits behind the RedeFlixApi Turnstile: it needs the solver, as
-	// the app registers it at startup.
-	if !cfsolver.Register() {
-		t.Skip("cfsolve is not installed")
-	}
-	t.Cleanup(func() { netx.RegisterChallengeSolver(nil) })
 
 	results, err := pobreflix.Shared().Search(ctx, "todo poderoso")
 	require.NoError(t, err, "search")

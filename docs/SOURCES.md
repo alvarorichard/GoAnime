@@ -19,7 +19,7 @@ updated. A [daily workflow](../.github/workflows/source-health.yml) checks them.
 | StartFlix     | Movies, TV | Portuguese (Brazil) | Dubbed and subtitled                 |
 | TopCine       | Movies, TV | Portuguese (Brazil) | Catalog only, plays through StartFlix |
 | Pobreflix     | Movies, TV | Portuguese (Brazil) | Pages with a gated player do not play |
-| Pomfy         | Movies, TV | Portuguese (Brazil) | Search by name or TMDB id            |
+| Pomfy         | Movies, TV | Portuguese (Brazil) | Search by name or TMDB id; live site returned HTTP 403/challenge on 2027-01-01 |
 | Pluto TV      | Movies, TV | By region (Brazil: mostly Portuguese) | Free, plays without ads            |
 
 ## Choosing a source
@@ -85,19 +85,23 @@ site moves.
   (`-r` for a range, `-a` for every season). With `--source plutotv` only
   Pluto TV is searched; without it `-dm` searches every movie/TV source.
   `goanime -d --source plutotv "Show" 3` works too; it asks which season.
-- **Pomfy**: looks titles up on TMDB (your `TMDB_API_KEY` if set, otherwise a
-  public key). A bare TMDB id, such as `550`, also works as a search.
-  `GOANIME_POMFY_URL` sets another mirror.
+- **Pomfy**: looks titles up on TMDB. Your `TMDB_API_KEY` is tried first; if it
+  is unset or fails, the search rotates through the public TMDB key pool that
+  Pomfy's own site ships, retrying on quota errors, so a key of your own is
+  optional. A bare TMDB id, such as `550`, also works as a search.
+  `GOANIME_POMFY_URL` points the client at another mirror (default
+  `https://pomfy.my`). On 2027-01-01 the live health and playback checks got
+  HTTP 403/challenge from the watch site; the other 11 checked sources were
+  healthy and played. Check the [source health workflow](../.github/workflows/source-health.yml)
+  for the current state.
 - **TopCine**: catalog only; playback goes through StartFlix.
 
-## Cloudflare (cfsolve)
+## Cloudflare
 
-Goyabu and Pobreflix's own player are behind Cloudflare. GoAnime used to pass it
-with [cfsolve](https://github.com/chris124567/cfsolve), which stopped working on
-both and was abandoned by its author on 2026-12-22. GoAnime no longer ships or
-downloads it.
+Goyabu and Pobreflix's streambetter player are behind Cloudflare checks.
+GoAnime does not attempt to bypass them.
 
 - Goyabu stays out of the search. On a network Cloudflare does not challenge,
   `GOANIME_ENABLED_SOURCES=goyabu` still turns it on.
-- `GOANIME_CFSOLVE_BIN` points at a cfsolve binary of your own.
-- Developers: see [CFSOLVE.md](CFSOLVE.md).
+- Pobreflix's open RedeFlixApi player and direct files still play; the
+  streambetter player falls back to the StartFlix panel.

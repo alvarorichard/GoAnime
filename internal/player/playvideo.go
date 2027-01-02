@@ -15,6 +15,7 @@ import (
 	"github.com/alvarorichard/Goanime/v2/internal/api"
 	"github.com/alvarorichard/Goanime/v2/internal/discord"
 	"github.com/alvarorichard/Goanime/v2/internal/models"
+	"github.com/alvarorichard/Goanime/v2/internal/scraper/providers/animesfhd"
 	"github.com/alvarorichard/Goanime/v2/internal/tracking"
 	"github.com/alvarorichard/Goanime/v2/internal/tui"
 	"github.com/alvarorichard/Goanime/v2/internal/upscaler"
@@ -650,6 +651,11 @@ func playVideo(
 		}
 		util.Debugf("Applying language preferences: audio=%s, subs=%s", audioLang, subsLang)
 	}
+	// A source that picked one of a playlist's audio tracks wins: without it
+	// mpv plays the playlist's default.
+	if track := util.GetStreamAudioTrack(); track != "" {
+		audioLang = track
+	}
 
 	// External subtitle files, from whichever source resolved them.
 	// The screen's header and UP NEXT panel read this context (tela 7).
@@ -944,18 +950,37 @@ type progressStore interface {
 	GetAnime(anilistID int, allanimeID string) (*tracking.Anime, error)
 }
 
+// progressURLs lists the URLs an episode's progress may be saved under: its own
+// and, for a source that changed host, the same page on the other host.
+func progressURLs(episodeURL string) []string {
+	urls := []string{episodeURL}
+	if other, ok := animesfhd.AlternateURL(episodeURL); ok {
+		urls = append(urls, other)
+	}
+	return urls
+}
+
 // findProgress looks the episode up under its own key first and, failing that,
-// under the legacy key (the bare episode URL) older versions wrote. A lookup
-// error ends the search: the legacy key is only tried after a clean miss.
+// under the legacy key (the bare episode URL) older versions wrote, on every
+// host the episode may have been saved from. A lookup error ends the search:
+// the next key is only tried after a clean miss.
 func findProgress(store progressStore, anilistID int, episodeURL string, episodeNum int) (*tracking.Anime, error) {
-	progress, err := store.GetAnime(anilistID, trackingKey(episodeURL, episodeNum))
-	if err != nil {
-		return nil, err
+	urls := progressURLs(episodeURL)
+	keys := make([]string, 0, 2*len(urls))
+	for _, u := range urls {
+		keys = append(keys, trackingKey(u, episodeNum))
 	}
-	if progress == nil {
-		return store.GetAnime(anilistID, episodeURL)
+	keys = append(keys, urls...)
+	for _, key := range keys {
+		progress, err := store.GetAnime(anilistID, key)
+		if err != nil {
+			return nil, err
+		}
+		if progress != nil {
+			return progress, nil
+		}
 	}
-	return progress, nil
+	return nil, nil
 }
 
 // resumePositionFor decides where playback starts from the saved progress:

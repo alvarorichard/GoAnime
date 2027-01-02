@@ -80,7 +80,8 @@ func checkPlaybackWith(ctx context.Context, source ScraperType, sc UnifiedScrape
 		result.Diagnostic = netx.DiagnoseError(name, layer, err)
 		result.Description = result.Diagnostic.UserMessage()
 		result.Status = SourceHealthFailed
-		if result.Diagnostic.ShouldSkipHealthCheck() || errors.Is(err, pobreflix.ErrPlayerSolverMissing) || ctx.Err() != nil {
+		if result.Diagnostic.ShouldSkipHealthCheck() || errors.Is(err, pobreflix.ErrPlayerRefused) ||
+			errors.Is(err, pobreflix.ErrNotRedeflixPlayer) || ctx.Err() != nil {
 			result.Status = SourceHealthSkipped
 		}
 		return result
@@ -105,7 +106,8 @@ func checkPlaybackWith(ctx context.Context, source ScraperType, sc UnifiedScrape
 		case errors.Is(err, netx.ErrMediaOffline):
 		default:
 			err = fmt.Errorf("%q: %w", title.Name, err)
-			skip := netx.DiagnoseError(name, "playback", err).ShouldSkipHealthCheck() || errors.Is(err, pobreflix.ErrPlayerSolverMissing)
+			skip := netx.DiagnoseError(name, "playback", err).ShouldSkipHealthCheck() ||
+				errors.Is(err, pobreflix.ErrPlayerRefused) || errors.Is(err, pobreflix.ErrNotRedeflixPlayer)
 			switch {
 			case skip:
 				blocked = err

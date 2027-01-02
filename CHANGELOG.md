@@ -1,3 +1,51 @@
+# GoAnime Release Notes - Version 2.0.8
+
+Release date: 2027-01-02
+
+Updates are verified end to end, can be rolled back, and releases now carry an
+SBOM and GitHub build/SBOM attestations. Linux builds are made on AlmaLinux 9
+and macOS binaries target macOS 13.0.
+
+## Fixes
+
+- **`--audio english` picks the dub on HiAnime and Miruro** (#254), and `--audio japanese` the subtitled track. Both sources ignored the option and played the subtitled track. It wins over `GOANIME_HIANIME_AUDIO` and `GOANIME_MIRURO_AUDIO`, and a warning says when an episode does not have the track. Miruro episodes that carry both languages in one stream now play and download the one asked for, and asking for a quality no longer leaves them without sound.
+- **AnimesFHD uses its new address**, `animesfhd.org`. Links from `animesfhd.net` still open, and progress saved from them is kept.
+- **A sequel is matched to its own season** (#254). A result such as "Season 4" was looked up without the season, matched to the season 1 entry, and its episodes were saved as `S01E01` over the files of season 1. GoAnime now asks AniList for the season by name first and numbers the seasons from the entry it matches.
+
+## Updater and rollback
+
+- **`--update` verifies more and replaces safely.** Version comparison now follows SemVer 2.0, including pre-releases and build metadata. Every GitHub URL and redirect hop is validated, requests have a 10-minute timeout and a 512 MiB size cap, downloads use private `0600` temporary files, and zip extraction rejects entries over the size limit instead of truncating them.
+- **The downloaded binary is probed before installation.** After the minisign signature and SHA-256 checks pass, the new executable is run with `--version`; a broken, missing or wrong-architecture binary is rejected while the installed copy and its backup remain untouched.
+- **Backups survive until a successful session.** Unix replacement is atomic (`fsync`, rename and directory sync). The `.backup` is removed only by `CleanupAfterUpdate` after the new version completes a normal session, and an exclusive `.update.lock` prevents concurrent updates or rollbacks.
+- **`--rollback` restores the binary saved by the last update.** It takes the same lock, verifies the backup before replacing anything on Unix, and works with Windows' deferred helper. See `docs/AUTO_UPDATE.md`.
+
+## Release, supply chain and compatibility
+
+- **Actions, containers and Windows mpv are pinned.** GitHub Actions use full commit SHAs, the AlmaLinux 9 and Arch Linux images use digests, and CI/release use the latest `zhongfly/mpv-winbuild` release (`2027-01-01-d24e7fb002`, `mpv-x86_64-20270101-git-d24e7fb002.7z`) verified by SHA-256 before extraction.
+- **SBOM and attestations.** Releases publish `goanime-<version>.spdx.json`, SLSA build provenance for every binary, archive, installer and SBOM, and SPDX SBOM attestations; the checksum manifest remains signed with minisign. Tag, version files and the CHANGELOG heading/date are validated before building, releases upload as drafts and publish afterward so immutable releases work, and a post-release job re-downloads the assets to check checksums, minisign and attestations.
+- **Linux glibc 2.34 and macOS 13.0.** Linux binaries are built inside pinned AlmaLinux 9, checked for `GLIBC_2.34` or older and started there; macOS universal binaries set `MACOSX_DEPLOYMENT_TARGET=13.0` and verify `LC_BUILD_VERSION minos 13.0` on both slices.
+- **Third-party notices.** Added `THIRD_PARTY_NOTICES` with license texts and source offers for bundled mpv, Windows Terminal and Noto Sans CJK/GoAnime Glyphs; it ships in release assets and the Windows installer.
+
+## Cloudflare solver removal
+
+- **The former external Cloudflare solver integration was removed completely.** Its package, embedded browser profile, build script, documentation, environment variable and solver hooks in Goyabu and Pobreflix are gone. Goyabu remains off by default and blocked by Cloudflare; Pobreflix keeps direct files and the open RedeFlixApi player, falling back to the StartFlix panel for gated titles. The `GOANIME_POBREFLIX_PLAYER_URL` override was removed with the gated player path.
+
+## Documentation and security
+
+- **`SECURITY.md`** documents supported versions and private vulnerability reporting.
+- **README, source and update docs were refreshed** with platform minimums, minisign verification, rollback, SBOM/attestations, the removal of the old Cloudflare solver, and Pomfy's current status (HTTP 403/challenge in the 2027-01-01 live check) and TMDB key precedence/public key-pool fallback (`TMDB_API_KEY` first, then the public pool; `GOANIME_POMFY_URL` for mirrors).
+- **The bug report template** lists all 13 sources, update/rollback context and source override variables, with the current version placeholder.
+
+## Known Limitations
+
+Live checks on 2027-01-01 from a Brazilian residential connection:
+
+- **Goyabu** and **Pomfy** returned HTTP 403/challenge. Goyabu stays off unless `GOANIME_ENABLED_SOURCES=goyabu`; Pomfy search still uses TMDB metadata, but playback needs its watch site to answer.
+- **Pobreflix**'s Cloudflare Turnstile-gated player still does not play; direct files and the StartFlix panel fallback do.
+- **AnimesROLL** subtitled One Piece episodes still have missing pieces from the site's host. The other titles tested play.
+
+The other 11 checked sources were healthy and playable.
+
 # GoAnime Release Notes - Version 2.0.7
 
 Release date: 2026-12-22

@@ -111,15 +111,42 @@ func toTitleCase(s string) string {
 	return strings.Join(words, " ")
 }
 
+// reSeasonNumber finds the season number a title names, in English or
+// Portuguese.
+var reSeasonNumber = regexp.MustCompile(`(?i)\bseason\s*(\d+)\b|\b(\d+)\s*(?:st|nd|rd|th)\s+season\b|\b(\d+)\s*[ªº]?\s*temporada\b|\btemporada\s*(\d+)\b`)
+
+// seasonSearchTerm is "<cleanedName> Season N" for a title naming a season
+// after the first, and empty for any other.
+func seasonSearchTerm(animeName, cleanedName string) string {
+	match := reSeasonNumber.FindStringSubmatch(animeName)
+	if match == nil || cleanedName == "" {
+		return ""
+	}
+	season, err := strconv.Atoi(strings.Join(match[1:], ""))
+	if err != nil || season < 2 {
+		return ""
+	}
+	// Some titles keep the marker through CleanTitle ("Season 2 (Dub)").
+	base := strings.Join(strings.Fields(reSeasonNumber.ReplaceAllString(cleanedName, "")), " ")
+	return fmt.Sprintf("%s Season %d", base, season)
+}
+
 // FetchAnimeFromAniListWithURL is like FetchAnimeFromAniList but also tries
 // romaji title extracted from the anime URL when the display name fails.
 func FetchAnimeFromAniListWithURL(animeName, animeURL string) (*models.AniListResponse, error) {
 	cleanedName := CleanTitle(animeName)
 	util.Debugf("Querying AniList for: '%s' (original: '%s', url: '%s')", cleanedName, animeName, animeURL)
 
+	// CleanTitle drops the season, and AniList keeps one entry per season: the
+	// bare title answers with season 1 (#254). Ask for the season by name first.
+	seasonName := seasonSearchTerm(animeName, cleanedName)
+
 	// Check cache first
 	cache := util.GetAniListCache()
 	cacheKey := "anilist:" + strings.ToLower(cleanedName)
+	if seasonName != "" {
+		cacheKey = "anilist:" + strings.ToLower(seasonName)
+	}
 	if cached, found := cache.Get(cacheKey); found {
 		var result models.AniListResponse
 		if err := jsonx.Unmarshal(cached, &result); err == nil && result.Data.Media.ID != 0 {
@@ -135,6 +162,9 @@ func FetchAnimeFromAniListWithURL(animeName, animeURL string) (*models.AniListRe
 
 	// Generate search variations including romaji from URL
 	searchVariations := generateSearchVariationsWithURL(cleanedName, animeURL)
+	if seasonName != "" {
+		searchVariations = append([]string{seasonName}, searchVariations...)
+	}
 
 	query := `query ($search: String) {
         Media(search: $search, type: ANIME) {

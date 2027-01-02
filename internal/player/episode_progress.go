@@ -49,8 +49,9 @@ func loadEpisodeProgress(episodes []models.Episode) map[int]episodeWatch {
 }
 
 // matchEpisodeProgress pairs saved rows with episodes by the key playback
-// writes them under (trackingKey). Rows without a position are skipped: the
-// row written when an episode starts holds its duration only.
+// writes them under (trackingKey), on every host the episode may have been
+// saved from. Rows without a position are skipped: the row written when an
+// episode starts holds its duration only.
 func matchEpisodeProgress(episodes []models.Episode, saved []tracking.Anime) map[int]episodeWatch {
 	byKey := make(map[string]tracking.Anime, len(saved))
 	for _, a := range saved {
@@ -62,11 +63,14 @@ func matchEpisodeProgress(episodes []models.Episode, saved []tracking.Anime) map
 		if err != nil {
 			continue
 		}
-		a, ok := byKey[trackingKey(ep.URL, num)]
-		if !ok || a.EpisodeNumber != num || a.PlaybackTime <= 0 {
-			continue
+		for _, u := range progressURLs(ep.URL) {
+			a, ok := byKey[trackingKey(u, num)]
+			if !ok || a.EpisodeNumber != num || a.PlaybackTime <= 0 {
+				continue
+			}
+			watched[i] = episodeWatch{position: a.PlaybackTime, duration: a.Duration, updated: a.LastUpdated}
+			break
 		}
-		watched[i] = episodeWatch{position: a.PlaybackTime, duration: a.Duration, updated: a.LastUpdated}
 	}
 	return watched
 }

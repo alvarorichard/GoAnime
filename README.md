@@ -61,7 +61,7 @@ subtitles, and upscaling a video requires it.
 - Skips the opening from the player menu, using timestamps from AniSkip.
 - Discord Rich Presence.
 - Anime4K upscaling in real time while you watch, or of video and image files.
-- Updates itself with `goanime --update`.
+- Updates itself with `goanime --update` and can restore the previous binary with `goanime --rollback`.
 
 ## Installation
 
@@ -70,6 +70,14 @@ you use the Windows installer, which includes it.
 
 Prebuilt binaries for every platform are available on the
 [releases page](https://github.com/alvarorichard/GoAnime/releases/latest).
+
+The release binaries have these minimum requirements:
+
+| Platform | Minimum | Architectures |
+| -------- | ------- | ------------- |
+| Linux    | glibc 2.34 (built on AlmaLinux 9) | x86_64, ARM64 |
+| macOS    | 13.0    | Universal: Intel x86_64 + Apple Silicon ARM64 |
+| Windows  | 10      | x86_64 |
 
 ### Windows
 
@@ -163,19 +171,33 @@ does not track progress. The release binaries are built with SQLite. See
 
 ### Verifying a download
 
-Every release includes `checksums-sha256.txt`. Compute the hash of the file
-you downloaded and compare it with the line for that file:
+Every release includes `checksums-sha256.txt` and its minisign signature
+`checksums-sha256.txt.minisig`, an SPDX SBOM (`goanime-<version>.spdx.json`),
+and GitHub artifact attestations (SLSA build provenance and an SBOM
+attestation). Check what you downloaded:
 
 ```bash
-sha256sum goanime-linux-amd64.tar.gz   # Linux
-shasum -a 256 goanime                  # macOS, the goanime-darwin-universal line
-Get-FileHash goanime-windows-amd64.zip # Windows, in PowerShell
+sha256sum -c --ignore-missing checksums-sha256.txt   # Linux, after downloading the file and checksums
+shasum -a 256 goanime                                 # macOS, the goanime-darwin-universal line
+Get-FileHash goanime-windows-amd64.zip                # Windows, in PowerShell
+# Verify the checksum manifest itself (minisign):
+minisign -V -P 'RWSy2CebiZzHgMdnf1JU4Ik3QlgVTQ+gpMKjbdE/dovVSgqaSM1N/5D0' -m checksums-sha256.txt
 ```
 
-`checksums-sha256.txt` is published in the same release as the binaries, so it
-detects a corrupted or truncated download, not a compromised release. The
-Windows and macOS binaries are not code-signed; the operating system may warn
-on first launch.
+The same public key is embedded in the updater. `checksums-sha256.txt` is
+published in the same release as the binaries, so its SHA-256 alone detects a
+corrupted or truncated download, not a compromised release; the minisign
+signature and the release attestations cover that:
+
+```bash
+gh attestation verify goanime-linux-amd64.tar.gz -R alvarorichard/GoAnime
+gh attestation verify goanime-linux-amd64.tar.gz -R alvarorichard/GoAnime --predicate-type https://spdx.dev/Document/v2.3
+```
+
+The Windows and macOS binaries are not code-signed; the operating system may
+warn on first launch. Published releases are immutable, and
+[THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES) lists the licenses of bundled and
+external components.
 
 ### Updating
 
@@ -188,11 +210,14 @@ on first launch.
 | A release binary or archive  | `goanime --update`                                             |
 | `go install`                 | The same `go install` command                                  |
 
-`goanime --update` checks the download against the release's
-`checksums-sha256.txt` and installs nothing if they do not match. On Windows it
-stages the new executable next to the running one, lets a helper finish the
-replacement after GoAnime exits, and keeps the previous binary as
-`goanime.exe.backup` until the new version starts successfully. See
+`goanime --update` verifies the release's minisign signature over
+`checksums-sha256.txt`, checks the asset's SHA-256 digest, and runs the
+downloaded binary with `--version` before replacing anything. An exclusive lock
+prevents two updates or rollbacks from racing. On Windows it stages the new
+executable next to the running one, lets a helper finish the replacement after
+GoAnime exits, and keeps the previous binary as `goanime.exe.backup` until the
+new version completes a normal session. If the new version does not work,
+`goanime --rollback` restores the backup; see
 [docs/AUTO_UPDATE.md](docs/AUTO_UPDATE.md) for the full flow.
 
 The per-user Windows installer lives in a folder the user can write to, so
@@ -311,6 +336,7 @@ Other options:
 goanime --source animefire "jujutsu kaisen"   # search a single source
 goanime --upscale --upscale-hq video.mp4      # upscale a file with Anime4K
 goanime --update                              # update to the latest release
+goanime --rollback                            # restore the binary saved by the last update
 goanime --debug "naruto"                      # write a debug log
 goanime --clear-history                       # empty CONTINUE and RECENT on the home screen
 ```
@@ -448,6 +474,12 @@ Portuguese. They are third-party websites and change without notice, so one
 can stop working until it is updated. The list of sources, how to pick one
 with `--source` and per-source notes are in [docs/SOURCES.md](docs/SOURCES.md).
 
+In the live check on 2027-01-01, 11 sources answered and played; Goyabu and
+Pomfy were blocked by an HTTP 403/challenge. Pomfy's text search uses TMDB,
+trying `TMDB_API_KEY` first and falling back to a public key pool, and
+`GOANIME_POMFY_URL` can point it at a mirror. On networks Cloudflare does not
+challenge, `GOANIME_ENABLED_SOURCES=goyabu` enables Goyabu.
+
 ## Configuration
 
 GoAnime needs no configuration file. A few environment variables cover less
@@ -464,18 +496,17 @@ common needs:
 | `GOANIME_PLAIN`               | Set to `1` for the plain interface: no colors, no Japanese glosses, ASCII only (same as `--plain`, `NO_COLOR` or `TERM=dumb`) |
 | `GOANIME_SKIP_INTRO`          | Set to `1` to open search immediately and skip the first-launch dragon animation. |
 | `GOANIME_JAPANESE`            | `1` always shows the Japanese glosses, `0` always hides them; unset, GoAnime shows them where the terminal has a font for them |
-| `GOANIME_HIANIME_AUDIO`       | HiAnime audio: `sub` (default) or `dub`                                  |
-| `GOANIME_MIRURO_AUDIO`        | Miruro audio: `sub` (default) or `dub`                                   |
+| `GOANIME_HIANIME_AUDIO`       | HiAnime audio: `sub` (default) or `dub`. `--audio` wins over it          |
+| `GOANIME_MIRURO_AUDIO`        | Miruro audio: `sub` (default) or `dub`. `--audio` wins over it           |
 | `GOANIME_STRICT_SOURCE`       | Set to `1` to report an error instead of guessing an unknown source      |
 | `GOANIME_ANIMEFIRE_API`       | Address of the AnimeFire API                                             |
 | `GOANIME_ANIMEDRIVE_URL`      | Address of AnimeDrive                                                    |
 | `GOANIME_POBREFLIX_URL`       | Address of Pobreflix                                                     |
-| `GOANIME_POBREFLIX_PLAYER_URL`| Address of its Turnstile-gated player (`https://streambetter.lat`)       |
 | `GOANIME_STARTFLIX_URL`       | Address of StartFlix                                                     |
 | `GOANIME_STARTFLIX_PANEL_URL` | Address of the StartFlix video panel                                     |
 | `GOANIME_TOPCINE_URL`         | Address of TopCine                                                       |
 | `GOANIME_POMFY_URL`           | Address of Pomfy (`https://pomfy.my`)                                    |
-| `TMDB_API_KEY`                | A [TMDB](https://www.themoviedb.org/settings/api) key for movie, TV and season details |
+| `TMDB_API_KEY`                | A [TMDB](https://www.themoviedb.org/settings/api) key for movie, TV and season details; Pomfy tries it first, then falls back to a public key pool |
 | `OMDB_API_KEY`                | An [OMDb](https://www.omdbapi.com/apikey.aspx) key to use instead of the shared demo key |
 
 Press `F2` on the search home screen to choose the interface language. Use the arrow keys and press `Enter` to apply and save your choice. A supported `GOANIME_LANG` value takes priority when GoAnime starts.
@@ -764,6 +795,8 @@ GoAnime is built on the work of these projects:
 - [Noto Sans CJK](https://github.com/notofonts/noto-cjk) is the source of
   GoAnime Glyphs, the Japanese font GoAnime installs on Linux (SIL Open Font
   License).
+- [Windows Terminal](https://github.com/microsoft/terminal) is bundled for
+  standalone Windows launches (MIT; its `NOTICE.html` is included).
 - [ani-cli](https://github.com/pystardust/ani-cli) inspired the project.
 
 ## Disclaimer
@@ -775,4 +808,8 @@ country.
 
 ## License
 
-GoAnime is released under the [MIT License](LICENSE).
+GoAnime is released under the [MIT License](LICENSE). Third-party components,
+license texts and source offers (including mpv, Windows Terminal and Noto
+Sans CJK) are listed in
+[THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES). Security reports: see
+[SECURITY.md](SECURITY.md).

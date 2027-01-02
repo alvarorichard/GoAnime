@@ -19,6 +19,17 @@ type Spec struct {
 	Output      string
 	Impersonate bool     // present as Chrome, for CDNs that fingerprint TLS
 	Headers     []string // "Name:value" request headers
+	AudioTrack  string   // language to take from a playlist with several audio tracks
+}
+
+// format is the yt-dlp format selector. A playlist with several audio tracks
+// gets the one asked for; without it, or when none is asked, yt-dlp chooses.
+func format(audioTrack string) string {
+	const fallback = "bestvideo+bestaudio/best"
+	if audioTrack == "" {
+		return fallback
+	}
+	return "bestvideo+bestaudio[language^=" + audioTrack + "]/" + fallback
 }
 
 // NewCommand configures yt-dlp for spec. It uses yt-dlp's native HLS
@@ -27,7 +38,7 @@ type Spec struct {
 func NewCommand(spec Spec) *ytdlp.Command {
 	dl := ytdlp.New().
 		Output(spec.Output).
-		Format("bestvideo+bestaudio/best").
+		Format(format(spec.AudioTrack)).
 		ConcurrentFragments(24).
 		BufferSize("32M").
 		FragmentRetries("5").

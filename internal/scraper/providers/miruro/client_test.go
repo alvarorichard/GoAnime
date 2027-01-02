@@ -874,11 +874,12 @@ func TestGetEpisodeStreamURLPicksTheFirstSoftSubbedProviderTheSiteRanks(t *testi
 	require.NoError(t, err)
 	assert.Equal(t, s.srv.URL+"/cdn/sun/master.m3u8", got, "sun is listed second but ranked first")
 	assert.Equal(t, map[string]string{
-		"source":     "miruro",
-		"audio_lang": "sub",
-		"referer":    s.srv.URL + "/ultra/",
-		"origin":     s.srv.URL + "/ultra",
-		"subtitles":  `[{"url":"` + s.srv.URL + `/subs/sun-en.jpeg","language":"English","label":"English (Full Subtitles / ASS)"}]`,
+		"source":      "miruro",
+		"audio_lang":  "sub",
+		"audio_track": "ja",
+		"referer":     s.srv.URL + "/ultra/",
+		"origin":      s.srv.URL + "/ultra",
+		"subtitles":   `[{"url":"` + s.srv.URL + `/subs/sun-en.jpeg","language":"English","label":"English (Full Subtitles / ASS)"}]`,
 	}, meta)
 }
 

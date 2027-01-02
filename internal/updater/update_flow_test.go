@@ -81,16 +81,18 @@ func withPerformHooks(t *testing.T, fa func(*GitHubRelease) (string, string, err
 	dl func(string, string) (string, error), exeFn func() (string, error),
 	rep func(string, string) error) {
 	t.Helper()
-	pFA, pDL, pVER, pEXE, pREP := findAssetFn, downloadFn, verifyDownloadFn, osExecutableFn, replaceExecutableFn
+	pFA, pDL, pVER, pVERBIN, pEXE, pREP := findAssetFn, downloadFn, verifyDownloadFn, verifyUpdateBinaryFn, osExecutableFn, replaceExecutableFn
 	findAssetFn = fa
 	downloadFn = dl
 	verifyDownloadFn = func(*GitHubRelease, string, string) error { return nil }
+	verifyUpdateBinaryFn = func(string) error { return nil }
 	osExecutableFn = exeFn
 	replaceExecutableFn = rep
 	t.Cleanup(func() {
 		findAssetFn = pFA
 		downloadFn = pDL
 		verifyDownloadFn = pVER
+		verifyUpdateBinaryFn = pVERBIN
 		osExecutableFn = pEXE
 		replaceExecutableFn = pREP
 	})
@@ -132,10 +134,11 @@ func TestPerformUpdate_FindAssetError(t *testing.T) {
 }
 
 func TestPerformUpdate_DownloadError(t *testing.T) {
+	currentExe := filepath.Join(t.TempDir(), "current")
 	withPerformHooks(t,
 		func(*GitHubRelease) (string, string, error) { return "u", "n", nil },
 		func(string, string) (string, error) { return "", errors.New("net fail") },
-		nil, nil,
+		func() (string, error) { return currentExe, nil }, nil,
 	)
 	err := PerformUpdate(&GitHubRelease{})
 	require.Error(t, err)

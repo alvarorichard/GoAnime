@@ -3,10 +3,8 @@ name: Release
 on:
   push:
     tags:
-      - 'v[0-9]+.[0-9]+'          # Releases like v1.6
-      - 'v[0-9]+.[0-9]+.[0-9]+'   # Releases like v1.6.0
-      - 'v[0-9]+.[0-9]+-*'        # Pre-releases like v1.6-beta.1
-      - 'v[0-9]+.[0-9]+.[0-9]+-*' # Pre-releases like v1.0.0-beta.1
+      - 'v[0-9]+.[0-9]+.[0-9]+'   # Releases like v2.0.8
+      - 'v[0-9]+.[0-9]+.[0-9]+-*' # Pre-releases like v2.0.9-rc.1
 
 permissions:
   contents: read
@@ -20,9 +18,14 @@ env:
   BINARY_NAME: goanime
   GOFLAGS: -mod=readonly
   GOTOOLCHAIN: local
-  # Each Linux binary is also started here: glibc 2.34, the oldest GoAnime
-  # runs on.
-  OLDEST_LINUX_IMAGE: almalinux:9
+  # Each Linux binary is built and started in this image: glibc 2.34, the
+  # oldest GoAnime runs on. Pinned by multi-arch index digest (AlmaLinux 9).
+  OLDEST_LINUX_IMAGE: almalinux@sha256:02df05719ef287ebd0df0a1eedb9172a00bd70703aed7b25660e426b8e0d6047
+  # Latest explicit mpv build for Windows, verified before extraction. The
+  # same asset and digest are used in ci.yml.
+  MPV_WINDOWS_URL: https://github.com/zhongfly/mpv-winbuild/releases/download/2027-01-01-d24e7fb002/mpv-x86_64-20270101-git-d24e7fb002.7z
+  MPV_WINDOWS_SHA256: a61c2b9228e5c514903abefd5851bfe0bbf6038fe3f5a30354f832e705fd1a22
+  MACOSX_DEPLOYMENT_TARGET: '13.0'
 
 jobs:
   # =============================================================================
@@ -33,12 +36,13 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Set up Go
-        uses: actions/setup-go@v7
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with:
           go-version: ${{ env.GO_VERSION }}
           cache: true
@@ -48,20 +52,51 @@ jobs:
           go mod verify
           go mod download
 
-      - name: Verify version and module path
+      - name: Verify tag, version files, module path and changelog
         shell: bash
         run: |
-          TAG_VERSION="${GITHUB_REF#refs/tags/v}"
+          set -euo pipefail
+          TAG="${GITHUB_REF#refs/tags/}"
+          VERSION_NUMBER="${TAG#v}"
+          if [[ ! "$VERSION_NUMBER" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::release tag ${TAG} is not SemVer (vMAJOR.MINOR.PATCH[-PRERELEASE])"
+            exit 1
+          fi
           FALLBACK="$(sed -n 's/^var Version = "\(.*\)"/\1/p' internal/version/version.go)"
-          case "$TAG_VERSION" in
-            "$FALLBACK"|"$FALLBACK"-*) ;;
-            *)
-              echo "internal/version.Version is $FALLBACK but the tag is $TAG_VERSION"
-              exit 1
-              ;;
-          esac
-          if [[ "$TAG_VERSION" == 2.* ]] && ! grep -q '^module .*/v2$' go.mod; then
-            echo "a v2 tag requires a /v2 module path in go.mod"
+          if [ "$FALLBACK" != "$VERSION_NUMBER" ]; then
+            echo "::error::internal/version.Version is ${FALLBACK} but the tag is ${VERSION_NUMBER}"
+            exit 1
+          fi
+          ISS_VERSION="$(sed -n 's/^#define MyAppVersion "\(.*\)"/\1/p' build/install.iss)"
+          if [ "$ISS_VERSION" != "$VERSION_NUMBER" ]; then
+            echo "::error::build/install.iss is ${ISS_VERSION} but the tag is ${VERSION_NUMBER}"
+            exit 1
+          fi
+          PKG_VERSION="$(sed -n 's/^pkgver=//p' aur/goanime/PKGBUILD)"
+          if [ "$PKG_VERSION" != "$VERSION_NUMBER" ]; then
+            echo "::error::aur/goanime/PKGBUILD is ${PKG_VERSION} but the tag is ${VERSION_NUMBER}"
+            exit 1
+          fi
+          heading="# GoAnime Release Notes - Version ${VERSION_NUMBER}"
+          if ! grep -Fqx "$heading" CHANGELOG.md; then
+            echo "::error::CHANGELOG.md has no exact heading: ${heading}"
+            exit 1
+          fi
+          RELEASE_DATE="$(awk -v heading="$heading" '
+            $0 == heading { capture = 1; next }
+            capture && /^# GoAnime Release Notes - Version / { exit }
+            capture && /^Release date:/ {
+              sub(/^Release date:[[:space:]]*/, "")
+              print
+              exit
+            }
+          ' CHANGELOG.md)"
+          if [[ ! "$RELEASE_DATE" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]; then
+            echo "::error::release date for ${heading} is not a concrete YYYY-MM-DD date: '${RELEASE_DATE}'"
+            exit 1
+          fi
+          if [[ "$VERSION_NUMBER" == 2.* ]] && ! grep -q '^module .*/v2$' go.mod; then
+            echo "::error::a v2 tag requires a /v2 module path in go.mod"
             exit 1
           fi
 
@@ -77,7 +112,7 @@ jobs:
         run: govulncheck ./...
 
       - name: Run linter
-        uses: golangci/golangci-lint-action@v9
+        uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9
         with:
           version: v2.15.0
 
@@ -104,7 +139,7 @@ jobs:
           echo "Build verification passed"
 
       - name: Upload coverage
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: coverage
           path: coverage.out
@@ -152,12 +187,13 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Set up Go
-        uses: actions/setup-go@v7
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with:
           go-version: ${{ env.GO_VERSION }}
           cache: true
@@ -165,7 +201,7 @@ jobs:
       - name: Install GCC (Windows)
         if: matrix.os == 'windows'
         id: msys2
-        uses: msys2/setup-msys2@v2
+        uses: msys2/setup-msys2@44f5200f40cc9c28b5d3fdc83540783f92d61f5e # v2
         with:
           msystem: UCRT64
           update: true
@@ -176,28 +212,58 @@ jobs:
         shell: bash
         run: echo "VERSION=${GITHUB_REF#refs/tags/}" >> $GITHUB_OUTPUT
 
-      - name: Build binary (Unix)
-        if: matrix.os != 'windows'
+      # Build Linux inside pinned AlmaLinux 9 so the binary only needs glibc
+      # 2.34. The host Go toolchain is static, so its GOROOT is mounted
+      # read-only and gcc/git are installed in the throwaway container.
+      - name: Build binary (Linux in AlmaLinux 9)
+        if: matrix.os == 'linux'
         env:
-          GOOS: ${{ matrix.os }}
-          GOARCH: ${{ matrix.arch }}
           CGO_ENABLED: 1
-          CC: ${{ matrix.cc }}
+          CC: gcc
         run: |
+          set -euo pipefail
           VERSION=${{ steps.version.outputs.VERSION }}
           BUILD_TIME=$(date -u '+%Y-%m-%dT%H:%M:%SZ')
           COMMIT=$(git rev-parse --short HEAD)
-          
+
           LDFLAGS="-s -w"
           LDFLAGS="${LDFLAGS} -X github.com/alvarorichard/Goanime/v2/internal/version.Version=${VERSION}"
           LDFLAGS="${LDFLAGS} -X github.com/alvarorichard/Goanime/v2/internal/version.BuildTime=${BUILD_TIME}"
           LDFLAGS="${LDFLAGS} -X github.com/alvarorichard/Goanime/v2/internal/version.Commit=${COMMIT}"
-          
+
           OUTPUT_NAME="${{ env.BINARY_NAME }}-${{ matrix.os }}-${{ matrix.arch }}${{ matrix.ext }}"
-          
-          go build -trimpath -ldflags "${LDFLAGS}" -o "dist/${OUTPUT_NAME}" ./cmd/goanime
-          
-          echo "Built ${OUTPUT_NAME} with SQLite support"
+          mkdir -p dist
+
+          GOROOT="$(go env GOROOT)"
+          container="goanime-release-${{ matrix.arch }}-$$"
+          cleanup() { docker rm -f "$container" >/dev/null 2>&1 || true; }
+          trap cleanup EXIT
+
+          docker create --name "$container" \
+            -v "$GOROOT:/usr/local/go:ro" \
+            -v "$PWD:/workspace" \
+            -w /workspace \
+            "$OLDEST_LINUX_IMAGE" \
+            sleep infinity >/dev/null
+          docker start "$container" >/dev/null
+          docker exec --user 0 "$container" dnf -q -y install gcc git >/dev/null
+
+          docker exec --user "$(id -u):$(id -g)" \
+            -e HOME=/tmp \
+            -e GOCACHE=/tmp/go-build-cache \
+            -e GOPATH=/tmp/go \
+            -e GOROOT=/usr/local/go \
+            -e GOOS=linux \
+            -e GOARCH="${{ matrix.arch }}" \
+            -e CGO_ENABLED=1 \
+            -e CC=gcc \
+            -e GOFLAGS=-mod=readonly \
+            -e GOTOOLCHAIN=local \
+            "$container" \
+            env PATH=/usr/local/go/bin:/usr/bin:/bin \
+            /usr/local/go/bin/go build -trimpath -ldflags "${LDFLAGS}" -o "dist/${OUTPUT_NAME}" ./cmd/goanime
+
+          echo "Built ${OUTPUT_NAME} with SQLite support in AlmaLinux 9 (glibc 2.34)"
 
       - name: Build binary (Windows)
         if: matrix.os == 'windows'
@@ -225,18 +291,24 @@ jobs:
           Write-Host "Built $OUTPUT_NAME with SQLite support"
 
       # A binary that does not start stops the release. Linux ones are also
-      # started in OLDEST_LINUX_IMAGE.
+      # started in OLDEST_LINUX_IMAGE and checked against glibc 2.34.
       - name: Check that the binary starts
         shell: bash
         run: |
           bin="dist/${{ env.BINARY_NAME }}-${{ matrix.os }}-${{ matrix.arch }}${{ matrix.ext }}"
           "$bin" --version
           if [ "${{ matrix.os }}" = linux ]; then
+            max_glibc="$(objdump -T "$bin" | grep -o 'GLIBC_[0-9.]*' | sort -Vu | tail -1 || true)"
+            echo "Maximum required glibc for ${bin}: ${max_glibc:-none}"
+            if [ -n "$max_glibc" ] && ! dpkg --compare-versions "${max_glibc#GLIBC_}" le "2.34"; then
+              echo "::error::${bin} requires ${max_glibc}, newer than the supported glibc 2.34"
+              exit 1
+            fi
             docker run --rm -v "$PWD/dist:/dist:ro" "$OLDEST_LINUX_IMAGE" "/$bin" --version
           fi
 
       - name: Upload artifact
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: ${{ env.BINARY_NAME }}-${{ matrix.os }}-${{ matrix.arch }}
           path: dist/${{ env.BINARY_NAME }}-${{ matrix.os }}-${{ matrix.arch }}${{ matrix.ext }}
@@ -246,20 +318,22 @@ jobs:
   # Job 3: Build both macOS binaries and merge them into a universal one
   # =============================================================================
   # One job for everything macOS: GitHub often has no macOS runner free, and each
-  # job that needs one can stall the release. macos-15, not latest: a CGO build
-  # needs at least the macOS it was built on, unless told otherwise.
+  # job that needs one can stall the release. macos-26 is the current GA arm64
+  # image; the build sets MACOSX_DEPLOYMENT_TARGET=13.0 and verifies minos 13.0
+  # on both universal slices with otool.
   macos-universal:
     name: Build macOS Universal Binary
-    runs-on: macos-15
+    runs-on: macos-26
     needs: test
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Set up Go
-        uses: actions/setup-go@v7
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with:
           go-version: ${{ env.GO_VERSION }}
           cache: true
@@ -269,6 +343,8 @@ jobs:
           GOOS: darwin
           CGO_ENABLED: 1
           CC: clang
+          CGO_CFLAGS: '-mmacosx-version-min=13.0'
+          CGO_LDFLAGS: '-mmacosx-version-min=13.0'
         run: |
           VERSION="${GITHUB_REF#refs/tags/}"
           BUILD_TIME=$(date -u '+%Y-%m-%dT%H:%M:%SZ')
@@ -279,6 +355,7 @@ jobs:
           LDFLAGS="${LDFLAGS} -X github.com/alvarorichard/Goanime/v2/internal/version.BuildTime=${BUILD_TIME}"
           LDFLAGS="${LDFLAGS} -X github.com/alvarorichard/Goanime/v2/internal/version.Commit=${COMMIT}"
 
+          mkdir -p staging
           for arch in amd64 arm64; do
             GOARCH=$arch go build -trimpath -ldflags "${LDFLAGS}" -o "staging/${BINARY_NAME}-darwin-$arch" ./cmd/goanime
           done
@@ -316,8 +393,23 @@ jobs:
 
           echo "Built ${OUTPUT_NAME} (x86_64 + arm64) with SQLite support"
 
+      - name: Verify macOS deployment target
+        run: |
+          bin="dist/${BINARY_NAME}-darwin-universal"
+          for arch in x86_64 arm64; do
+            minos="$(otool -arch "$arch" -l "$bin" | awk '
+              /cmd LC_BUILD_VERSION/ { in_build = 1 }
+              in_build && $1 == "minos" { print $2; exit }
+            ')"
+            echo "${arch}: LC_BUILD_VERSION minos=${minos}"
+            if [ "$minos" != "13.0" ]; then
+              echo "::error::${arch} slice targets macOS ${minos}, expected 13.0"
+              exit 1
+            fi
+          done
+
       - name: Upload universal artifact
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: ${{ env.BINARY_NAME }}-darwin-universal
           path: dist/${{ env.BINARY_NAME }}-darwin-universal
@@ -332,9 +424,10 @@ jobs:
     needs: build
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Get version from tag
         id: version
@@ -346,7 +439,7 @@ jobs:
           echo "VERSION_NUMBER=${VERSION_NUMBER}" >> $GITHUB_OUTPUT
 
       - name: Download Windows amd64 binary
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: ${{ env.BINARY_NAME }}-windows-amd64
           path: build/staging
@@ -358,55 +451,40 @@ jobs:
 
       - name: Download MPV for Windows
         shell: pwsh
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          # Create bin directory
+          $ErrorActionPreference = 'Stop'
           New-Item -ItemType Directory -Force -Path build/staging/bin
-          
-          # Get latest MPV release from GitHub (shinchiro builds - official recommended)
-          Write-Host "Fetching latest MPV release..."
-          $headers = @{ "User-Agent" = "GoAnime-CI" }
-          if ($env:GITHUB_TOKEN) {
-            $headers["Authorization"] = "Bearer $env:GITHUB_TOKEN"
-          }
-          $releases = Invoke-RestMethod -Uri "https://api.github.com/repos/shinchiro/mpv-winbuild-cmake/releases/latest" -Headers $headers
-          
-          # Find the 64-bit release asset
-          $asset = $releases.assets | Where-Object { $_.name -match "mpv-x86_64-.*\.7z$" -and $_.name -notmatch "dev" } | Select-Object -First 1
-          
-          if (-not $asset) {
-            Write-Error "Could not find MPV 64-bit release"
-            exit 1
-          }
-          
-          $mpvUrl = $asset.browser_download_url
+
           $mpvArchive = "mpv.7z"
-          
-          Write-Host "Downloading MPV from: $mpvUrl"
-          Write-Host "Version: $($releases.tag_name)"
-          Invoke-WebRequest -Uri $mpvUrl -OutFile $mpvArchive -Headers @{ "Accept" = "application/octet-stream"; "User-Agent" = "GoAnime-CI" }
-          
-          # Verify download
-          if (-not (Test-Path $mpvArchive) -or (Get-Item $mpvArchive).Length -lt 1000000) {
-            Write-Error "Download failed or file too small"
+          Write-Host "Downloading pinned MPV from: $env:MPV_WINDOWS_URL"
+          Invoke-WebRequest -Uri $env:MPV_WINDOWS_URL -OutFile $mpvArchive -Headers @{ "Accept" = "application/octet-stream"; "User-Agent" = "GoAnime-CI" }
+
+          $actual = (Get-FileHash -Algorithm SHA256 $mpvArchive).Hash.ToLowerInvariant()
+          $expected = $env:MPV_WINDOWS_SHA256.ToLowerInvariant()
+          if ($actual -ne $expected) {
+            Remove-Item $mpvArchive -Force -ErrorAction SilentlyContinue
+            Write-Error "MPV archive SHA-256 mismatch: expected $expected, got $actual"
             exit 1
           }
-          
-          Write-Host "Downloaded mpv archive ($(((Get-Item $mpvArchive).Length / 1MB).ToString('F2')) MB), extracting..."
-          
+          Write-Host "Verified MPV archive SHA-256: $actual"
+
+          if ((Get-Item $mpvArchive).Length -lt 1000000) {
+            Write-Error "MPV archive is unexpectedly small"
+            exit 1
+          }
+
           # Extract MPV
           7z x $mpvArchive -ompv_temp -y
-          
+
           # Find and copy mpv.exe and required DLLs (it might be in a subdirectory)
           $mpvExe = Get-ChildItem -Path "mpv_temp" -Recurse -Filter "mpv.exe" | Select-Object -First 1
           if ($mpvExe) {
             $mpvDir = $mpvExe.DirectoryName
-            
+
             # Copy mpv.exe
             Copy-Item $mpvExe.FullName "build/staging/bin/mpv.exe" -Force
-            Write-Host "MPV $($releases.tag_name) downloaded and staged successfully"
-            
+            Write-Host "Pinned MPV downloaded and staged successfully"
+
             # Copy all required DLLs from the same directory
             $dlls = Get-ChildItem -Path $mpvDir -Filter "*.dll" -ErrorAction SilentlyContinue
             if ($dlls) {
@@ -415,14 +493,14 @@ jobs:
                 Write-Host "Copied DLL: $($dll.Name)"
               }
             }
-            
+
             # Verify mpv works
             & "build/staging/bin/mpv.exe" --version
           } else {
             Write-Error "mpv.exe not found in archive"
             exit 1
           }
-          
+
           # Cleanup
           Remove-Item -Recurse -Force mpv_temp
           Remove-Item $mpvArchive
@@ -461,7 +539,7 @@ jobs:
           }
 
       - name: Upload installer artifact
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: windows-installer
           path: dist/GoAnime-Installer-*.exe
@@ -480,11 +558,15 @@ jobs:
     environment: release
     permissions:
       contents: write
+      id-token: write
+      attestations: write
+      artifact-metadata: write
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Get version from tag
         id: version
@@ -501,14 +583,14 @@ jobs:
           fi
 
       - name: Download all artifacts
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           path: artifacts
           pattern: ${{ env.BINARY_NAME }}-*
           merge-multiple: false
 
       - name: Download Windows installer
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: windows-installer
           path: artifacts/windows-installer
@@ -540,8 +622,21 @@ jobs:
             fi
           done
           
+          cp THIRD_PARTY_NOTICES release/THIRD_PARTY_NOTICES
+
           echo "Release assets prepared:"
           ls -la release/
+
+      - name: Generate SBOM (Syft)
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        with:
+          path: .
+          format: spdx-json
+          output-file: release/goanime-${{ steps.version.outputs.VERSION_NUMBER }}.spdx.json
+          syft-version: v1.58.0
+          dependency-snapshot: false
+          upload-artifact: false
+          upload-release-assets: false
 
       - name: Generate checksums
         run: |
@@ -586,62 +681,58 @@ jobs:
           minisign -V -P "$pub" -m release/checksums-sha256.txt
           test -s release/checksums-sha256.txt.minisig
 
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            release/goanime-linux-amd64
+            release/goanime-linux-arm64
+            release/goanime-darwin-universal
+            release/goanime-linux-amd64.tar.gz
+            release/goanime-linux-arm64.tar.gz
+            release/goanime-darwin-universal.tar.gz
+            release/goanime-windows-amd64.exe
+            release/goanime-windows-amd64.zip
+            release/GoAnime-Installer-*.exe
+            release/goanime-${{ steps.version.outputs.VERSION_NUMBER }}.spdx.json
+          show-summary: true
+
+      - name: Attest SBOM
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: |
+            release/goanime-linux-amd64
+            release/goanime-linux-arm64
+            release/goanime-darwin-universal
+            release/goanime-linux-amd64.tar.gz
+            release/goanime-linux-arm64.tar.gz
+            release/goanime-darwin-universal.tar.gz
+            release/goanime-windows-amd64.exe
+            release/goanime-windows-amd64.zip
+            release/GoAnime-Installer-*.exe
+            release/goanime-${{ steps.version.outputs.VERSION_NUMBER }}.spdx.json
+          sbom-path: release/goanime-${{ steps.version.outputs.VERSION_NUMBER }}.spdx.json
+          show-summary: true
+
       - name: Generate changelog
-        id: changelog
         run: |
+          set -euo pipefail
           VERSION=${{ steps.version.outputs.VERSION }}
           VERSION_NUMBER=${{ steps.version.outputs.VERSION_NUMBER }}
-          
-          # Check if manual CHANGELOG.md exists in repo root
-          if [ -f "CHANGELOG.md" ]; then
-            echo "Using manual CHANGELOG.md from repository"
-            heading="# GoAnime Release Notes - Version ${VERSION_NUMBER}"
-            if grep -Fqx "$heading" CHANGELOG.md; then
-              # Publish only this version's section, not the whole history.
-              awk -v heading="$heading" '
-                $0 == heading { capture = 1 }
-                capture && /^# GoAnime Release Notes - Version / && $0 != heading { exit }
-                capture { print }
-              ' CHANGELOG.md > RELEASE_NOTES.md
-            else
-              echo "No ${heading} section found; publishing the whole CHANGELOG.md"
-              cp CHANGELOG.md RELEASE_NOTES.md
-            fi
-          else
-            echo "Generating changelog from commits"
-            
-            # Get the previous tag
-            PREV_TAG=$(git describe --tags --abbrev=0 HEAD^ 2>/dev/null || echo "")
-            
-            echo "## What's Changed in ${VERSION}" > RELEASE_NOTES.md
-            echo "" >> RELEASE_NOTES.md
-            
-            if [ -n "$PREV_TAG" ]; then
-              echo "### Commits since ${PREV_TAG}" >> RELEASE_NOTES.md
-              echo "" >> RELEASE_NOTES.md
-              
-              # Group commits by type (conventional commits)
-              echo "#### Features" >> RELEASE_NOTES.md
-              git log ${PREV_TAG}..HEAD --pretty=format:"- %s (%h)" --grep="^feat" >> RELEASE_NOTES.md || true
-              echo "" >> RELEASE_NOTES.md
-              
-              echo "#### Bug Fixes" >> RELEASE_NOTES.md
-              git log ${PREV_TAG}..HEAD --pretty=format:"- %s (%h)" --grep="^fix" >> RELEASE_NOTES.md || true
-              echo "" >> RELEASE_NOTES.md
-              
-              echo "#### Documentation" >> RELEASE_NOTES.md
-              git log ${PREV_TAG}..HEAD --pretty=format:"- %s (%h)" --grep="^docs" >> RELEASE_NOTES.md || true
-              echo "" >> RELEASE_NOTES.md
-              
-              echo "#### Other Changes" >> RELEASE_NOTES.md
-              git log ${PREV_TAG}..HEAD --pretty=format:"- %s (%h)" --invert-grep --grep="^feat\|^fix\|^docs" >> RELEASE_NOTES.md || true
-              echo "" >> RELEASE_NOTES.md
-            else
-              echo "Initial release" >> RELEASE_NOTES.md
-              echo "" >> RELEASE_NOTES.md
-            fi
+          heading="# GoAnime Release Notes - Version ${VERSION_NUMBER}"
+          if [ ! -f CHANGELOG.md ] || ! grep -Fqx "$heading" CHANGELOG.md; then
+            echo "::error::CHANGELOG.md has no exact heading: ${heading}"
+            exit 1
           fi
-          
+          awk -v heading="$heading" '
+            $0 == heading { capture = 1 }
+            capture && /^# GoAnime Release Notes - Version / && $0 != heading { exit }
+            capture { print }
+          ' CHANGELOG.md > RELEASE_NOTES.md
+          test -s RELEASE_NOTES.md
+          pub="$(grep -oE '"RW[A-Za-z0-9+/=]{50,}"' internal/updater/minisign.go | head -1 | tr -d '"')"
+          test -n "$pub"
+
           # Append installation instructions
           echo "" >> RELEASE_NOTES.md
           echo "---" >> RELEASE_NOTES.md
@@ -657,7 +748,7 @@ jobs:
           echo "sudo install goanime-linux-amd64 /usr/local/bin/goanime" >> RELEASE_NOTES.md
           echo '```' >> RELEASE_NOTES.md
           echo "" >> RELEASE_NOTES.md
-          echo "For ARM64, replace \`amd64\` with \`arm64\`." >> RELEASE_NOTES.md
+          echo "Linux binaries require glibc 2.34 or newer (built on AlmaLinux 9). For ARM64, replace \`amd64\` with \`arm64\`." >> RELEASE_NOTES.md
           echo "" >> RELEASE_NOTES.md
           echo "#### macOS" >> RELEASE_NOTES.md
           echo '```bash' >> RELEASE_NOTES.md
@@ -666,10 +757,12 @@ jobs:
           echo "sudo mv goanime /usr/local/bin/" >> RELEASE_NOTES.md
           echo '```' >> RELEASE_NOTES.md
           echo "" >> RELEASE_NOTES.md
-          echo "#### Windows" >> RELEASE_NOTES.md
-          echo "Download and run \`GoAnime-Installer-${VERSION#v}.exe\`, which installs GoAnime and mpv. It is a per-user install under \`%LOCALAPPDATA%\\Programs\\GoAnime\`, adds only your user \`PATH\`, and does not request administrator rights. If a 1.x all-users installation is present, uninstall it first. The \`goanime-windows-amd64.zip\` archive holds only \`goanime-windows-amd64.exe\`; rename it to \`goanime.exe\` and install mpv separately." >> RELEASE_NOTES.md
+          echo "macOS 13.0 or newer is required (universal Intel x86_64 + Apple Silicon ARM64)." >> RELEASE_NOTES.md
           echo "" >> RELEASE_NOTES.md
-          echo "**Unsigned binaries and SmartScreen:** the Windows installer and \`goanime.exe\` are not Authenticode-signed. SmartScreen may show \"Windows protected your PC\". Verify the SHA-256 against \`checksums-sha256.txt\`; only if it matches, choose **More info** → **Run anyway**. Never disable SmartScreen globally." >> RELEASE_NOTES.md
+          echo "#### Windows" >> RELEASE_NOTES.md
+          echo "Download and run \`GoAnime-Installer-${VERSION#v}.exe\`, which installs GoAnime and mpv. It is a per-user install under \`%LOCALAPPDATA%\\Programs\\GoAnime\`, adds only your user \`PATH\`, and does not request administrator rights. If a 1.x all-users installation is present, uninstall it first. The \`goanime-windows-amd64.zip\` archive holds only \`goanime-windows-amd64.exe\`; rename it to \`goanime.exe\` and install mpv separately. Windows 10 or newer is required." >> RELEASE_NOTES.md
+          echo "" >> RELEASE_NOTES.md
+          echo "**Unsigned binaries and SmartScreen:** the Windows installer and \`goanime.exe\` are not Authenticode-signed. SmartScreen may show \"Windows protected your PC\". Verify the SHA-256 against \`checksums-sha256.txt\` and the minisign signature below; only if both match, choose **More info** → **Run anyway**. Never disable SmartScreen globally." >> RELEASE_NOTES.md
           echo "" >> RELEASE_NOTES.md
           echo "### Verification" >> RELEASE_NOTES.md
           echo "" >> RELEASE_NOTES.md
@@ -678,27 +771,47 @@ jobs:
           echo "sha256sum -c --ignore-missing checksums-sha256.txt" >> RELEASE_NOTES.md
           echo '```' >> RELEASE_NOTES.md
           echo "" >> RELEASE_NOTES.md
+          echo "The checksum manifest is signed with minisign. Verify it with the public key embedded in GoAnime:" >> RELEASE_NOTES.md
+          echo '```bash' >> RELEASE_NOTES.md
+          echo "minisign -V -P '${pub}' -m checksums-sha256.txt" >> RELEASE_NOTES.md
+          echo '```' >> RELEASE_NOTES.md
+          echo "" >> RELEASE_NOTES.md
+          echo "Verify build provenance and the SPDX SBOM attestation with the GitHub CLI:" >> RELEASE_NOTES.md
+          echo '```bash' >> RELEASE_NOTES.md
+          echo "gh attestation verify goanime-linux-amd64.tar.gz -R alvarorichard/GoAnime" >> RELEASE_NOTES.md
+          echo "gh attestation verify goanime-linux-amd64.tar.gz -R alvarorichard/GoAnime --predicate-type https://spdx.dev/Document/v2.3" >> RELEASE_NOTES.md
+          echo '```' >> RELEASE_NOTES.md
+          echo "" >> RELEASE_NOTES.md
+          echo "The SBOM is published as \`goanime-${VERSION_NUMBER}.spdx.json\` and third-party notices in \`THIRD_PARTY_NOTICES\`. Published releases are immutable; corrections ship as a new version." >> RELEASE_NOTES.md
+          echo "" >> RELEASE_NOTES.md
+          echo "### Updating and rollback" >> RELEASE_NOTES.md
+          echo "" >> RELEASE_NOTES.md
+          echo "\`goanime --update\` verifies the minisign signature, the SHA-256 checksum and that the downloaded binary starts before replacing the executable. The previous binary is kept as \`<executable>.backup\` until the new version starts successfully; \`goanime --rollback\` restores it if needed." >> RELEASE_NOTES.md
+          echo "" >> RELEASE_NOTES.md
           echo "### Supported Platforms" >> RELEASE_NOTES.md
           echo "" >> RELEASE_NOTES.md
-          echo "| OS | Architecture | Binary |" >> RELEASE_NOTES.md
-          echo "|---|---|---|" >> RELEASE_NOTES.md
-          echo "| Linux | x86_64 | \`goanime-linux-amd64\` |" >> RELEASE_NOTES.md
-          echo "| Linux | ARM64 | \`goanime-linux-arm64\` |" >> RELEASE_NOTES.md
-          echo "| macOS | Universal (Intel x86_64 + Apple Silicon ARM64) | \`goanime-darwin-universal\` |" >> RELEASE_NOTES.md
-          echo "| Windows | Installer | \`GoAnime-Installer-\${VERSION#v}.exe\` (Recommended) |" >> RELEASE_NOTES.md
-          echo "| Windows | x86_64 | \`goanime-windows-amd64.exe\` |" >> RELEASE_NOTES.md
-          echo "| Arch Linux | x86_64 | \`yay -S goanime\` (AUR) |" >> RELEASE_NOTES.md
+          echo "| OS | Minimum | Architecture | Binary |" >> RELEASE_NOTES.md
+          echo "|---|---|---|---|" >> RELEASE_NOTES.md
+          echo "| Linux | glibc 2.34 | x86_64 | \`goanime-linux-amd64\` |" >> RELEASE_NOTES.md
+          echo "| Linux | glibc 2.34 | ARM64 | \`goanime-linux-arm64\` |" >> RELEASE_NOTES.md
+          echo "| macOS | 13.0 | Universal (Intel x86_64 + Apple Silicon ARM64) | \`goanime-darwin-universal\` |" >> RELEASE_NOTES.md
+          echo "| Windows | 10 | Installer | \`GoAnime-Installer-${VERSION#v}.exe\` (Recommended) |" >> RELEASE_NOTES.md
+          echo "| Windows | 10 | x86_64 | \`goanime-windows-amd64.exe\` |" >> RELEASE_NOTES.md
+          echo "| Arch Linux | current | x86_64 | \`yay -S goanime\` (AUR) |" >> RELEASE_NOTES.md
           echo "" >> RELEASE_NOTES.md
           echo "All binaries are built with SQLite tracking support enabled." >> RELEASE_NOTES.md
 
           cat RELEASE_NOTES.md
 
-      - name: Create GitHub Release
-        uses: softprops/action-gh-release@v3
+      # Upload every asset while the release is still a draft. This keeps
+      # immutable-release repositories working: assets lock only on publish.
+      - name: Create draft GitHub Release
+        id: release
+        uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5 # v3
         with:
           name: GoAnime ${{ steps.version.outputs.VERSION }}
           body_path: RELEASE_NOTES.md
-          draft: false
+          draft: true
           prerelease: ${{ steps.version.outputs.PRERELEASE }}
           files: |
             release/goanime-linux-amd64
@@ -707,8 +820,11 @@ jobs:
             release/goanime-linux-amd64.tar.gz
             release/goanime-linux-arm64.tar.gz
             release/goanime-darwin-universal.tar.gz
+            release/goanime-windows-amd64.exe
             release/goanime-windows-amd64.zip
             release/GoAnime-Installer-*.exe
+            release/goanime-${{ steps.version.outputs.VERSION_NUMBER }}.spdx.json
+            release/THIRD_PARTY_NOTICES
             release/checksums-sha256.txt
             release/checksums-sha256.txt.minisig
             release/checksums-sha512.txt
@@ -717,12 +833,26 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PRERELEASE: ${{ steps.version.outputs.PRERELEASE }}
+        run: |
+          set -euo pipefail
+          args=(--repo "${GITHUB_REPOSITORY}" --draft=false --verify-tag)
+          if [ "$PRERELEASE" = "true" ]; then
+            args+=(--prerelease=true --latest=false)
+          else
+            args+=(--prerelease=false --latest=true)
+          fi
+          gh release edit "${GITHUB_REF_NAME}" "${args[@]}"
+
       - name: Release summary
         run: |
-          echo "## Release ${{ steps.version.outputs.VERSION }} created successfully!" >> $GITHUB_STEP_SUMMARY
+          echo "## Release ${{ steps.version.outputs.VERSION }} published successfully!" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "### Artifacts:" >> $GITHUB_STEP_SUMMARY
-          ls -la release/*.tar.gz release/*.zip release/*.exe 2>/dev/null | awk '{print "- " $NF}' >> $GITHUB_STEP_SUMMARY || true
+          ls -la release/*.tar.gz release/*.zip release/*.exe release/*.spdx.json 2>/dev/null | awk '{print "- " $NF}' >> $GITHUB_STEP_SUMMARY || true
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "### Checksums:" >> $GITHUB_STEP_SUMMARY
           echo '```' >> $GITHUB_STEP_SUMMARY
@@ -730,17 +860,109 @@ jobs:
           echo '```' >> $GITHUB_STEP_SUMMARY
 
   # =============================================================================
+  # Job 5b: Verify the published release
+  # =============================================================================
+  verify-release:
+    name: Verify Published Release
+    runs-on: ubuntu-24.04
+    needs: release
+    permissions:
+      contents: read
+      attestations: read
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Download published release assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh release download "${GITHUB_REF_NAME}" \
+            --repo "${GITHUB_REPOSITORY}" \
+            --dir published
+          ls -la published/
+
+      - name: Verify checksums, minisign signature and attestations
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          VERSION_NUMBER="${GITHUB_REF_NAME#v}"
+          subjects=(
+            goanime-linux-amd64
+            goanime-linux-arm64
+            goanime-darwin-universal
+            goanime-linux-amd64.tar.gz
+            goanime-linux-arm64.tar.gz
+            goanime-darwin-universal.tar.gz
+            goanime-windows-amd64.exe
+            goanime-windows-amd64.zip
+            "GoAnime-Installer-${VERSION_NUMBER}.exe"
+            "goanime-${VERSION_NUMBER}.spdx.json"
+          )
+          required=(
+            "${subjects[@]}"
+            THIRD_PARTY_NOTICES
+            checksums-sha256.txt
+            checksums-sha256.txt.minisig
+            checksums-sha512.txt
+          )
+          for file in "${required[@]}"; do
+            if [ ! -s "published/$file" ]; then
+              echo "::error::missing or empty release asset: $file"
+              exit 1
+            fi
+          done
+
+          (cd published && sha256sum -c checksums-sha256.txt)
+          (cd published && sha512sum -c checksums-sha512.txt)
+
+          pub="$(grep -oE '"RW[A-Za-z0-9+/=]{50,}"' internal/updater/minisign.go | head -1 | tr -d '"')"
+          test -n "$pub"
+          sudo apt-get update -qq && sudo apt-get install -y -qq minisign
+          minisign -V -P "$pub" -m published/checksums-sha256.txt
+
+          for asset in "${subjects[@]}"; do
+            echo "Verifying provenance attestation: ${asset}"
+            gh attestation verify "published/${asset}" \
+              --repo "${GITHUB_REPOSITORY}" \
+              --signer-workflow "${GITHUB_REPOSITORY}/.github/workflows/release.yml" \
+              --source-ref "refs/tags/${GITHUB_REF_NAME}"
+            echo "Verifying SBOM attestation: ${asset}"
+            gh attestation verify "published/${asset}" \
+              --repo "${GITHUB_REPOSITORY}" \
+              --predicate-type "https://spdx.dev/Document/v2.3" \
+              --signer-workflow "${GITHUB_REPOSITORY}/.github/workflows/release.yml" \
+              --source-ref "refs/tags/${GITHUB_REF_NAME}"
+          done
+          echo "All published release assets passed checksum, minisign and attestation verification."
+
+      - name: Verification summary
+        if: always()
+        run: |
+          {
+            echo "## Release verification ${{ job.status }}"
+            echo ""
+            echo "Verified checksums, minisign signature, provenance attestations and SPDX SBOM attestations for the published assets of ${{ github.ref_name }}."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  # =============================================================================
   # Job 6: Publish to AUR (Arch User Repository)
   # =============================================================================
   aur-publish:
     name: Publish to AUR
     runs-on: ubuntu-24.04
-    needs: release
+    needs: [release, verify-release]
     if: ${{ !contains(github.ref, '-') }}  # Skip pre-releases
     # The AUR SSH key lives in this environment, so it is only readable by a
     # job a reviewer has approved. Pushing to the AUR is as hard to undo as a
     # release.
     environment: release
+    permissions:
+      contents: read
     steps:
       - name: Check AUR secrets
         id: check-secrets
@@ -754,7 +976,9 @@ jobs:
 
       - name: Checkout code
         if: steps.check-secrets.outputs.has_secrets == 'true'
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
       - name: Get version from tag
         if: steps.check-secrets.outputs.has_secrets == 'true'
@@ -791,14 +1015,15 @@ jobs:
 
       - name: Generate .SRCINFO
         if: steps.check-secrets.outputs.has_secrets == 'true'
-        uses: docker://archlinux:latest
+        # Pinned Arch Linux image digest.
+        uses: docker://archlinux@sha256:2ae190ae22928877ca9c8c3b6f4843db3462597fea2c376958402e15715f731c
         with:
           entrypoint: bash
           args: -c "pacman -Sy --noconfirm pacman-contrib base-devel && useradd -m builder && chown -R builder:builder /github/workspace && su builder -c 'cd /github/workspace/aur/goanime && makepkg --printsrcinfo > .SRCINFO && cat .SRCINFO'"
 
       - name: Publish to AUR
         if: steps.check-secrets.outputs.has_secrets == 'true'
-        uses: KSXGitHub/github-actions-deploy-aur@v4.2.0
+        uses: KSXGitHub/github-actions-deploy-aur@084b0d9b15415bf9cdb65d44dad1efe37a354050 # v4.2.0
         with:
           pkgname: goanime
           pkgbuild: ./aur/goanime/PKGBUILD

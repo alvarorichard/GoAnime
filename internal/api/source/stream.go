@@ -22,7 +22,11 @@ type Stream struct {
 	Referer   string // sent with every media request
 	Origin    string // an explicit CORS origin, when the CDN wants one
 	AudioLang string // the language the file carries, as a hint for mpv
-	Subtitles []Subtitle
+	// AudioTrack is the language code ("en", "ja") to pick when one playlist
+	// carries several audio tracks. Unlike AudioLang it never replaces the
+	// user's --audio value.
+	AudioTrack string
+	Subtitles  []Subtitle
 }
 
 // StreamFetcher is the optional half of Source that returns a Stream. A source
@@ -42,6 +46,7 @@ func (s Stream) Publish() {
 	if s.Origin != "" {
 		util.SetGlobalOrigin(s.Origin)
 	}
+	util.SetStreamAudioTrack(s.AudioTrack)
 	if s.AudioLang != "" {
 		util.SetGlobalAudioLanguage(s.AudioLang)
 	}

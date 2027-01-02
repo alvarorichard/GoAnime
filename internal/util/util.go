@@ -171,6 +171,44 @@ func GetGlobalAudioLanguage() string {
 	return GlobalAudioLanguage
 }
 
+// RequestedAnimeAudio maps an explicit --audio onto the two tracks the anime
+// sources offer: "dub" for English, "sub" for the original Japanese. It reads
+// the list in order and returns the first entry it understands. It returns ""
+// when --audio was not passed or names no language those sources have, so the
+// caller keeps its own preference.
+func RequestedAnimeAudio() string {
+	if !GlobalAudioLanguageExplicit {
+		return ""
+	}
+	for _, entry := range strings.Split(GetGlobalAudioLanguage(), ",") {
+		switch strings.ToLower(strings.TrimSpace(entry)) {
+		case "english", "eng", "en", "dub", "dubbed":
+			return "dub"
+		case "japanese", "jpn", "ja", "sub", "subbed":
+			return "sub"
+		}
+	}
+	return ""
+}
+
+// streamAudioTrack is the language code of the track to take from the current
+// stream when its playlist carries several, "" when the source did not say.
+var streamAudioTrack string
+
+// SetStreamAudioTrack records the current stream's audio track ("en", "ja").
+func SetStreamAudioTrack(code string) {
+	playbackStateMu.Lock()
+	defer playbackStateMu.Unlock()
+	streamAudioTrack = code
+}
+
+// GetStreamAudioTrack returns the current stream's audio track.
+func GetStreamAudioTrack() string {
+	playbackStateMu.RLock()
+	defer playbackStateMu.RUnlock()
+	return streamAudioTrack
+}
+
 // GetSubtitleArgs returns mpv arguments for subtitles.
 //
 // Always emits one --sub-file=URL per track. Never use --sub-files=URL1:URL2:
@@ -246,6 +284,7 @@ func Helper() {
 // Custom error types for different exit conditions
 var (
 	ErrUpdateRequested        = errors.New("update requested")
+	ErrRollbackRequested      = errors.New("rollback requested")
 	ErrDownloadRequested      = errors.New("download requested")
 	ErrUpscaleRequested       = errors.New("upscale requested")
 	ErrMovieDownloadRequested = errors.New("movie download requested")
@@ -324,6 +363,7 @@ func FlagParser() (string, error) {
 	altHelp := fs.Bool("h", false, "show help message")
 	versionFlag := fs.Bool("version", false, "show version information")
 	updateFlag := fs.Bool("update", false, "check for updates and update if available")
+	rollbackFlag := fs.Bool("rollback", false, "restore the executable saved by the last update and exit")
 	downloadFlag := fs.Bool("d", false, "download mode")
 	rangeFlag := fs.Bool("r", false, "download episode range (use with -d)")
 	allFlag := fs.Bool("a", false, "download ALL episodes/seasons (use with -d or -dm)")
@@ -399,7 +439,7 @@ func FlagParser() (string, error) {
 		}
 	}
 	clearRequest := clearRequestFrom(*clearContinueFlag, *clearRecentFlag, *clearHistoryFlag, *yesFlag || *yesShortFlag)
-	requested, libraryErr := library.requested(fs, clearRequest != nil || themeRequest != nil || *downloadFlag || *movieDownloadFlag || *upscaleFlag || *updateFlag)
+	requested, libraryErr := library.requested(fs, clearRequest != nil || themeRequest != nil || *downloadFlag || *movieDownloadFlag || *upscaleFlag || *updateFlag || *rollbackFlag)
 	if libraryErr != nil {
 		return "", libraryErr
 	}
@@ -447,6 +487,10 @@ func FlagParser() (string, error) {
 
 	if *updateFlag {
 		return "", ErrUpdateRequested // Signal update request
+	}
+
+	if *rollbackFlag {
+		return "", ErrRollbackRequested // Signal rollback request
 	}
 
 	// Forgetting history: --clear-continue, --clear-recent, --clear-history.

@@ -484,10 +484,28 @@ func TestEnrichAnime_JujutsuKaisenSeason2InfersCurrentSeasonFromMockedAniList(t 
 	if len(seasonMap) != 2 {
 		t.Fatalf("seasonMap len = %d, want 2: %+v", len(seasonMap), seasonMap)
 	}
-	if seasonMap[0].Season != 1 || seasonMap[0].StartEp != 1 || seasonMap[0].EndEp != 23 {
-		t.Fatalf("seasonMap[0] = %+v, want season 1 range 1-23", seasonMap[0])
+	if seasonMap[0].Season != 2 || seasonMap[0].StartEp != 1 || seasonMap[0].EndEp != 23 {
+		t.Fatalf("seasonMap[0] = %+v, want season 2 range 1-23", seasonMap[0])
 	}
-	if seasonMap[1].Season != 2 || seasonMap[1].StartEp != 24 || seasonMap[1].EndEp != 46 {
-		t.Fatalf("seasonMap[1] = %+v, want season 2 range 24-46", seasonMap[1])
+	if seasonMap[1].Season != 3 || seasonMap[1].StartEp != 24 || seasonMap[1].EndEp != 46 {
+		t.Fatalf("seasonMap[1] = %+v, want season 3 range 24-46", seasonMap[1])
+	}
+}
+
+// A sequel's own entry heads AniList's map, so the map has to count from that
+// entry's season: a 4th season used to be filed as season 1 (#254).
+func TestEnrichAnime_SeasonMapCountsFromTheEntrysSeason(t *testing.T) {
+	media := makeMedia(116338, 41402, "Iruma-kun Season 2", "Iruma-kun 2", 2021, 21)
+	_ = json.Unmarshal([]byte(`{"edges": [{"relationType": "SEQUEL",
+		"node": {"id": 139092, "episodes": 21, "format": "TV", "startDate": {"year": 2022}}}]}`), &media.Relations)
+	mock := newMockClient()
+	mock.addAniListResponse(media)
+
+	sm, err := NewEnricherWithClient(mock).EnrichAnime(context.Background(), &models.Anime{Name: "Iruma-kun Season 2"})
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if len(sm) != 2 || sm[0].Season != 2 || sm[1].Season != 3 {
+		t.Fatalf("season map = %+v, want seasons 2 and 3", sm)
 	}
 }

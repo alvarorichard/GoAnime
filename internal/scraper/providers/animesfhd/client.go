@@ -21,11 +21,27 @@ import (
 const (
 	// SourceName is the canonical source name used in saved titles.
 	SourceName = "AnimesFHD"
-	// DefaultBase is the public site and API origin, checked on 2026-11-11.
-	DefaultBase     = "https://animesfhd.net"
+	// DefaultBase is the public site and API origin, checked on 2026-12-26.
+	DefaultBase     = "https://animesfhd.org"
 	maxBodySize     = 4 << 20
 	maxEpisodePages = 100
 )
+
+// legacyBase is the origin the site used before DefaultBase. It serves the same
+// pages under the same IDs, and links and watch progress saved from it remain.
+const legacyBase = "https://animesfhd.net"
+
+// AlternateURL returns the same page on the site's other origin: the legacy one
+// for a current URL and the reverse. It reports false for any other URL.
+func AlternateURL(raw string) (string, bool) {
+	if path, ok := strings.CutPrefix(raw, DefaultBase+"/"); ok {
+		return legacyBase + "/" + path, true
+	}
+	if path, ok := strings.CutPrefix(raw, legacyBase+"/"); ok {
+		return DefaultBase + "/" + path, true
+	}
+	return "", false
+}
 
 // Client reads AnimesFHD without authentication or browser state.
 type Client struct {
@@ -459,7 +475,12 @@ func (c *Client) seriesURL(id int64) string {
 	return c.baseURL + "/serie/" + strconv.FormatInt(id, 10)
 }
 
+// pageID reads the ID from a page URL on the client's origin or on the legacy
+// one: IDs are the same on both, so an old link opens on the current origin.
 func (c *Client) pageID(raw, kind string) (int64, error) {
+	if path, ok := strings.CutPrefix(raw, legacyBase+"/"); ok {
+		raw = c.baseURL + "/" + path
+	}
 	u, err := url.Parse(raw)
 	if err != nil {
 		return 0, netx.NewParserError(SourceName, "url", "invalid page URL", err)

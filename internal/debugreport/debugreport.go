@@ -16,7 +16,6 @@ import (
 
 	"github.com/alvarorichard/Goanime/v2/internal/api/source"
 	"github.com/alvarorichard/Goanime/v2/internal/diag"
-	"github.com/alvarorichard/Goanime/v2/internal/scraper/cfsolver"
 	"github.com/alvarorichard/Goanime/v2/internal/scraper/netx"
 	"github.com/alvarorichard/Goanime/v2/internal/util"
 	"github.com/alvarorichard/Goanime/v2/internal/version"
@@ -58,14 +57,14 @@ func runReport(timeout time.Duration, build func(context.Context) string, write 
 }
 
 // Report builds the full environment report as text: the machine, the
-// terminal, the tools, the paths, each source's state and cfsolve. A crash
-// report asks for it too (util.SetReportCollector), so the person who hit the
-// crash does not have to have used --debug.
+// terminal, the tools, the paths and each source's state. A crash report asks
+// for it too (util.SetReportCollector), so the person who hit the crash does
+// not have to have used --debug.
 func Report(ctx context.Context) string {
 	return diag.Collect(ctx, diag.Options{
 		Version: version.Version,
 		Tools:   debugTools,
-		Extra:   []diag.Section{pathsSection(), sourcesSection(registeredSources()), cfsolveSection()},
+		Extra:   []diag.Section{pathsSection(), sourcesSection(registeredSources())},
 	}).Text()
 }
 
@@ -115,19 +114,6 @@ func sourcesSection(descs []source.Descriptor) diag.Section {
 		s.Rows = append(s.Rows, diag.Row{Key: string(d.Kind), Value: state})
 	}
 	return s
-}
-
-// cfsolveSection says whether the unmaintained Cloudflare tool is in use: only
-// GOANIME_CFSOLVE_BIN turns it on.
-func cfsolveSection() diag.Section {
-	value := "not used (GOANIME_CFSOLVE_BIN is not set)"
-	if cfsolver.Configured() {
-		value = "not found"
-		if sol, ok := cfsolver.Discover(); ok {
-			value = sol.Bin
-		}
-	}
-	return diag.Section{Title: "cfsolve", Rows: []diag.Row{{Key: "Binary", Value: value}}}
 }
 
 // probeProviders asks each enabled provider's homepage how it answers and

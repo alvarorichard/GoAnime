@@ -41,7 +41,7 @@ var sampleSession = []string{
 	"19:13:43 INFO  Loading episode...",
 	"19:13:50 WARN  4 source(s) did not answer; results may be incomplete:",
 	"19:13:50 WARN    Goyabu blocked the request (captcha/challenge)",
-	"19:13:51 ERROR something broke source=Goyabu err=\"cfsolve: exit status 1\"",
+	"19:13:51 ERROR something broke source=Goyabu err=\"challenge: exit status 1\"",
 	"19:13:52 Starting mpv with arguments: [--no-terminal --input-ipc-server=/var/tmp/x --alang=por,pob http://127.0.0.1:39987/abyss/a.mp4?token=[redacted]]",
 	"19:13:53 something without any fields at all",
 	"a line that is not in any known shape",
