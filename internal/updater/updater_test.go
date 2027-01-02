@@ -636,7 +636,7 @@ func TestExtractExecutableFromZipAsset_PrefersPortableBinary(t *testing.T) {
 	require.NoError(t, err)
 	t.Cleanup(cleanup)
 
-	assert.Equal(t, "goanime-windows-amd64.exe", filepath.Base(exePath))
+	assert.Equal(t, extractedExecutableName, filepath.Base(exePath))
 
 	content, readErr := os.ReadFile(exePath)
 	require.NoError(t, readErr)
@@ -656,7 +656,9 @@ func TestExtractExecutableFromZipAsset_FallbackWhenNameNotGoanime(t *testing.T) 
 	require.NoError(t, err)
 	t.Cleanup(cleanup)
 
-	assert.Equal(t, "app-portable.exe", filepath.Base(exePath))
+	content, readErr := os.ReadFile(exePath)
+	require.NoError(t, readErr)
+	assert.Equal(t, "portable", string(content))
 }
 
 func TestExtractExecutableFromZipAsset_NoPortableExe(t *testing.T) {

@@ -1,5 +1,6 @@
 //go:build windows
 
+// Package updater checks for, verifies and installs new GoAnime releases.
 package updater
 
 import (

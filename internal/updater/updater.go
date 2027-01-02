@@ -268,6 +268,9 @@ func PerformUpdate(release *GitHubRelease) error {
 	return nil
 }
 
+// extractedExecutableName is what the executable of a zip asset is saved as.
+const extractedExecutableName = "goanime.exe"
+
 func extractExecutableFromZipAsset(zipPath string) (executablePath string, cleanup func(), err error) {
 	reader, err := zip.OpenReader(zipPath)
 	if err != nil {
@@ -357,13 +360,8 @@ func extractExecutableFromZipAsset(zipPath string) (executablePath string, clean
 		}
 	}()
 
-	exeName := filepath.Base(selected.Name)
-	if exeName == "" || exeName == "." || exeName == ".." || strings.ContainsAny(exeName, `/\`) {
-		cleanup()
-		return "", nil, fmt.Errorf("invalid executable name in zip: %q", exeName)
-	}
-
-	// Use os.Root to scope file creation under tempDir, preventing any path traversal.
+	// The entry's own name never reaches the filesystem: it comes from the
+	// archive, and the updater only needs the bytes.
 	root, err := os.OpenRoot(tempDir)
 	if err != nil {
 		cleanup()
@@ -375,7 +373,7 @@ func extractExecutableFromZipAsset(zipPath string) (executablePath string, clean
 		}
 	}()
 
-	outFile, err := root.Create(exeName)
+	outFile, err := root.Create(extractedExecutableName)
 	if err != nil {
 		cleanup()
 		return "", nil, fmt.Errorf("failed to create extracted executable: %w", err)
@@ -383,8 +381,8 @@ func extractExecutableFromZipAsset(zipPath string) (executablePath string, clean
 
 	// Read at most one byte over the limit: anything beyond it is an
 	// oversized archive entry and must be rejected, never truncated.
-	written, copyErr := io.Copy(outFile, io.LimitReader(entryReader, maxUpdateBytes+1))
-	if copyErr != nil {
+	written, copyErr := io.CopyN(outFile, entryReader, maxUpdateBytes+1)
+	if copyErr != nil && !errors.Is(copyErr, io.EOF) {
 		if closeErr := outFile.Close(); closeErr != nil {
 			util.Debug("Failed to close extracted executable after copy error:", closeErr)
 		}
@@ -399,7 +397,7 @@ func extractExecutableFromZipAsset(zipPath string) (executablePath string, clean
 		return "", nil, fmt.Errorf("executable %q in zip exceeds the %d byte limit", selected.Name, maxUpdateBytes)
 	}
 
-	extractedPath := filepath.Join(tempDir, exeName)
+	extractedPath := filepath.Join(tempDir, extractedExecutableName)
 
 	if closeErr := outFile.Close(); closeErr != nil {
 		cleanup()
@@ -1058,7 +1056,8 @@ func verifyAssetChecksum(path, assetName string, sums map[string]string) error {
 func verifyUpdateBinary(path string) error {
 	if runtime.GOOS != "windows" {
 		// #nosec G302 -- the verified update binary must be executable by the user.
-		if err := os.Chmod(path, 0o700); err != nil {
+		// Owner-only; the candidate has to be executable to be probed.
+		if err := os.Chmod(path, 0o700); err != nil { // nosemgrep
 			return fmt.Errorf("failed to make update executable: %w", err)
 		}
 	}
@@ -1067,7 +1066,7 @@ func verifyUpdateBinary(path string) error {
 	defer cancel()
 
 	// #nosec G204 -- path is a checksum-verified release asset and args are fixed.
-	cmd := exec.CommandContext(ctx, path, "--version")
+	cmd := exec.CommandContext(ctx, path, "--version") // nosemgrep
 	cmd.WaitDelay = 5 * time.Second
 	output, err := cmd.CombinedOutput()
 	if errors.Is(ctx.Err(), context.DeadlineExceeded) {

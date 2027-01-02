@@ -1,6 +1,6 @@
 # GoAnime Release Notes - Version 2.0.8
 
-Release date: 2027-01-01
+Release date: 2027-01-02
 
 Updates are verified end to end, can be rolled back, and releases now carry an
 SBOM and GitHub build/SBOM attestations. Linux builds are made on AlmaLinux 9
