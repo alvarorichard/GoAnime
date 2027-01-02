@@ -10,6 +10,7 @@ and macOS binaries target macOS 13.0.
 
 - **`--audio english` picks the dub on HiAnime and Miruro** (#254), and `--audio japanese` the subtitled track. Both sources ignored the option and played the subtitled track. It wins over `GOANIME_HIANIME_AUDIO` and `GOANIME_MIRURO_AUDIO`, and a warning says when an episode does not have the track. Miruro episodes that carry both languages in one stream now play and download the one asked for, and asking for a quality no longer leaves them without sound.
 - **AnimesFHD uses its new address**, `animesfhd.org`. Links from `animesfhd.net` still open, and progress saved from them is kept.
+- **A sequel is matched to its own season** (#254). A result such as "Season 4" was looked up without the season, matched to the season 1 entry, and its episodes were saved as `S01E01` over the files of season 1. GoAnime now asks AniList for the season by name first and numbers the seasons from the entry it matches.
 
 ## Updater and rollback
 
